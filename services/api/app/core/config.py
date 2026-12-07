@@ -25,6 +25,7 @@ class Settings(BaseSettings):
     gemini_model_flash: str = "gemini-2.5-flash"
 
     openai_api_key: str = ""
+    openai_base_url: str = ""
     openai_model_pro: str = "gpt-4o"
     openai_model_flash: str = "gpt-4o-mini"
 

@@ -117,7 +117,10 @@ class OpenAIProvider(BaseLLMProvider):
 
         from openai import AsyncOpenAI
 
-        client = AsyncOpenAI(api_key=self._settings.openai_api_key)
+        client_kwargs: dict[str, object] = {"api_key": self._settings.openai_api_key}
+        if self._settings.openai_base_url:
+            client_kwargs["base_url"] = self._settings.openai_base_url
+        client = AsyncOpenAI(**client_kwargs)  # type: ignore[arg-type]
         model_name = (
             self._settings.openai_model_pro
             if tier == "pro"

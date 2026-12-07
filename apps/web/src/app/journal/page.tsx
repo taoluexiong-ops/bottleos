@@ -23,14 +23,11 @@ export default function JournalPage() {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-wrap items-end justify-between gap-3 border-b border-[var(--border-hairline)] pb-4">
-        <div>
-          <p className="editorial-label">Daily Curated Press · 每日抓取</p>
-          <h1 className="font-editorial text-3xl font-medium mt-0.5">Journal · 酒界精选</h1>
-        </div>
-        <span className="text-xs text-[var(--text-secondary)] whitespace-nowrap">
-          本地产区 · 法国 · HK / DE / CH
-        </span>
+      <div className="border-b border-[var(--border-hairline)] pb-4">
+        <p className="editorial-label">Daily Curated Press · 每日更新</p>
+        <h1 className="font-editorial text-3xl font-medium mt-0.5 whitespace-nowrap">
+          Journal · 酒界精选
+        </h1>
       </div>
 
       <div className="flex items-center gap-1.5 overflow-x-auto pb-1">
@@ -69,7 +66,7 @@ export default function JournalPage() {
                 {item.region_tags.join(" · ")} · {item.category}
               </span>
               <span className="text-xs text-[var(--text-secondary)] tabular-nums shrink-0">
-                {item.source_name}
+                {item.published_at.slice(5, 10)}
               </span>
             </div>
             <h2 className="font-editorial text-xl font-medium text-[var(--text-primary)] truncate">

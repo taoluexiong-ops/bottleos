@@ -4,7 +4,7 @@ import { ScrollView, StyleSheet, Text, View } from "react-native";
 export default function JournalScreen() {
   return (
     <ScrollView style={styles.screen} contentContainerStyle={styles.content}>
-      <Text style={styles.kicker}>DAILY CURATED PRESS · 本地产区 · 法国 · HK / DE / CH</Text>
+      <Text style={styles.kicker}>DAILY CURATED PRESS · 每日更新</Text>
       <Text style={styles.title}>Journal · 酒界精选</Text>
       <View style={styles.card}>
         <Text style={styles.body}>

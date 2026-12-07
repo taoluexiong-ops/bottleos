@@ -26,7 +26,7 @@ export function AppShell({ children }: { children: ReactNode }) {
               alt="BottleOS"
               width={38}
               height={38}
-              className="w-[38px] h-[38px] object-contain shrink-0"
+              className="w-[38px] h-[38px] object-contain shrink-0 mix-blend-multiply"
             />
             <span className="font-editorial text-2xl font-medium tracking-tight text-[var(--text-primary)]">
               BottleOS

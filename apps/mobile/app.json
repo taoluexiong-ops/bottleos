@@ -1,0 +1,17 @@
+{
+  "expo": {
+    "name": "BottleOS",
+    "slug": "bottleos",
+    "scheme": "bottleos",
+    "version": "0.1.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "light",
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "app.bottleos.mobile"
+    },
+    "android": {
+      "package": "app.bottleos.mobile"
+    }
+  }
+}

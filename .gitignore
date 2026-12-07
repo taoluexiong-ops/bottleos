@@ -1,0 +1,25 @@
+# Dependencies
+node_modules/
+.pnpm-store/
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# Builds
+.next/
+dist/
+.turbo/
+.expo/
+
+# Environment & Secrets
+.env
+.env.local
+.env.*.local
+*.pem
+*.key
+
+# Ephemeris & local cache
+*.bsp
+*.sqlite3
+.DS_Store

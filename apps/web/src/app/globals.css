@@ -1,0 +1,33 @@
+@import "tailwindcss";
+@import "@bottleos/design-tokens/tokens.css";
+
+@layer base {
+  html,
+  body {
+    background-color: var(--bg-canvas);
+    color: var(--text-primary);
+    font-family: var(--font-sans), "Plus Jakarta Sans", "Inter", "PingFang SC", "Noto Sans SC", system-ui, sans-serif;
+    line-height: 1.55;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .font-editorial {
+    font-family: var(--font-serif), "Cormorant Garamond", "Newsreader", "Noto Serif SC", Georgia, serif;
+    letter-spacing: -0.02em;
+    line-height: 1.25;
+  }
+
+  .editorial-label {
+    font-size: 11px;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--text-secondary);
+  }
+
+  .editorial-card {
+    background-color: var(--bg-surface);
+    border: 1px solid var(--border-hairline);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-card);
+  }
+}

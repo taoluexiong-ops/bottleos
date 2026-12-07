@@ -1,0 +1,26 @@
+/* BottleOS — Warm Editorial Minimalism Design Tokens */
+:root {
+  --bg-canvas: #F8F6F2;
+  --bg-surface: #FFFFFF;
+  --bg-elevated: #F1ECE4;
+  --border-hairline: #E6DFD5;
+
+  --text-primary: #1C1917;
+  --text-secondary: #6B635B;
+
+  --accent-burgundy: #6E2634;
+  --accent-champagne: #AE8B54;
+
+  --semantic-value: #36634B;
+  --semantic-caution: #A6543E;
+
+  --shadow-card: 0 2px 12px -4px rgba(28, 25, 23, 0.05);
+  --ease-editorial: cubic-bezier(0.22, 1, 0.36, 1);
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 14px;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}

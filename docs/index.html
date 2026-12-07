@@ -6,6 +6,8 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="theme-color" content="#F8F6F2" />
+  <link rel="icon" type="image/png" href="./app-icon.png" />
+  <link rel="apple-touch-icon" href="./app-icon.png" />
   <title>BottleOS — 产品外壳交互原型 V4</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <style>
@@ -393,15 +395,7 @@
 <body>
   <!-- External Design Review Console -->
   <div id="review-bar" class="hidden sticky top-0 z-50 bg-[#1C1917] text-[#F8F6F2] px-4 py-2 text-xs flex flex-wrap items-center justify-between gap-2 border-b border-[#332E2A]">
-    <div class="flex items-center gap-2 overflow-x-auto no-scrollbar">
-      <span class="text-[#A89F96] whitespace-nowrap">Logo</span>
-      <div class="flex items-center gap-1 bg-[#2A2522] p-0.5 rounded-lg shrink-0">
-        <button id="btn-logo-a" onclick="setLogo('a')" class="px-2 py-1 rounded-md text-xs font-medium bg-[#AE8B54] text-[#1C1917] whitespace-nowrap cursor-pointer">A 瓶肩印章</button>
-        <button id="btn-logo-b" onclick="setLogo('b')" class="px-2 py-1 rounded-md text-xs text-[#C7BEB4] hover:text-white whitespace-nowrap cursor-pointer">B BO徽标</button>
-        <button id="btn-logo-c" onclick="setLogo('c')" class="px-2 py-1 rounded-md text-xs text-[#C7BEB4] hover:text-white whitespace-nowrap cursor-pointer">C 闻香杯</button>
-        <button id="btn-logo-d" onclick="setLogo('d')" class="px-2 py-1 rounded-md text-xs text-[#C7BEB4] hover:text-white whitespace-nowrap cursor-pointer">D 酒窖拱门</button>
-      </div>
-    </div>
+    <div class="flex items-center gap-2"><span class="font-editorial text-sm text-[#F8F6F2]">BottleOS</span><span class="text-[#A89F96]">产品外壳交互原型</span></div>
 
     <div class="flex items-center gap-2 shrink-0">
       <div class="flex items-center gap-1 bg-[#2A2522] p-0.5 rounded-lg">
@@ -422,7 +416,7 @@
     <header class="sticky top-0 z-30 border-b border-[#E6DFD5]/90 bg-[#F8F6F2]/92 backdrop-blur-md">
       <div class="mx-auto max-w-4xl px-5 h-14 flex items-center justify-between gap-4">
         <button onclick="setTab('discover')" class="inline-flex items-center gap-2.5 shrink-0 cursor-pointer">
-          <span id="brand-logo-slot" class="inline-flex items-center justify-center shrink-0"></span>
+          <img id="brand-logo-img" src="data:image/png;base64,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" alt="BottleOS" width="30" height="30" class="w-[30px] h-[30px] object-contain shrink-0" />
           <span class="font-editorial text-2xl font-medium text-[#1C1917] whitespace-nowrap">BottleOS</span>
         </button>
 
@@ -799,13 +793,7 @@
   <div id="toast" class="hidden fixed bottom-6 left-1/2 -translate-x-1/2 z-50 bg-[#1C1917] text-[#F8F6F2] px-4 py-2 rounded-full text-xs whitespace-nowrap shadow-lg animate-in"></div>
 
   <script>
-    const LOGOS = {
-      a: `<svg width="26" height="26" viewBox="0 0 28 28" fill="none"><rect x="2" y="2" width="24" height="24" rx="5.5" stroke="#1C1917" stroke-width="1.35"/><path d="M12.2 6.5h3.6v2.8c0 1.4 2.2 2.4 2.2 4.9v7.3h-8v-7.3c0-2.5 2.2-3.5 2.2-4.9V6.5Z" stroke="#1C1917" stroke-width="1.35" stroke-linejoin="round"/><circle cx="14" cy="17.2" r="1.8" fill="#6E2634"/></svg>`,
-      b: `<svg width="26" height="26" viewBox="0 0 28 28" fill="none"><circle cx="14" cy="14" r="11.5" stroke="#1C1917" stroke-width="1.35"/><path d="M9.5 8.5v11M9.5 8.5h3.4a2.6 2.6 0 0 1 0 5.2H9.5m0 0h3.9a2.9 2.9 0 0 1 0 5.8H9.5" stroke="#1C1917" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"/><circle cx="18.2" cy="14" r="3.4" stroke="#6E2634" stroke-width="1.35"/></svg>`,
-      c: `<svg width="26" height="26" viewBox="0 0 28 28" fill="none"><path d="M10.2 5h7.6l1.3 6.2a5.2 5.2 0 0 1-5.1 6.3 5.2 5.2 0 0 1-5.1-6.3L10.2 5Z" stroke="#1C1917" stroke-width="1.35" stroke-linejoin="round"/><path d="M9.5 12.6c1.5-.8 3 .8 4.5 0s3 .8 4.5 0a4.6 4.6 0 0 1-9 0Z" fill="#6E2634"/><path d="M14 17.5v5.5m-3.6 0h7.2" stroke="#1C1917" stroke-width="1.35" stroke-linecap="round"/></svg>`,
-      d: `<svg width="26" height="26" viewBox="0 0 28 28" fill="none"><path d="M5 23V12a9 9 0 0 1 18 0v11H5Z" stroke="#1C1917" stroke-width="1.35" stroke-linejoin="round"/><path d="M12.6 9h2.8v2.6c0 1.2 1.6 2 1.6 3.8V23h-6v-7.6c0-1.8 1.6-2.6 1.6-3.8V9Z" fill="#6E2634"/><path d="M11 23h6" stroke="#AE8B54" stroke-width="1.5"/></svg>`,
-    };
-
+    
     const COUNTRIES = {
       CN: { code: "CN", currency: "CNY", sym: "¥", rate: 7.25, tz: "Asia/Shanghai", retailName: "The Fine Wine Experience HK", note: "CN 默认锚定 WS 均价 + 香港免税零售价 + 拍卖行（CNY）" },
       HK: { code: "HK", currency: "HKD", sym: "HK$", rate: 7.78, tz: "Asia/Hong_Kong", retailName: "RNG Wine HK", note: "" },
@@ -1093,18 +1081,7 @@
       window._toastTimer = setTimeout(() => el.classList.add("hidden"), 2200);
     }
 
-    function setLogo(key) {
-      state.logo = key;
-      document.getElementById("brand-logo-slot").innerHTML = LOGOS[key];
-      ["a", "b", "c", "d"].forEach((k) => {
-        const b = document.getElementById(`btn-logo-${k}`);
-        b.className =
-          k === key
-            ? "px-2 py-1 rounded-md text-xs font-medium bg-[#AE8B54] text-[#1C1917] whitespace-nowrap cursor-pointer"
-            : "px-2 py-1 rounded-md text-xs text-[#C7BEB4] hover:text-white whitespace-nowrap cursor-pointer";
-      });
-    }
-
+    
     function setViewport(vp) {
       state.viewport = vp;
       const shell = document.getElementById("app-shell");
@@ -1881,8 +1858,7 @@
     });
 
     // Init
-    setLogo("a");
-    renderBiodynamic();
+        renderBiodynamic();
     renderRecentHistory();
     renderBriefWidget();
     renderFeed();

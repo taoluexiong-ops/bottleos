@@ -23,6 +23,10 @@ export const metadata: Metadata = {
   title: "BottleOS — 精品葡萄酒价格核查与侍酒师",
   description: "面向勃艮第、波尔多与香槟爱好者的 AI-Native 价格核查与个人品酒档案系统",
   manifest: "/manifest.json",
+  icons: {
+    icon: "/app-icon.png",
+    apple: "/app-icon.png",
+  },
   appleWebApp: {
     capable: true,
     statusBarStyle: "default",

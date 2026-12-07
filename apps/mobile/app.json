@@ -5,13 +5,18 @@
     "scheme": "bottleos",
     "version": "0.1.0",
     "orientation": "portrait",
+    "icon": "./assets/icon.png",
     "userInterfaceStyle": "light",
     "ios": {
       "supportsTablet": true,
       "bundleIdentifier": "app.bottleos.mobile"
     },
     "android": {
-      "package": "app.bottleos.mobile"
+      "package": "app.bottleos.mobile",
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/icon.png",
+        "backgroundColor": "#F8F6F2"
+      }
     }
   }
 }

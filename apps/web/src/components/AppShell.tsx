@@ -1,12 +1,13 @@
 "use client";
 
-import { BookMarked, Compass, User } from "lucide-react";
+import { BookMarked, Compass, Newspaper, User } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import type { ReactNode } from "react";
 
 const TABS = [
   { href: "/", label: "Discover", labelCn: "核查", icon: Compass },
+  { href: "/journal", label: "Journal", labelCn: "精选", icon: Newspaper },
   { href: "/archive", label: "Archive", labelCn: "酒簿", icon: BookMarked },
   { href: "/profile", label: "Profile", labelCn: "我的", icon: User },
 ] as const;
@@ -66,7 +67,7 @@ export function AppShell({ children }: { children: ReactNode }) {
         className="sm:hidden fixed bottom-0 inset-x-0 z-20 border-t border-[var(--border-hairline)] bg-[var(--bg-canvas)]/95 backdrop-blur-sm"
         aria-label="Mobile navigation"
       >
-        <div className="grid grid-cols-3 h-16">
+        <div className="grid grid-cols-4 h-16">
           {TABS.map((tab) => {
             const active = tab.href === "/" ? pathname === "/" : pathname.startsWith(tab.href);
             const Icon = tab.icon;

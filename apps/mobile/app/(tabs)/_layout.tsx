@@ -17,6 +17,7 @@ export default function TabLayout() {
       }}
     >
       <Tabs.Screen name="index" options={{ title: "核查", headerTitle: "BottleOS" }} />
+      <Tabs.Screen name="journal" options={{ title: "精选", headerTitle: "Journal" }} />
       <Tabs.Screen name="archive" options={{ title: "酒簿", headerTitle: "Archive" }} />
       <Tabs.Screen name="profile" options={{ title: "我的", headerTitle: "Profile" }} />
     </Tabs>

@@ -428,6 +428,7 @@
 
         <nav id="desktop-nav" class="hidden sm:flex items-center gap-7 shrink-0" aria-label="Primary navigation">
           <button onclick="setTab('discover')" data-tab="discover" class="nav-tab text-sm font-medium text-[#6E2634] whitespace-nowrap cursor-pointer">Discover</button>
+          <button onclick="setTab('journal')" data-tab="journal" class="nav-tab text-sm text-[#6B635B] hover:text-[#1C1917] whitespace-nowrap cursor-pointer">Journal</button>
           <button onclick="setTab('archive')" data-tab="archive" class="nav-tab text-sm text-[#6B635B] hover:text-[#1C1917] whitespace-nowrap cursor-pointer">Archive</button>
           <button onclick="setTab('profile')" data-tab="profile" class="nav-tab text-sm text-[#6B635B] hover:text-[#1C1917] whitespace-nowrap cursor-pointer">Profile</button>
         </nav>
@@ -559,36 +560,21 @@
               <div id="recent-deck-stage" class="deck-stage"></div>
             </section>
 
-            <!-- iPhone-Style Wine Brief Widget (Mobile Only, Strict Single-Line Rows) -->
+            <!-- iPhone-Style Wine Brief Widget (Mobile Only; Tapping jumps to Journal Tab) -->
             <section class="mobile-only-brief ios-widget p-4 space-y-2">
               <div class="flex items-center justify-between gap-2">
                 <div class="flex items-center gap-2 shrink-0">
                   <span class="w-1.5 h-1.5 rounded-full bg-[#AE8B54]"></span>
                   <span class="editorial-label text-[#1C1917]">酒类简报</span>
                 </div>
-                <a href="#journal-full" class="text-xs text-[#6B635B] hover:text-[#1C1917] inline-flex items-center gap-0.5 whitespace-nowrap">
-                  <span>下滑阅读</span>
-                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="m6 9 6 6 6-6"/></svg>
-                </a>
+                <button onclick="setTab('journal')" class="text-xs text-[#6B635B] hover:text-[#1C1917] inline-flex items-center gap-0.5 whitespace-nowrap cursor-pointer">
+                  <span>更多</span>
+                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="m9 18 6-6-6-6"/></svg>
+                </button>
               </div>
               <div id="brief-widget-list" class="divide-y divide-[#E6DFD5]/70"></div>
             </section>
           </div>
-
-          <!-- Full Journal Section Underneath -->
-          <section id="journal-full" class="-mt-7 pt-12 space-y-4">
-            <div class="flex items-center justify-between gap-3">
-              <h2 class="font-editorial text-2xl font-medium whitespace-nowrap shrink-0">Journal · 精选</h2>
-              <div class="flex items-center gap-1 bg-[#F1ECE4]/85 p-1 rounded-full overflow-x-auto no-scrollbar">
-                <button onclick="setFeedFilter('all')" data-feed="all" class="feed-pill pill-tab pill-tab-active">全部</button>
-                <button onclick="setFeedFilter('burgundy')" data-feed="burgundy" class="feed-pill pill-tab">勃艮第</button>
-                <button onclick="setFeedFilter('bordeaux')" data-feed="bordeaux" class="feed-pill pill-tab">波尔多</button>
-                <button onclick="setFeedFilter('champagne')" data-feed="champagne" class="feed-pill pill-tab">香槟</button>
-              </div>
-            </div>
-
-            <div id="editorial-feed-list" class="space-y-3"></div>
-          </section>
         </div>
 
         <!-- ========== WINE RESULTS VIEW (Single Portal: Click Card -> Detail) ========== -->
@@ -616,7 +602,35 @@
         </section>
       </div>
 
-      <!-- ==================== TAB 2: ARCHIVE (个人酒簿) ==================== -->
+      <!-- ==================== TAB 2: JOURNAL (每日精选报道与酒评) ==================== -->
+      <div id="tab-journal" class="hidden space-y-5 animate-in">
+        <div class="flex items-end justify-between gap-3 border-b border-[#E6DFD5] pb-4">
+          <div class="min-w-0">
+            <p class="editorial-label">Daily Curated Press · 每日更新</p>
+            <h1 class="font-editorial text-3xl font-medium line-1 mt-0.5">Journal · 酒界精选</h1>
+          </div>
+          <span class="text-xs text-[#6B635B] whitespace-nowrap shrink-0">本地产区 · 法国 · HK / DE / CH</span>
+        </div>
+
+        <!-- Horizontal Filter Row: Region + Category -->
+        <div class="flex items-center justify-between gap-2 overflow-x-auto no-scrollbar pb-0.5">
+          <div class="flex items-center gap-1 bg-[#F1ECE4]/85 p-1 rounded-full shrink-0">
+            <button onclick="setFeedFilter('all')" data-feed="all" class="feed-pill pill-tab pill-tab-active">全部</button>
+            <button onclick="setFeedFilter('burgundy')" data-feed="burgundy" class="feed-pill pill-tab">勃艮第</button>
+            <button onclick="setFeedFilter('bordeaux')" data-feed="bordeaux" class="feed-pill pill-tab">波尔多</button>
+            <button onclick="setFeedFilter('champagne')" data-feed="champagne" class="feed-pill pill-tab">香槟</button>
+          </div>
+          <select id="feed-scope-filter" onchange="setFeedScope(this.value)" class="h-8 px-3 rounded-full bg-white border border-[#E6DFD5] text-xs text-[#1C1917] shrink-0 focus:outline-none cursor-pointer">
+            <option value="all">全部来源</option>
+            <option value="local">产区本地 / 法国</option>
+            <option value="intl">国际（HK / DE / CH）</option>
+          </select>
+        </div>
+
+        <div id="editorial-feed-list" class="space-y-3.5"></div>
+      </div>
+
+      <!-- ==================== TAB 3: ARCHIVE (个人酒簿) ==================== -->
       <div id="tab-archive" class="hidden space-y-5">
         <div id="archive-free-gate" class="hidden bos-card p-8 text-center space-y-4">
           <p class="editorial-label text-[#AE8B54]">Beta & Pro 专属</p>
@@ -718,12 +732,16 @@
       </div>
     </main>
 
-    <!-- Mobile 3-Tab Bottom Bar -->
+    <!-- Mobile 4-Tab Bottom Bar -->
     <nav id="mobile-bottom-nav" class="sm:hidden fixed bottom-0 inset-x-0 z-30 border-t border-[#E6DFD5] bg-[#F8F6F2]/94 backdrop-blur-md">
-      <div class="grid grid-cols-3 h-16">
+      <div class="grid grid-cols-4 h-16">
         <button onclick="setTab('discover')" data-mtab="discover" class="mnav-tab flex flex-col items-center justify-center gap-1 text-xs text-[#6E2634] cursor-pointer">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="10"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/></svg>
           <span>核查</span>
+        </button>
+        <button onclick="setTab('journal')" data-mtab="journal" class="mnav-tab flex flex-col items-center justify-center gap-1 text-xs text-[#6B635B] cursor-pointer">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 22h16a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2H8a2 2 0 0 0-2 2v16a2 2 0 0 1-2 2Zm0 0a2 2 0 0 1-2-2v-9c0-1.1.9-2 2-2h2"/><path d="M18 14h-8"/><path d="M15 18h-5"/><path d="M10 6h8v4h-8V6Z"/></svg>
+          <span>精选</span>
         </button>
         <button onclick="setTab('archive')" data-mtab="archive" class="mnav-tab flex flex-col items-center justify-center gap-1 text-xs text-[#6B635B] cursor-pointer">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/></svg>
@@ -919,9 +937,66 @@
     ];
 
     const EDITORIAL_FEED = [
-      { id: "f1", region: "burgundy", shortTag: "勃艮第", tag: "Burgundy · Vintage Report", title: "2022 勃艮第红白装瓶后初评：阳光丰沛却保持纯净张力", summary: "夜丘与伯恩丘核心名庄展现出超越预期的酸度骨架，多数一级园已具备早期亲和力。", source: "BIVB / Burghound", date: "11/28" },
-      { id: "f2", region: "champagne", shortTag: "香槟", tag: "Champagne · Auction Watch", title: "2012 与 2013 年份香槟二级市场分化：晚除渣持续走强", summary: "2012 在香港与伦敦拍卖行换手活跃；2013 晚熟古典年份成为藏家新焦点。", source: "CIVC / Decanter", date: "11/24" },
-      { id: "f3", region: "bordeaux", shortTag: "波尔多", tag: "Bordeaux · Drinking Window", title: "波尔多 2016 与 2019 适饮窗口更新：左岸步入开放期", summary: "2019 年份性价比突出成为餐厅酒单高频优选；2016 仍处巅峰结构期建议提前醒酒。", source: "Wine-Searcher", date: "11/19" },
+      {
+        id: "f1",
+        region: "burgundy",
+        scope: "local",
+        shortTag: "勃艮第",
+        tag: "Burgundy · 本地产区报告",
+        title: "2022 勃艮第红白装瓶后初评：阳光丰沛却保持纯净张力",
+        summary: "夜丘与伯恩丘核心名庄装瓶后展现出超越预期的酸度骨架，多数一级园已具备早期亲和力，顶级特级园建议窖藏 8–15 年。",
+        fullDigest: "据勃艮第产区本地媒体 Bourgogne Aujourd'hui 与 BIVB 联合追踪报告显示，2022 年份红白在装瓶后整体收紧度优于期酒阶段预期。伯恩丘白葡萄酒在 Puligny 与 Meursault 表现尤为亮眼；夜丘 Chambolle 与 Gevrey 一级园香气开放，适合 2027 起逐步试饮。",
+        source: "Bourgogne Aujourd'hui · FR",
+        date: "12/07",
+      },
+      {
+        id: "f2",
+        region: "champagne",
+        scope: "local",
+        shortTag: "香槟",
+        tag: "Champagne · 产区动态",
+        title: "兰斯与白丘小农香槟 2026 除渣批次发布：晚除渣成主流",
+        summary: "多家 Avize 与 Le Mesnil 顶级 RM 宣布将 2018/2019 基酒带酒泥陈酿延长至 60 个月以上，进一步提升细腻度与陈年潜力。",
+        fullDigest: "香槟本地日报 L'Union 与 CIVC 行业观察指出，面对全球高端香槟消费向小农风土与晚除渣（Late Disgorgement）倾斜，白丘与马恩河谷多家标杆酒庄主动放缓出货节奏，市场上现货流通量缩减推动部分单一园溢价走高。",
+        source: "L'Union / CIVC · FR",
+        date: "12/06",
+      },
+      {
+        id: "f3",
+        region: "bordeaux",
+        scope: "intl",
+        shortTag: "香港",
+        tag: "Bordeaux · 香港二级市场",
+        title: "香港烈酒与精品酒拍卖季：波尔多 2016 / 2010 换手回暖",
+        summary: "香港秋季拍卖显示波尔多左岸一级庄与超二级大年成交率回升，2019 年份因亲民价位成为本地餐厅酒单高频补货款。",
+        fullDigest: "The Drinks Business Asia 香港站报道，近期苏富比与 Zachys 香港专场中，保存完好的原木箱（OWC）2010 与 2016 左岸名庄落槌价稳中有升；与此同时，香港免税零售渠道对 2019 年份波尔多需求强劲，与餐厅酒单价差值得重点核查。",
+        source: "The Drinks Business · HK",
+        date: "12/05",
+      },
+      {
+        id: "f4",
+        region: "burgundy",
+        scope: "intl",
+        shortTag: "德语区",
+        tag: "Burgundy · 德瑞藏家酒评",
+        title: "德瑞德语区酒评专题：夏布利特级园 2020 vs 2021 垂直盲品",
+        summary: "Falstaff 与 Vinum 联合盲品显示，2020 夏布利以浓缩咸鲜见长，而产量稀缺的 2021 凭借冷凉经典酸度在苏黎世与慕尼黑受热捧。",
+        fullDigest: "瑞士权威酒媒 Vinum 与德国 Falstaff 针对 32 款夏布利特级园（Les Clos、Valmur 等）进行双年份对比品鉴：2020 架构宏大、陈年潜力 12 年以上；2021 虽因霜冻减产近半，但在德国及瑞士精品酒商渠道中已成为最紧俏的经典凉爽年份。",
+        source: "Vinum / Falstaff · CH & DE",
+        date: "12/04",
+      },
+      {
+        id: "f5",
+        region: "bordeaux",
+        scope: "local",
+        shortTag: "波尔多",
+        tag: "Bordeaux · 法国权威酒评",
+        title: "RVF 十年回顾盲品：2016 波尔多左岸步入早期黄金适饮期",
+        summary: "法国《葡萄酒评论》重评 2016 年份，圣朱利安与波雅克名庄单宁渐趋丝滑，建议餐厅开瓶提前醒酒 60–90 分钟。",
+        fullDigest: "La Revue du Vin de France（RVF）十周年重评报告指出，2016 年份在经历近十年瓶陈后开始展现惊人的紫罗兰与黑醋栗纯净果香，既保留古典架构又不失丝绒质感，正逐步接棒 2009/2010 成为藏家与顶级餐厅的首选大年。",
+        source: "La Revue du Vin de France · FR",
+        date: "12/02",
+      },
     ];
 
     let state = {
@@ -933,6 +1008,7 @@
       bioOpen: false,
       historyOpen: false,
       feedFilter: "all",
+      feedScope: "all",
       archiveRegion: "all",
       archiveVintage: "all",
       activeWines: [],
@@ -1084,7 +1160,7 @@
 
     function setTab(tab) {
       state.tab = tab;
-      ["discover", "archive", "profile"].forEach((t) => {
+      ["discover", "journal", "archive", "profile"].forEach((t) => {
         document.getElementById(`tab-${t}`).classList.toggle("hidden", t !== tab);
       });
       document.querySelectorAll(".nav-tab").forEach((el) => {
@@ -1587,16 +1663,23 @@
     }
 
     function renderBriefWidget() {
-      document.getElementById("brief-widget-list").innerHTML = EDITORIAL_FEED.map(
-        (f) => `
-        <a href="#journal-full" onclick="setFeedFilter('${f.region}')" class="py-2 flex items-center justify-between gap-2.5 group">
+      document.getElementById("brief-widget-list").innerHTML = EDITORIAL_FEED.slice(0, 3)
+        .map(
+          (f) => `
+        <button onclick="openArticleFromHome('${f.id}')" class="w-full py-2 flex items-center justify-between gap-2.5 text-left group cursor-pointer">
           <div class="flex items-center gap-2 min-w-0">
             <span class="text-[11px] font-medium text-[#AE8B54] whitespace-nowrap shrink-0">${f.shortTag}</span>
             <span class="text-xs text-[#1C1917] group-hover:text-[#6E2634] line-1 transition-colors">${f.title}</span>
           </div>
           <span class="text-[11px] tabular-nums text-[#6B635B] whitespace-nowrap shrink-0">${f.date}</span>
-        </a>`
-      ).join("");
+        </button>`
+        )
+        .join("");
+    }
+
+    function openArticleFromHome(id) {
+      setTab("journal");
+      openArticle(id);
     }
 
     function setFeedFilter(f) {
@@ -1607,21 +1690,67 @@
       renderFeed();
     }
 
+    function setFeedScope(scope) {
+      state.feedScope = scope;
+      renderFeed();
+    }
+
     function renderFeed() {
-      const list = state.feedFilter === "all" ? EDITORIAL_FEED : EDITORIAL_FEED.filter((x) => x.region === state.feedFilter);
-      document.getElementById("editorial-feed-list").innerHTML = list
-        .map(
-          (f) => `
-          <article class="bos-card p-4 sm:p-5 space-y-1.5">
+      const list = EDITORIAL_FEED.filter((x) => {
+        if (state.feedFilter !== "all" && x.region !== state.feedFilter) return false;
+        if (state.feedScope !== "all" && x.scope !== state.feedScope) return false;
+        return true;
+      });
+      document.getElementById("editorial-feed-list").innerHTML = list.length
+        ? list
+            .map(
+              (f, idx) => `
+          <article onclick="openArticle('${f.id}')" class="bos-card bos-card-clickable p-4 sm:p-5 space-y-2 animate-in" style="animation-delay:${idx * 45}ms">
             <div class="flex items-center justify-between gap-2">
               <span class="editorial-label text-[#AE8B54] line-1">${f.tag}</span>
               <span class="text-[11px] text-[#6B635B] tabular-nums whitespace-nowrap shrink-0">${f.source} · ${f.date}</span>
             </div>
             <h3 class="font-editorial text-xl font-medium text-[#1C1917] line-1">${f.title}</h3>
-            <p class="text-xs sm:text-sm text-[#6B635B] line-2">${f.summary}</p>
+            <div class="flex items-end justify-between gap-3">
+              <p class="text-xs sm:text-sm text-[#6B635B] line-2 min-w-0 flex-1">${f.summary}</p>
+              <svg class="card-chevron text-[#6B635B] shrink-0 mb-0.5" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="m9 18 6-6-6-6"/></svg>
+            </div>
           </article>`
-        )
-        .join("");
+            )
+            .join("")
+        : `<div class="bos-card p-8 text-center text-sm text-[#6B635B]">当前筛选条件下暂无报道</div>`;
+    }
+
+    function openArticle(id) {
+      const f = EDITORIAL_FEED.find((x) => x.id === id);
+      if (!f) return;
+      document.getElementById("app-shell").classList.add("shell-receded");
+      document.getElementById("detail-content").innerHTML = `
+        <div class="space-y-2.5 border-b border-[#E6DFD5] pb-4">
+          <div>
+            <button onclick="closeDetail()" class="btn-back-mini">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="m15 18-6-6 6-6"/></svg>
+              <span>返回</span>
+            </button>
+          </div>
+          <div class="space-y-1.5">
+            <p class="editorial-label text-[#AE8B54]">${f.tag}</p>
+            <h2 class="font-editorial text-2xl sm:text-3xl font-medium">${f.title}</h2>
+            <p class="text-xs text-[#6B635B] tabular-nums">${f.source} · ${f.date}</p>
+          </div>
+        </div>
+
+        <div class="space-y-3 text-sm leading-relaxed text-[#1C1917]">
+          <p class="font-medium">${f.summary}</p>
+          <p class="text-[#6B635B]">${f.fullDigest}</p>
+        </div>
+
+        <div class="pt-3 border-t border-[#E6DFD5] flex items-center justify-between text-xs">
+          <span class="text-[#6B635B]">每日自动抓取并提炼 · 保留原文出处</span>
+          <button onclick="showToast('将跳转至原文：${f.source}')" class="btn-subtle">阅读原文 ↗</button>
+        </div>
+      `;
+      document.getElementById("detail-modal").classList.remove("hidden");
     }
 
     function setArchiveRegion(r) {

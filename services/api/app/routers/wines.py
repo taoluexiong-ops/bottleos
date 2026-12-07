@@ -9,7 +9,11 @@ from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.auth import AuthenticatedUser, get_current_user
-from app.core.entitlements import COUNTRY_TIMEZONES, validate_free_search_input
+from app.core.entitlements import (
+    COUNTRY_TIMEZONES,
+    SUPPORTED_DISPLAY_CURRENCIES,
+    validate_free_search_input,
+)
 from app.db.models import Wine, WineVintage
 from app.db.session import AsyncSessionLocal, get_db
 from app.schemas.wine import (
@@ -23,6 +27,15 @@ from app.services.pricing.engine import price_single_wine
 from app.services.sommelier.evaluator import evaluate_sommelier
 
 router = APIRouter(prefix="/api/v1/wines", tags=["wines"])
+
+
+def _validate_currency(display_currency: str | None) -> str | None:
+    if not display_currency:
+        return None
+    cur = display_currency.upper()
+    if cur not in SUPPORTED_DISPLAY_CURRENCIES:
+        raise HTTPException(status_code=400, detail=f"Unsupported display_currency: {cur}")
+    return cur
 
 
 def _sse_frame(event: str, data: dict[str, object]) -> str:
@@ -43,6 +56,7 @@ async def analyze_wines_stream(
     cc = req.country_code.upper()
     if cc not in COUNTRY_TIMEZONES:
         raise HTTPException(status_code=400, detail=f"Unsupported country_code: {cc}")
+    target_currency = _validate_currency(req.display_currency)
     if user.tier == "free" and len(req.items) > 1:
         raise HTTPException(
             status_code=403,
@@ -58,6 +72,7 @@ async def analyze_wines_stream(
             {
                 "scan_session_id": str(req.scan_session_id) if req.scan_session_id else None,
                 "country_code": cc,
+                "display_currency": target_currency,
                 "total_items": len(ordered_items),
             },
         )
@@ -71,6 +86,7 @@ async def analyze_wines_stream(
                     db,
                     item,
                     country_code=cc,
+                    display_currency=target_currency,
                     force_refresh=False,
                     search_provider_override=x_search_provider,
                 )
@@ -95,6 +111,7 @@ async def analyze_wines_stream(
                         db,
                         item,
                         country_code=cc,
+                        display_currency=target_currency,
                         force_refresh=True,
                         search_provider_override=x_search_provider,
                     )
@@ -148,6 +165,7 @@ async def analyze_wines_stream(
 async def double_check_wine(
     vintage_id: UUID,
     country_code: str = Query(default="CN", min_length=2, max_length=2),
+    display_currency: str | None = Query(default=None),
     menu_price: float | None = Query(default=None),
     menu_currency: str | None = Query(default=None),
     x_search_provider: str | None = Header(default=None),
@@ -158,6 +176,7 @@ async def double_check_wine(
     cc = country_code.upper()
     if cc not in COUNTRY_TIMEZONES:
         raise HTTPException(status_code=400, detail=f"Unsupported country_code: {cc}")
+    target_currency = _validate_currency(display_currency)
 
     vintage_row = (
         await db.execute(select(WineVintage).where(WineVintage.id == vintage_id))
@@ -189,6 +208,7 @@ async def double_check_wine(
         db,
         item,
         country_code=cc,
+        display_currency=target_currency,
         force_refresh=True,
         search_provider_override=x_search_provider,
     )
@@ -198,6 +218,7 @@ async def double_check_wine(
 async def search_single_wine(
     q: str = Query(..., min_length=1),
     country_code: str = Query(default="CN", min_length=2, max_length=2),
+    display_currency: str | None = Query(default=None),
     x_llm_provider: str | None = Header(default=None),
     x_search_provider: str | None = Header(default=None),
     user: AuthenticatedUser = Depends(get_current_user),
@@ -207,6 +228,7 @@ async def search_single_wine(
     cc = country_code.upper()
     if cc not in COUNTRY_TIMEZONES:
         raise HTTPException(status_code=400, detail=f"Unsupported country_code: {cc}")
+    target_currency = _validate_currency(display_currency)
 
     if user.tier == "free":
         check = validate_free_search_input(q)
@@ -227,6 +249,7 @@ async def search_single_wine(
         db,
         target,
         country_code=cc,
+        display_currency=target_currency,
         force_refresh=False,
         search_provider_override=x_search_provider,
     )

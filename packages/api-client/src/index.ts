@@ -188,9 +188,14 @@ export class BottleOSClient {
   async searchSingleWine(
     query: string,
     countryCode: CountryCode = "CN",
-    opts?: { llmProvider?: "gemini" | "openai" | "mock"; searchProvider?: "serper" | "tavily" | "mock" },
+    opts?: {
+      displayCurrency?: string;
+      llmProvider?: "gemini" | "openai" | "mock";
+      searchProvider?: "serper" | "tavily" | "mock";
+    },
   ): Promise<SingleWineSearchResponse> {
     const params = new URLSearchParams({ q: query, country_code: countryCode });
+    if (opts?.displayCurrency) params.set("display_currency", opts.displayCurrency);
     const headers: Record<string, string> = { ...this.defaultHeaders };
     if (opts?.llmProvider) headers["X-LLM-Provider"] = opts.llmProvider;
     if (opts?.searchProvider) headers["X-Search-Provider"] = opts.searchProvider;
@@ -208,10 +213,12 @@ export class BottleOSClient {
     countryCode: CountryCode = "CN",
     menuPrice?: number,
     menuCurrency?: string,
+    displayCurrency?: string,
   ): Promise<WinePricingResult> {
     const params = new URLSearchParams({ country_code: countryCode });
     if (menuPrice !== undefined) params.set("menu_price", String(menuPrice));
     if (menuCurrency) params.set("menu_currency", menuCurrency);
+    if (displayCurrency) params.set("display_currency", displayCurrency);
 
     const res = await fetch(
       `${this.baseUrl}/api/v1/wines/${vintageId}/double-check?${params.toString()}`,
@@ -225,6 +232,7 @@ export class BottleOSClient {
     payload: {
       scan_session_id?: string | null;
       country_code: CountryCode;
+      display_currency?: string;
       items: ParsedWineItem[];
     },
     callbacks: AnalyzeStreamCallbacks,

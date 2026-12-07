@@ -1,6 +1,7 @@
 "use client";
 
 import { BottleOSClient, type HealthResponse } from "@bottleos/api-client";
+import { SUPPORTED_CURRENCIES, type CurrencyCode } from "@bottleos/shared-utils";
 import { useEffect, useMemo, useState } from "react";
 
 const API_BASE = process.env.NEXT_PUBLIC_API_BASE_URL ?? "http://localhost:8000";
@@ -8,13 +9,21 @@ const API_BASE = process.env.NEXT_PUBLIC_API_BASE_URL ?? "http://localhost:8000"
 export default function ProfilePage() {
   const client = useMemo(() => new BottleOSClient(API_BASE), []);
   const [health, setHealth] = useState<HealthResponse | null>(null);
+  const [currency, setCurrency] = useState<CurrencyCode>("CNY");
 
   useEffect(() => {
+    const saved = window.localStorage.getItem("bottleos_currency") as CurrencyCode | null;
+    if (saved) setCurrency(saved);
     client
       .getHealth()
       .then(setHealth)
       .catch(() => setHealth(null));
   }, [client]);
+
+  function handleCurrencyChange(next: CurrencyCode) {
+    setCurrency(next);
+    window.localStorage.setItem("bottleos_currency", next);
+  }
 
   return (
     <div className="space-y-6">
@@ -29,6 +38,26 @@ export default function ProfilePage() {
       </div>
 
       <div className="editorial-card divide-y divide-[var(--border-hairline)]">
+        <div className="p-5 flex items-center justify-between gap-4">
+          <div>
+            <p className="text-sm font-medium">显示货币</p>
+            <p className="text-xs text-[var(--text-secondary)]">
+              独立于当前所在地，酒价核查按实时汇率统一折算
+            </p>
+          </div>
+          <select
+            aria-label="选择显示货币"
+            value={currency}
+            onChange={(e) => handleCurrencyChange(e.target.value as CurrencyCode)}
+            className="h-8 px-3 rounded-full bg-[var(--bg-elevated)] border border-[var(--border-hairline)] text-xs font-medium tabular-nums cursor-pointer"
+          >
+            {SUPPORTED_CURRENCIES.map((c) => (
+              <option key={c.code} value={c.code}>
+                {c.code} · {c.symbol.trim()}
+              </option>
+            ))}
+          </select>
+        </div>
         <div className="p-5 flex items-center justify-between">
           <div>
             <p className="text-sm font-medium">当前运行阶段</p>

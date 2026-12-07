@@ -103,11 +103,17 @@ export default function DiscoverPage() {
     const ordered = [...items].sort((a, b) => a.tier - b.tier || a.official_name_fr.localeCompare(b.official_name_fr));
     setCards(ordered.map((item) => ({ item })));
 
+    const savedCurrency =
+      typeof window !== "undefined"
+        ? window.localStorage.getItem("bottleos_currency") || undefined
+        : undefined;
+
     try {
       await client.analyzeStream(
         {
           scan_session_id: scanSessionId ?? null,
           country_code: country,
+          display_currency: savedCurrency,
           items: ordered,
         },
         {
@@ -225,14 +231,14 @@ export default function DiscoverPage() {
         <div className="flex items-center gap-2.5">
           <span className="editorial-label">Market</span>
           <select
-            aria-label="选择国家或地区"
+            aria-label="选择所在地"
             value={country}
             onChange={(e) => setCountry(e.target.value as CountryCode)}
             className="bg-transparent text-sm font-medium text-[var(--text-primary)] tabular-nums focus:outline-none cursor-pointer"
           >
             {COUNTRY_LIST.map((c) => (
               <option key={c.code} value={c.code}>
-                {c.code} · {c.currency}
+                {c.code}
               </option>
             ))}
           </select>

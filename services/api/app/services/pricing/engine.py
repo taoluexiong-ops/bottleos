@@ -152,9 +152,10 @@ class WebSearchPriceProvider:
         self,
         item: ParsedWineItem,
         country_code: str,
+        display_currency: str | None = None,
     ) -> list[PriceQuoteOut]:
         cc = country_code.upper()
-        display_currency = COUNTRY_CURRENCIES.get(cc, "CNY")
+        target_currency = (display_currency or COUNTRY_CURRENCIES.get(cc, "CNY")).upper()
         vintage_part = "" if item.vintage.upper() == "NV" else item.vintage
         size_part = "" if item.bottle_size_ml == 750 else f"{item.bottle_size_ml}ml"
         base_q = f'"{item.official_name_fr}" {vintage_part} {size_part}'.strip()
@@ -189,13 +190,13 @@ class WebSearchPriceProvider:
                 continue
             for sr in res:
                 default_cur = "USD" if source_type == "ws_ref" else (
-                    "HKD" if cc == "CN" else display_currency
+                    "HKD" if cc == "CN" else COUNTRY_CURRENCIES.get(cc, "USD")
                 )
                 extracted = _extract_price_from_result(sr, default_cur)
                 if not extracted:
                     continue
                 price_amt, currency, lot_note = extracted
-                converted = convert_currency(price_amt, currency, display_currency)
+                converted = convert_currency(price_amt, currency, target_currency)
                 raw_quotes.append(
                     PriceQuoteOut(
                         source_type=source_type,
@@ -204,7 +205,7 @@ class WebSearchPriceProvider:
                         price_amount=price_amt,
                         currency=currency,
                         converted_price=converted,
-                        display_currency=display_currency,
+                        display_currency=target_currency,
                         lot_note=lot_note,
                         checked_at=now_iso,
                     )
@@ -225,10 +226,11 @@ async def _load_cached_quotes(
     db: AsyncSession,
     wine_vintage_id: UUID,
     country_code: str,
+    display_currency: str | None = None,
 ) -> tuple[list[PriceQuoteOut], bool, int | None]:
     """Return (quotes, is_stale, age_days) from wine_price_snapshots."""
     cc = country_code.upper()
-    display_currency = COUNTRY_CURRENCIES.get(cc, "CNY")
+    target_currency = (display_currency or COUNTRY_CURRENCIES.get(cc, "CNY")).upper()
     stmt = (
         select(WinePriceSnapshot)
         .where(
@@ -257,8 +259,8 @@ async def _load_cached_quotes(
             source_url=r.source_url,
             price_amount=float(r.price_amount),
             currency=r.currency,
-            converted_price=convert_currency(float(r.price_amount), r.currency, display_currency),
-            display_currency=display_currency,
+            converted_price=convert_currency(float(r.price_amount), r.currency, target_currency),
+            display_currency=target_currency,
             checked_at=r.checked_at.astimezone(UTC).isoformat(),
         )
         for r in rows
@@ -298,11 +300,12 @@ async def price_single_wine(
     item: ParsedWineItem,
     *,
     country_code: str = "CN",
+    display_currency: str | None = None,
     force_refresh: bool = False,
     search_provider_override: str | None = None,
 ) -> WinePricingResult:
     cc = country_code.upper()
-    display_currency = COUNTRY_CURRENCIES.get(cc, "CNY")
+    target_currency = (display_currency or COUNTRY_CURRENCIES.get(cc, "CNY")).upper()
 
     quotes: list[PriceQuoteOut] = []
     cache_hit = False
@@ -310,13 +313,15 @@ async def price_single_wine(
     age_days: int | None = None
 
     if not force_refresh and item.wine_vintage_id is not None:
-        quotes, is_stale, age_days = await _load_cached_quotes(db, item.wine_vintage_id, cc)
+        quotes, is_stale, age_days = await _load_cached_quotes(
+            db, item.wine_vintage_id, cc, target_currency
+        )
         if quotes:
             cache_hit = True
 
     if not quotes or force_refresh:
         provider = WebSearchPriceProvider(get_search_provider(search_provider_override))
-        quotes = await provider.fetch_live_quotes(item, cc)
+        quotes = await provider.fetch_live_quotes(item, cc, target_currency)
         cache_hit = False
         is_stale = False
         age_days = 0
@@ -334,7 +339,7 @@ async def price_single_wine(
             tier=item.tier,
             menu_price=item.menu_price,
             menu_currency=item.menu_currency,
-            display_currency=display_currency,
+            display_currency=target_currency,
             price_status="no_public_price",
             cache_hit=cache_hit,
             cache_age_days=age_days,
@@ -347,7 +352,7 @@ async def price_single_wine(
     max_price = round(max(converted_prices), 2)
 
     multiple, verdict, anomaly = _compute_verdict(
-        item.menu_price, item.menu_currency, avg_price, display_currency
+        item.menu_price, item.menu_currency, avg_price, target_currency
     )
 
     return WinePricingResult(
@@ -360,7 +365,7 @@ async def price_single_wine(
         tier=item.tier,
         menu_price=item.menu_price,
         menu_currency=item.menu_currency,
-        display_currency=display_currency,
+        display_currency=target_currency,
         market_avg_price=avg_price,
         market_min_price=min_price,
         market_max_price=max_price,

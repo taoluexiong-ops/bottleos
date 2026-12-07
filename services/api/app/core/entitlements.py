@@ -28,6 +28,8 @@ COUNTRY_CURRENCIES: dict[str, str] = {
     "SG": "SGD",
 }
 
+SUPPORTED_DISPLAY_CURRENCIES: frozenset[str] = frozenset(COUNTRY_CURRENCIES.values())
+
 CJK_RE = re.compile(r"[\u4e00-\u9fff]")
 LATIN_DIGIT_RE = re.compile(r"[A-Za-z0-9]")
 

@@ -88,6 +88,24 @@ export const SUPPORTED_COUNTRIES: Record<CountryCode, CountryConfig> = {
 
 export const COUNTRY_LIST: CountryConfig[] = Object.values(SUPPORTED_COUNTRIES);
 
+export type CurrencyCode = "CNY" | "HKD" | "USD" | "GBP" | "EUR" | "CHF" | "JPY" | "SGD";
+
+export interface CurrencyConfig {
+  code: CurrencyCode;
+  symbol: string;
+}
+
+export const SUPPORTED_CURRENCIES: CurrencyConfig[] = [
+  { code: "CNY", symbol: "¥" },
+  { code: "HKD", symbol: "HK$" },
+  { code: "USD", symbol: "$" },
+  { code: "GBP", symbol: "£" },
+  { code: "EUR", symbol: "€" },
+  { code: "CHF", symbol: "CHF " },
+  { code: "JPY", symbol: "¥" },
+  { code: "SGD", symbol: "S$" },
+];
+
 export interface FreeInputValidation {
   valid: boolean;
   cjkCount: number;

@@ -435,21 +435,23 @@
     <main class="flex-1 mx-auto w-full max-w-4xl px-4 sm:px-5 pt-5 pb-28">
       <!-- ==================== TAB 1: DISCOVER / SEARCH ==================== -->
       <div id="tab-discover" class="relative space-y-5">
-        <!-- Single-Line Horizontal Utility Strip (Strict Overflow Boundaries) -->
+        <!-- Single-Line Horizontal Utility Strip (Location + Auto-Locate | Biodynamic) -->
         <div class="relative z-30">
           <section class="flex items-center justify-between gap-2 px-3.5 py-2 rounded-full bg-[#F1ECE4]/92 border border-[#E6DFD5]">
-            <div class="flex items-center gap-2 shrink-0">
-              <span class="editorial-label hidden sm:inline">Market</span>
-              <select id="country-select" onchange="onCountryChange(this.value)" class="bg-transparent text-xs sm:text-sm font-medium text-[#1C1917] tabular-nums focus:outline-none cursor-pointer">
-                <option value="CN">CN · CNY</option>
-                <option value="HK">HK · HKD</option>
-                <option value="US">US · USD</option>
-                <option value="UK">UK · GBP</option>
-                <option value="FR">FR · EUR</option>
-                <option value="DE">DE · EUR</option>
-                <option value="CH">CH · CHF</option>
-                <option value="JP">JP · JPY</option>
-                <option value="SG">SG · SGD</option>
+            <div class="flex items-center gap-1.5 shrink-0">
+              <button onclick="autoDetectLocation()" title="根据定位自动识别所在地" class="inline-flex items-center justify-center w-6 h-6 rounded-full text-[#6B635B] hover:text-[#6E2634] hover:bg-[#E6DFD5]/60 transition-colors cursor-pointer">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>
+              </button>
+              <select id="country-select" onchange="onCountryChange(this.value, 'manual')" class="bg-transparent text-xs sm:text-sm font-medium text-[#1C1917] tabular-nums focus:outline-none cursor-pointer">
+                <option value="CN">CN</option>
+                <option value="HK">HK</option>
+                <option value="US">US</option>
+                <option value="UK">UK</option>
+                <option value="FR">FR</option>
+                <option value="DE">DE</option>
+                <option value="CH">CH</option>
+                <option value="JP">JP</option>
+                <option value="SG">SG</option>
               </select>
             </div>
 
@@ -698,10 +700,30 @@
 
           <div class="px-5 py-4 flex items-center justify-between gap-4">
             <div class="min-w-0">
-              <p class="text-sm font-medium line-1">默认市场与货币</p>
-              <p class="text-xs text-[#6B635B] line-1 mt-0.5">同步酒商白名单与 Biodynamic 时区</p>
+              <p class="text-sm font-medium line-1">显示货币</p>
+              <p class="text-xs text-[#6B635B] line-1 mt-0.5">酒价核查按实时汇率统一折算</p>
             </div>
-            <span id="profile-country-display" class="text-sm font-medium tabular-nums whitespace-nowrap shrink-0">CN · CNY</span>
+            <select id="currency-select" onchange="onCurrencyChange(this.value)" class="h-8 px-3 rounded-full bg-[#F1ECE4]/80 border border-[#E6DFD5] text-xs font-medium text-[#1C1917] tabular-nums shrink-0 focus:outline-none cursor-pointer">
+              <option value="CNY">CNY · ¥</option>
+              <option value="HKD">HKD · HK$</option>
+              <option value="USD">USD · $</option>
+              <option value="GBP">GBP · £</option>
+              <option value="EUR">EUR · €</option>
+              <option value="CHF">CHF</option>
+              <option value="JPY">JPY · ¥</option>
+              <option value="SGD">SGD · S$</option>
+            </select>
+          </div>
+
+          <div class="px-5 py-4 flex items-center justify-between gap-4">
+            <div class="min-w-0">
+              <p class="text-sm font-medium line-1">当前所在地</p>
+              <p id="profile-location-mode" class="text-xs text-[#6B635B] line-1 mt-0.5">手动指定 · 仅切换当地酒商与日历时区</p>
+            </div>
+            <div class="flex items-center gap-2 shrink-0">
+              <span id="profile-country-display" class="text-sm font-medium tabular-nums">CN</span>
+              <button onclick="autoDetectLocation()" class="btn-subtle">自动定位</button>
+            </div>
           </div>
 
           <div class="px-5 py-4 space-y-2">
@@ -979,16 +1001,27 @@
       },
     ];
 
+    const CURRENCIES = {
+      CNY: { code: "CNY", sym: "¥", rate: 7.25 },
+      HKD: { code: "HKD", sym: "HK$", rate: 7.78 },
+      USD: { code: "USD", sym: "$", rate: 1.0 },
+      GBP: { code: "GBP", sym: "£", rate: 0.79 },
+      EUR: { code: "EUR", sym: "€", rate: 0.92 },
+      CHF: { code: "CHF", sym: "CHF ", rate: 0.88 },
+      JPY: { code: "JPY", sym: "¥", rate: 152.0 },
+      SGD: { code: "SGD", sym: "S$", rate: 1.34 },
+    };
+
     let state = {
-      logo: "a",
       viewport: "desktop",
       tier: "beta",
       tab: "discover",
       country: "CN",
+      currency: "CNY",
+      locationMode: "manual",
       bioOpen: false,
       historyOpen: false,
       feedFilter: "all",
-      feedScope: "all",
       archiveRegion: "all",
       archiveVintage: "all",
       activeWines: [],
@@ -1052,8 +1085,8 @@
     }
 
     function fmtMoney(usd) {
-      const c = COUNTRIES[state.country];
-      return `${c.sym}${Math.round(usd * c.rate).toLocaleString("en-US")}`;
+      const cur = CURRENCIES[state.currency] || CURRENCIES.CNY;
+      return `${cur.sym}${Math.round(usd * cur.rate).toLocaleString("en-US")}`;
     }
 
     function calcPremium(menuUsd, marketUsd) {
@@ -1146,16 +1179,57 @@
       });
     }
 
-    function onCountryChange(cc) {
+    function updateAnchorNote() {
+      const cfg = COUNTRIES[state.country];
+      const noteEl = document.getElementById("cn-anchor-note");
+      if (state.country === "CN") {
+        noteEl.textContent = `CN 锚定 WS 均价 + 香港免税价 + 拍卖行 · 实时折算为 ${state.currency}`;
+      } else {
+        noteEl.textContent = `${cfg.code} 当地酒商（${cfg.retailName}）+ WS + 拍卖行 · 实时折算为 ${state.currency}`;
+      }
+    }
+
+    function onCountryChange(cc, mode = "manual") {
       state.country = cc;
+      state.locationMode = mode;
       const cfg = COUNTRIES[cc];
+      document.getElementById("country-select").value = cc;
       document.getElementById("bio-tz").textContent = cfg.tz;
-      document.getElementById("profile-country-display").textContent = `${cfg.code} · ${cfg.currency}`;
-      document.getElementById("cn-anchor-note").textContent = cfg.note
-        ? cfg.note
-        : `${cfg.code} · ${cfg.currency} · 检索 WS 均价 + ${cfg.retailName} + 拍卖行`;
+      document.getElementById("profile-country-display").textContent = cc;
+      document.getElementById("profile-location-mode").textContent =
+        mode === "auto"
+          ? "已自动定位 · 显示货币保持独立不变"
+          : "手动指定 · 仅切换当地酒商与日历时区";
+      updateAnchorNote();
+      renderWineCards();
+    }
+
+    function onCurrencyChange(cur) {
+      state.currency = cur;
+      document.getElementById("currency-select").value = cur;
+      updateAnchorNote();
       renderWineCards();
       renderArchives();
+      showToast(`已切换显示货币为 ${cur}，酒价按实时汇率折算`);
+    }
+
+    function autoDetectLocation() {
+      const tz = Intl.DateTimeFormat().resolvedOptions().timeZone || "";
+      const tzMap = {
+        "Asia/Shanghai": "CN",
+        "Asia/Hong_Kong": "HK",
+        "America/New_York": "US",
+        "America/Los_Angeles": "US",
+        "Europe/London": "UK",
+        "Europe/Paris": "FR",
+        "Europe/Berlin": "DE",
+        "Europe/Zurich": "CH",
+        "Asia/Tokyo": "JP",
+        "Asia/Singapore": "SG",
+      };
+      const detected = tzMap[tz] || (state.country === "CN" ? "FR" : "CN");
+      onCountryChange(detected, "auto");
+      showToast(`已定位至 ${detected}（显示货币保持 ${state.currency}）`);
     }
 
     function toggleBiodynamic() {
@@ -1815,7 +1889,7 @@
     function saveNewArchive() {
       const name = document.getElementById("arc-name").value.trim();
       if (!name) return;
-      const c = COUNTRIES[state.country];
+      const cur = CURRENCIES[state.currency] || CURRENCIES.CNY;
       const rawPrice = Number(document.getElementById("arc-price").value || 0);
       const yrMatch = name.match(/\b(19|20)\d{2}\b/);
       state.archives.unshift({
@@ -1826,8 +1900,8 @@
         vintage: yrMatch ? yrMatch[0] : "NV",
         consumed_at: (document.getElementById("arc-date").value || "2026-12-07T19:30").replace("T", " "),
         bio_type: "fruit",
-        paid_usd: rawPrice ? rawPrice / c.rate : 0,
-        market_usd: rawPrice ? (rawPrice / c.rate) * 0.92 : 320,
+        paid_usd: rawPrice ? rawPrice / cur.rate : 0,
+        market_usd: rawPrice ? (rawPrice / cur.rate) * 0.92 : 320,
         rating: Number(document.getElementById("arc-rating").value || 0) || null,
         notes: document.getElementById("arc-notes").value.trim(),
       });

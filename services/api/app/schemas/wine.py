@@ -103,6 +103,7 @@ class SommelierEvaluation(BaseModel):
 class AnalyzeStreamRequest(BaseModel):
     scan_session_id: UUID | None = None
     country_code: str = "CN"
+    display_currency: str | None = None
     items: list[ParsedWineItem]
 
 

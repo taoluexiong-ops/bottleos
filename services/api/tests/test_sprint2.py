@@ -90,14 +90,16 @@ async def test_free_tier_entitlement_blocks() -> None:
         )
         assert r2.status_code == 403
 
-        # Short single-wine search allowed for free user
+        # Short single-wine search allowed for free user (including cross-currency: FR location + CNY display)
         r3 = await client.get(
             "/api/v1/wines/search",
-            params={"q": "Krug 171", "country_code": "CN"},
+            params={"q": "Krug 171", "country_code": "FR", "display_currency": "CNY"},
             headers={"X-LLM-Provider": "mock", "X-Search-Provider": "mock", "X-Dev-Tier": "free"},
         )
         assert r3.status_code == 200
         data = r3.json()
+        assert data["country_code"] == "FR"
+        assert data["pricing"]["display_currency"] == "CNY"
         assert data["pricing"]["price_status"] == "ok"
         assert len(data["pricing"]["quotes"]) >= 1
         assert data["sommelier"]["concise_insights"] != ""

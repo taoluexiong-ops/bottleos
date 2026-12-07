@@ -6,7 +6,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="theme-color" content="#F8F6F2" />
-  <title>BottleOS — 产品外壳交互原型 V3</title>
+  <title>BottleOS — 产品外壳交互原型 V4</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <style>
     :root {
@@ -17,12 +17,13 @@
       --bos-ink: #1C1917;
       --bos-muted: #6B635B;
       --bos-burgundy: #6E2634;
-      --bos-burgundy-hover: #5C1F2B;
+      --bos-burgundy-hover: #5A1E2A;
       --bos-champagne: #AE8B54;
       --bos-value: #36634B;
       --bos-caution: #A6543E;
       --bos-shadow: 0 2px 14px -4px rgba(28, 25, 23, 0.06);
       --bos-ease: cubic-bezier(0.22, 1, 0.36, 1);
+      --bos-spring: cubic-bezier(0.16, 1, 0.3, 1);
     }
 
     * { box-sizing: border-box; }
@@ -33,14 +34,14 @@
       background: #F8F6F2;
       color: var(--bos-ink);
       font-family: -apple-system, BlinkMacSystemFont, "Plus Jakarta Sans", "Inter", "PingFang SC", "Hiragino Sans GB", "Noto Sans SC", sans-serif;
-      line-height: 1.55;
+      line-height: 1.5;
       -webkit-font-smoothing: antialiased;
     }
 
     .font-editorial {
       font-family: "Cormorant Garamond", "New York", "Iowan Old Style", "Noto Serif SC", "Songti SC", Georgia, serif;
       letter-spacing: -0.02em;
-      line-height: 1.24;
+      line-height: 1.22;
     }
 
     .editorial-label {
@@ -48,189 +49,225 @@
       letter-spacing: 0.06em;
       text-transform: uppercase;
       color: var(--bos-muted);
+      white-space: nowrap;
     }
 
     .tabular-nums { font-variant-numeric: tabular-nums; }
 
+    /* Horizontal scroll without scrollbar clutter */
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+    /* Strict single-line truncation helper */
+    .line-1 {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .line-2 {
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
     .bos-card {
-      background: rgba(255, 255, 255, 0.92);
+      background: rgba(255, 255, 255, 0.94);
       border: 1px solid var(--bos-border);
       border-radius: 16px;
       box-shadow: var(--bos-shadow);
-      transition: transform 180ms var(--bos-ease), border-color 180ms var(--bos-ease), box-shadow 180ms var(--bos-ease);
+      transition: transform 220ms var(--bos-spring), border-color 180ms var(--bos-ease), box-shadow 220ms var(--bos-spring);
     }
-    .bos-card-interactive:hover {
-      border-color: #D6CCBF;
-      box-shadow: 0 8px 24px -10px rgba(28, 25, 23, 0.1);
+    .bos-card-clickable {
+      cursor: pointer;
+    }
+    .bos-card-clickable:hover {
+      border-color: #D2C7B8;
+      transform: translateY(-1.5px);
+      box-shadow: 0 12px 28px -14px rgba(28, 25, 23, 0.14);
+    }
+    .bos-card-clickable:active {
+      transform: scale(0.992);
+    }
+    .bos-card-clickable:hover .card-chevron {
+      transform: translateX(3px);
+      color: var(--bos-burgundy);
+    }
+    .card-chevron {
+      transition: transform 180ms var(--bos-spring), color 180ms var(--bos-ease);
     }
 
     /* Progressive Top-to-Bottom Frosted Glass: Biodynamic Floating Overlay */
     .glass-dropdown {
       background: linear-gradient(
         180deg,
-        rgba(255, 255, 255, 0.93) 0%,
-        rgba(248, 246, 242, 0.80) 58%,
-        rgba(248, 246, 242, 0.60) 100%
+        rgba(255, 255, 255, 0.94) 0%,
+        rgba(248, 246, 242, 0.80) 56%,
+        rgba(248, 246, 242, 0.58) 100%
       );
-      backdrop-filter: blur(20px) saturate(140%);
-      -webkit-backdrop-filter: blur(20px) saturate(140%);
-      border: 1px solid rgba(230, 223, 213, 0.9);
+      backdrop-filter: blur(22px) saturate(145%);
+      -webkit-backdrop-filter: blur(22px) saturate(145%);
+      border: 1px solid rgba(230, 223, 213, 0.92);
       border-radius: 18px;
-      box-shadow: 0 20px 44px -16px rgba(28, 25, 23, 0.18), inset 0 1px 0 rgba(255, 255, 255, 0.8);
+      box-shadow: 0 22px 48px -18px rgba(28, 25, 23, 0.2), inset 0 1px 0 rgba(255, 255, 255, 0.85);
+      transform-origin: top center;
     }
 
     /* Progressive Top-to-Bottom Frosted Glass: Home Copilot Stage over Journal */
     .glass-copilot-stage {
       background: linear-gradient(
         180deg,
-        rgba(248, 246, 242, 0.95) 0%,
+        rgba(248, 246, 242, 0.96) 0%,
         rgba(248, 246, 242, 0.86) 62%,
-        rgba(248, 246, 242, 0.64) 100%
+        rgba(248, 246, 242, 0.62) 100%
       );
-      backdrop-filter: blur(16px) saturate(125%);
-      -webkit-backdrop-filter: blur(16px) saturate(125%);
-      border: 1px solid rgba(230, 223, 213, 0.75);
+      backdrop-filter: blur(18px) saturate(130%);
+      -webkit-backdrop-filter: blur(18px) saturate(130%);
+      border: 1px solid rgba(230, 223, 213, 0.78);
       border-radius: 22px;
-      box-shadow: 0 16px 36px -18px rgba(28, 25, 23, 0.12), inset 0 1px 0 rgba(255, 255, 255, 0.75);
+      box-shadow: 0 18px 40px -20px rgba(28, 25, 23, 0.13), inset 0 1px 0 rgba(255, 255, 255, 0.8);
     }
 
-    /* iPhone-style Brief Widget */
+    /* iPhone-style Brief Widget (Mobile Only) */
     .ios-widget {
       background: linear-gradient(
         180deg,
-        rgba(255, 255, 255, 0.88) 0%,
+        rgba(255, 255, 255, 0.90) 0%,
         rgba(255, 255, 255, 0.68) 100%
       );
-      backdrop-filter: blur(16px) saturate(130%);
-      -webkit-backdrop-filter: blur(16px) saturate(130%);
+      backdrop-filter: blur(16px) saturate(135%);
+      -webkit-backdrop-filter: blur(16px) saturate(135%);
       border: 1px solid rgba(230, 223, 213, 0.85);
       border-radius: 20px;
-      box-shadow: 0 10px 28px -14px rgba(28, 25, 23, 0.10), inset 0 1px 0 rgba(255, 255, 255, 0.85);
+      box-shadow: 0 10px 28px -14px rgba(28, 25, 23, 0.10), inset 0 1px 0 rgba(255, 255, 255, 0.88);
     }
 
-    /* ==================== REDESIGNED FINE-DINING BUTTON SYSTEM ==================== */
+    /* ==================== FINE-DINING BUTTON SYSTEM ==================== */
     .btn-primary {
       display: inline-flex;
       align-items: center;
       justify-content: center;
       gap: 6px;
-      height: 38px;
-      padding: 0 20px;
+      height: 36px;
+      padding: 0 18px;
       border-radius: 9999px;
       background: var(--bos-burgundy);
       color: #FBF9F6;
       font-size: 13px;
       font-weight: 500;
       letter-spacing: 0.02em;
+      white-space: nowrap;
+      flex-shrink: 0;
       border: 1px solid rgba(110, 38, 52, 0.9);
-      box-shadow: 0 4px 12px -3px rgba(110, 38, 52, 0.36), inset 0 1px 0 rgba(255, 255, 255, 0.18);
+      box-shadow: 0 4px 14px -3px rgba(110, 38, 52, 0.38), inset 0 1px 0 rgba(255, 255, 255, 0.2);
       cursor: pointer;
-      transition: all 170ms var(--bos-ease);
+      transition: all 180ms var(--bos-spring);
     }
     .btn-primary:hover:not(:disabled) {
       background: var(--bos-burgundy-hover);
-      transform: translateY(-0.5px);
-      box-shadow: 0 6px 16px -4px rgba(110, 38, 52, 0.44), inset 0 1px 0 rgba(255, 255, 255, 0.22);
+      transform: translateY(-1px);
+      box-shadow: 0 8px 18px -4px rgba(110, 38, 52, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.24);
     }
-    .btn-primary:active:not(:disabled) { transform: scale(0.98); }
+    .btn-primary:active:not(:disabled) { transform: scale(0.965); }
     .btn-primary:disabled { opacity: 0.4; cursor: not-allowed; }
 
     .btn-subtle {
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      gap: 6px;
-      height: 34px;
-      padding: 0 13px;
-      border-radius: 9999px;
-      background: rgba(241, 236, 228, 0.72);
-      color: var(--bos-ink);
-      font-size: 12px;
-      font-weight: 500;
-      border: 1px solid rgba(230, 223, 213, 0.9);
-      cursor: pointer;
-      transition: all 160ms var(--bos-ease);
-    }
-    .btn-subtle:hover {
-      background: #EAE2D6;
-      border-color: #D4C9BA;
-    }
-
-    .btn-text-action {
-      display: inline-flex;
-      align-items: center;
       gap: 5px;
-      padding: 5px 10px;
+      height: 32px;
+      padding: 0 12px;
       border-radius: 9999px;
+      background: rgba(241, 236, 228, 0.78);
+      color: var(--bos-ink);
       font-size: 12px;
       font-weight: 500;
-      color: var(--bos-muted);
-      background: transparent;
+      white-space: nowrap;
+      flex-shrink: 0;
+      border: 1px solid rgba(230, 223, 213, 0.92);
       cursor: pointer;
-      transition: all 150ms var(--bos-ease);
+      transition: all 160ms var(--bos-spring);
     }
-    .btn-text-action:hover {
-      color: var(--bos-ink);
-      background: rgba(28, 25, 23, 0.045);
-    }
+    .btn-subtle:hover { background: #EAE2D6; border-color: #D2C7B8; transform: translateY(-0.5px); }
+    .btn-subtle:active { transform: scale(0.97); }
 
     .btn-text-accent {
       display: inline-flex;
       align-items: center;
-      gap: 5px;
-      padding: 5px 11px;
+      gap: 4px;
+      padding: 4px 10px;
       border-radius: 9999px;
       font-size: 12px;
       font-weight: 500;
+      white-space: nowrap;
+      flex-shrink: 0;
       color: var(--bos-burgundy);
-      background: rgba(110, 38, 52, 0.06);
+      background: rgba(110, 38, 52, 0.065);
+      cursor: pointer;
+      transition: all 160ms var(--bos-spring);
+    }
+    .btn-text-accent:hover { background: rgba(110, 38, 52, 0.13); }
+    .btn-text-accent:active { transform: scale(0.96); }
+
+    .btn-text-muted {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 4px 10px;
+      border-radius: 9999px;
+      font-size: 12px;
+      font-weight: 500;
+      white-space: nowrap;
+      flex-shrink: 0;
+      color: var(--bos-muted);
+      background: transparent;
       cursor: pointer;
       transition: all 150ms var(--bos-ease);
     }
-    .btn-text-accent:hover {
-      background: rgba(110, 38, 52, 0.12);
-    }
+    .btn-text-muted:hover { color: var(--bos-ink); background: rgba(28, 25, 23, 0.05); }
 
     .btn-back-mini {
       display: inline-flex;
       align-items: center;
-      gap: 4px;
-      padding: 3px 9px 3px 6px;
+      gap: 3px;
+      height: 26px;
+      padding: 0 10px 0 6px;
       border-radius: 9999px;
       font-size: 12px;
+      white-space: nowrap;
       color: var(--bos-muted);
-      background: rgba(241, 236, 228, 0.8);
-      border: 1px solid rgba(230, 223, 213, 0.85);
+      background: rgba(241, 236, 228, 0.85);
+      border: 1px solid rgba(230, 223, 213, 0.9);
       cursor: pointer;
-      transition: all 150ms var(--bos-ease);
+      transition: all 160ms var(--bos-spring);
     }
-    .btn-back-mini:hover {
-      color: var(--bos-ink);
-      background: #EAE2D6;
-    }
+    .btn-back-mini:hover { color: var(--bos-ink); background: #EAE2D6; transform: translateX(-1px); }
 
     .pill-tab {
-      padding: 5px 13px;
+      padding: 4px 12px;
       border-radius: 9999px;
       font-size: 12px;
       font-weight: 500;
+      white-space: nowrap;
+      flex-shrink: 0;
       color: var(--bos-muted);
       background: transparent;
-      border: 1px solid transparent;
       cursor: pointer;
-      transition: all 150ms var(--bos-ease);
+      transition: all 180ms var(--bos-spring);
     }
-    .pill-tab:hover { color: var(--bos-ink); background: rgba(28, 25, 23, 0.04); }
-    .pill-tab-active {
-      background: var(--bos-ink);
-      color: #F8F6F2;
-    }
+    .pill-tab:hover { color: var(--bos-ink); background: rgba(28, 25, 23, 0.045); }
+    .pill-tab-active { background: var(--bos-ink); color: #F8F6F2; }
     .pill-tab-active:hover { background: var(--bos-ink); color: #F8F6F2; }
 
-    /* Viewport Frame */
+    /* Viewport Frame + Sheet Depth Motion */
     .viewport-shell {
       background: var(--bos-canvas);
-      transition: max-width 280ms var(--bos-ease), border-radius 280ms var(--bos-ease), box-shadow 280ms var(--bos-ease);
+      transition: max-width 280ms var(--bos-ease), border-radius 280ms var(--bos-ease), transform 280ms var(--bos-spring), filter 280ms var(--bos-ease);
+    }
+    .shell-receded {
+      transform: scale(0.985);
+      filter: brightness(0.97);
     }
     .viewport-mobile {
       max-width: 402px;
@@ -253,56 +290,68 @@
     /* Uniform-height aligned 7-day Biodynamic rows */
     .bio-row {
       display: grid;
-      grid-template-columns: 94px 1fr 185px;
+      grid-template-columns: 88px 1fr 170px;
       align-items: center;
-      height: 46px;
-      gap: 12px;
+      height: 44px;
+      gap: 10px;
       padding: 0 12px;
       border-radius: 10px;
     }
     .viewport-mobile .bio-row {
-      grid-template-columns: 88px 1fr;
+      grid-template-columns: 84px 1fr;
       padding: 0 10px;
     }
     .viewport-mobile .bio-hint-col { display: none; }
+    @media (max-width: 639px) {
+      .bio-row { grid-template-columns: 84px 1fr; padding: 0 10px; }
+      .bio-hint-col { display: none; }
+    }
 
     .bio-row-today {
-      background: rgba(174, 139, 84, 0.13);
+      background: rgba(174, 139, 84, 0.14);
       box-shadow: inset 3px 0 0 #AE8B54;
     }
 
-    /* Wine Brief widget: Mobile-only (hidden on Web desktop) */
+    /* Wine Brief widget: Mobile-only */
     .mobile-only-brief { display: none; }
     .viewport-mobile .mobile-only-brief { display: block; }
-    @media (max-width: 639px) {
-      .mobile-only-brief { display: block; }
-    }
+    @media (max-width: 639px) { .mobile-only-brief { display: block; } }
 
+    /* Motion Keyframes */
     @keyframes fadeSlideUp {
-      from { opacity: 0; transform: translateY(8px); }
+      from { opacity: 0; transform: translateY(10px); }
       to { opacity: 1; transform: translateY(0); }
     }
-    .animate-in { animation: fadeSlideUp 220ms var(--bos-ease) both; }
+    @keyframes dropReveal {
+      from { opacity: 0; transform: translateY(-6px) scale(0.985); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    @keyframes sheetRise {
+      from { opacity: 0; transform: translateY(24px) scale(0.98); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .animate-in { animation: fadeSlideUp 240ms var(--bos-spring) both; }
+    .animate-drop { animation: dropReveal 220ms var(--bos-spring) both; }
+    .animate-sheet { animation: sheetRise 260ms var(--bos-spring) both; }
   </style>
 </head>
 <body>
   <!-- External Design Review Console -->
-  <div id="review-bar" class="hidden sticky top-0 z-50 bg-[#1C1917] text-[#F8F6F2] px-4 py-2 text-xs flex flex-wrap items-center justify-between gap-3 border-b border-[#332E2A]">
-    <div class="flex flex-wrap items-center gap-3">
-      <span class="text-[#A89F96]">设计评审控制台</span>
-      <div class="flex items-center gap-1 bg-[#2A2522] p-0.5 rounded-lg">
-        <span class="px-2 text-[#A89F96]">Logo</span>
-        <button id="btn-logo-a" onclick="setLogo('a')" class="px-2 py-1 rounded-md text-xs font-medium bg-[#AE8B54] text-[#1C1917] cursor-pointer">A 瓶肩印章</button>
-        <button id="btn-logo-b" onclick="setLogo('b')" class="px-2 py-1 rounded-md text-xs text-[#C7BEB4] hover:text-white cursor-pointer">B BO徽标</button>
-        <button id="btn-logo-c" onclick="setLogo('c')" class="px-2 py-1 rounded-md text-xs text-[#C7BEB4] hover:text-white cursor-pointer">C 闻香杯</button>
-        <button id="btn-logo-d" onclick="setLogo('d')" class="px-2 py-1 rounded-md text-xs text-[#C7BEB4] hover:text-white cursor-pointer">D 酒窖拱门</button>
+  <div id="review-bar" class="hidden sticky top-0 z-50 bg-[#1C1917] text-[#F8F6F2] px-4 py-2 text-xs flex flex-wrap items-center justify-between gap-2 border-b border-[#332E2A]">
+    <div class="flex items-center gap-2 overflow-x-auto no-scrollbar">
+      <span class="text-[#A89F96] whitespace-nowrap">Logo</span>
+      <div class="flex items-center gap-1 bg-[#2A2522] p-0.5 rounded-lg shrink-0">
+        <button id="btn-logo-a" onclick="setLogo('a')" class="px-2 py-1 rounded-md text-xs font-medium bg-[#AE8B54] text-[#1C1917] whitespace-nowrap cursor-pointer">A 瓶肩印章</button>
+        <button id="btn-logo-b" onclick="setLogo('b')" class="px-2 py-1 rounded-md text-xs text-[#C7BEB4] hover:text-white whitespace-nowrap cursor-pointer">B BO徽标</button>
+        <button id="btn-logo-c" onclick="setLogo('c')" class="px-2 py-1 rounded-md text-xs text-[#C7BEB4] hover:text-white whitespace-nowrap cursor-pointer">C 闻香杯</button>
+        <button id="btn-logo-d" onclick="setLogo('d')" class="px-2 py-1 rounded-md text-xs text-[#C7BEB4] hover:text-white whitespace-nowrap cursor-pointer">D 酒窖拱门</button>
       </div>
     </div>
 
-    <div class="flex flex-wrap items-center gap-3">
+    <div class="flex items-center gap-2 shrink-0">
       <div class="flex items-center gap-1 bg-[#2A2522] p-0.5 rounded-lg">
-        <button id="btn-vp-desktop" onclick="setViewport('desktop')" class="px-2.5 py-1 rounded-md text-xs font-medium bg-[#F8F6F2] text-[#1C1917] cursor-pointer">Web 宽屏</button>
-        <button id="btn-vp-mobile" onclick="setViewport('mobile')" class="px-2.5 py-1 rounded-md text-xs text-[#C7BEB4] hover:text-white cursor-pointer">App 手机端</button>
+        <button id="btn-vp-desktop" onclick="setViewport('desktop')" class="px-2.5 py-1 rounded-md text-xs font-medium bg-[#F8F6F2] text-[#1C1917] whitespace-nowrap cursor-pointer">Web 宽屏</button>
+        <button id="btn-vp-mobile" onclick="setViewport('mobile')" class="px-2.5 py-1 rounded-md text-xs text-[#C7BEB4] hover:text-white whitespace-nowrap cursor-pointer">App 手机端</button>
       </div>
       <div class="flex items-center gap-1 bg-[#2A2522] p-0.5 rounded-lg">
         <button id="btn-tier-free" onclick="setTier('free')" class="px-2 py-1 rounded-md text-xs text-[#C7BEB4] cursor-pointer">Free</button>
@@ -314,34 +363,34 @@
 
   <!-- BottleOS Application Shell -->
   <div id="app-shell" class="viewport-shell viewport-desktop flex flex-col">
-    <!-- Top Editorial Header -->
+    <!-- Top Editorial Header (Single-line Horizontal) -->
     <header class="sticky top-0 z-30 border-b border-[#E6DFD5]/90 bg-[#F8F6F2]/92 backdrop-blur-md">
-      <div class="mx-auto max-w-4xl px-5 h-14 flex items-center justify-between">
-        <button onclick="setTab('discover')" class="inline-flex items-center gap-2.5 cursor-pointer">
+      <div class="mx-auto max-w-4xl px-5 h-14 flex items-center justify-between gap-4">
+        <button onclick="setTab('discover')" class="inline-flex items-center gap-2.5 shrink-0 cursor-pointer">
           <span id="brand-logo-slot" class="inline-flex items-center justify-center shrink-0"></span>
-          <span class="font-editorial text-2xl font-medium text-[#1C1917] tracking-tight">BottleOS</span>
+          <span class="font-editorial text-2xl font-medium text-[#1C1917] whitespace-nowrap">BottleOS</span>
         </button>
 
-        <nav id="desktop-nav" class="hidden sm:flex items-center gap-7" aria-label="Primary navigation">
-          <button onclick="setTab('discover')" data-tab="discover" class="nav-tab text-sm font-medium text-[#6E2634] cursor-pointer">Discover</button>
-          <button onclick="setTab('archive')" data-tab="archive" class="nav-tab text-sm text-[#6B635B] hover:text-[#1C1917] cursor-pointer">Archive</button>
-          <button onclick="setTab('profile')" data-tab="profile" class="nav-tab text-sm text-[#6B635B] hover:text-[#1C1917] cursor-pointer">Profile</button>
+        <nav id="desktop-nav" class="hidden sm:flex items-center gap-7 shrink-0" aria-label="Primary navigation">
+          <button onclick="setTab('discover')" data-tab="discover" class="nav-tab text-sm font-medium text-[#6E2634] whitespace-nowrap cursor-pointer">Discover</button>
+          <button onclick="setTab('archive')" data-tab="archive" class="nav-tab text-sm text-[#6B635B] hover:text-[#1C1917] whitespace-nowrap cursor-pointer">Archive</button>
+          <button onclick="setTab('profile')" data-tab="profile" class="nav-tab text-sm text-[#6B635B] hover:text-[#1C1917] whitespace-nowrap cursor-pointer">Profile</button>
         </nav>
 
-        <span id="header-tier-label" class="editorial-label text-[#AE8B54]">Beta</span>
+        <span id="header-tier-label" class="editorial-label text-[#AE8B54] shrink-0">Beta</span>
       </div>
     </header>
 
     <!-- Main Body -->
-    <main class="flex-1 mx-auto w-full max-w-4xl px-5 pt-6 pb-28">
+    <main class="flex-1 mx-auto w-full max-w-4xl px-4 sm:px-5 pt-5 pb-28">
       <!-- ==================== TAB 1: DISCOVER / SEARCH ==================== -->
-      <div id="tab-discover" class="relative space-y-6">
-        <!-- Top Utility Strip + Floating Frosted Biodynamic Dropdown Anchor -->
+      <div id="tab-discover" class="relative space-y-5">
+        <!-- Single-Line Horizontal Utility Strip (Strict Overflow Boundaries) -->
         <div class="relative z-30">
-          <section class="flex flex-wrap items-center justify-between gap-3 px-4 py-2.5 rounded-full bg-[#F1ECE4]/90 border border-[#E6DFD5]">
-            <div class="flex items-center gap-2.5">
-              <span class="editorial-label">Market</span>
-              <select id="country-select" onchange="onCountryChange(this.value)" class="bg-transparent text-sm font-medium text-[#1C1917] tabular-nums focus:outline-none cursor-pointer">
+          <section class="flex items-center justify-between gap-2 px-3.5 py-2 rounded-full bg-[#F1ECE4]/92 border border-[#E6DFD5]">
+            <div class="flex items-center gap-2 shrink-0">
+              <span class="editorial-label hidden sm:inline">Market</span>
+              <select id="country-select" onchange="onCountryChange(this.value)" class="bg-transparent text-xs sm:text-sm font-medium text-[#1C1917] tabular-nums focus:outline-none cursor-pointer">
                 <option value="CN">CN · CNY</option>
                 <option value="HK">HK · HKD</option>
                 <option value="US">US · USD</option>
@@ -354,124 +403,122 @@
               </select>
             </div>
 
-            <button onclick="toggleBiodynamic()" class="inline-flex items-center gap-2 text-sm text-[#1C1917] hover:opacity-75 transition-opacity cursor-pointer">
-              <span id="bio-top-icon"></span>
-              <span id="bio-top-text" class="tabular-nums">果日 · 至 21:30，随后转叶日</span>
-              <svg id="bio-chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#6B635B" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="transition:transform 180ms ease"><path d="m6 9 6 6 6-6"/></svg>
+            <div class="h-3.5 w-px bg-[#D7CEC2] shrink-0"></div>
+
+            <button onclick="toggleBiodynamic()" class="flex items-center gap-1.5 min-w-0 text-xs sm:text-sm text-[#1C1917] hover:opacity-75 transition-opacity cursor-pointer">
+              <span id="bio-top-icon" class="shrink-0"></span>
+              <span id="bio-top-text" class="tabular-nums line-1">果日 · 至 21:30 转叶日</span>
+              <svg id="bio-chevron" class="shrink-0" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#6B635B" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" style="transition:transform 200ms var(--bos-spring)"><path d="m6 9 6 6 6-6"/></svg>
             </button>
           </section>
 
-          <!-- Floating Frosted Glass 7-Day Biodynamic Overlay (Covers Copilot Below with Subtle Transparency) -->
-          <section id="biodynamic-panel" class="hidden absolute left-0 right-0 top-[calc(100%+10px)] z-40 glass-dropdown p-4 space-y-2 animate-in">
-            <div class="px-3 pb-2 border-b border-[#E6DFD5]/80 flex items-baseline justify-between gap-2">
-              <span class="text-xs font-medium text-[#1C1917]">未来 7 日生物动力日历</span>
-              <span id="bio-tz" class="text-[11px] tabular-nums text-[#6B635B]">Asia/Shanghai</span>
+          <!-- Floating Progressive Frosted-Glass 7-Day Biodynamic Overlay -->
+          <section id="biodynamic-panel" class="hidden absolute left-0 right-0 top-[calc(100%+8px)] z-40 glass-dropdown p-3.5 space-y-1.5 animate-drop">
+            <div class="px-3 pb-2 border-b border-[#E6DFD5]/80 flex items-center justify-between gap-2">
+              <span class="text-xs font-medium text-[#1C1917] whitespace-nowrap">未来 7 日生物动力日历</span>
+              <span id="bio-tz" class="text-[11px] tabular-nums text-[#6B635B] whitespace-nowrap">Asia/Shanghai</span>
             </div>
             <div id="bio-slots-list" class="space-y-0.5"></div>
           </section>
         </div>
 
-        <!-- ========== HOME INPUT + BRIEF STAGE (Floats with Progressive Frosted Glass over Journal Peek) ========== -->
+        <!-- ========== HOME INPUT STAGE ========== -->
         <div id="discover-input-view" class="relative">
-          <!-- Softly Peeking Journal Layer Behind Bottom Edge of Copilot Stage -->
-          <div class="relative z-10 glass-copilot-stage p-5 sm:p-6 space-y-6">
+          <div class="relative z-10 glass-copilot-stage p-5 sm:p-6 space-y-5">
             <!-- Hero Title -->
             <div class="space-y-1">
               <p class="editorial-label">Burgundy · Bordeaux · Champagne</p>
               <h1 class="font-editorial text-3xl sm:text-4xl font-medium text-[#1C1917]">
-                Wine Menu Copilot<br />
-                <span class="text-2xl sm:text-3xl text-[#1C1917]/90">酒单核查与选酒决策</span>
+                <span class="block whitespace-nowrap">Wine Menu Copilot</span>
+                <span class="block text-2xl sm:text-3xl text-[#1C1917]/90 whitespace-nowrap mt-0.5">酒单核查与选酒决策</span>
               </h1>
             </div>
 
             <!-- Omni-Input Card -->
-            <div class="bos-card p-4 sm:p-5 space-y-3.5">
+            <div class="bos-card p-4 space-y-3">
               <textarea
                 id="omni-textarea"
                 rows="3"
                 oninput="onOmniInput()"
-                placeholder="输入单款酒名（如 Krug 171、DRC RSV 2019、拉菲 2018），或粘贴多行餐厅酒单..."
-                class="w-full resize-none bg-[#F5F1EA] rounded-xl px-4 py-3 text-sm text-[#1C1917] placeholder:text-[#6B635B] focus:outline-none focus:ring-1 focus:ring-[#6E2634]/60"
+                placeholder="输入单款酒名（如 Krug 171、DRC RSV 2019），或粘贴多行餐厅酒单..."
+                class="w-full resize-none bg-[#F5F1EA] rounded-xl px-3.5 py-2.5 text-sm text-[#1C1917] placeholder:text-[#6B635B] focus:outline-none focus:ring-1 focus:ring-[#6E2634]/60"
               ></textarea>
 
-              <div class="flex flex-wrap items-center justify-between gap-3 pt-0.5">
-                <div class="flex flex-wrap items-center gap-2">
+              <!-- Single-Line Horizontal Toolbar -->
+              <div class="flex items-center justify-between gap-2">
+                <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar min-w-0">
                   <button onclick="triggerModality('photo')" class="btn-subtle">
                     <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></svg>
-                    <span>拍照 / 酒单图</span>
+                    <span>拍照</span>
                   </button>
                   <button onclick="triggerModality('excel')" class="btn-subtle">
-                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M8 13h8"/><path d="M8 17h8"/></svg>
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg>
                     <span>Excel / PDF</span>
                   </button>
                 </div>
 
-                <div class="flex items-center gap-3">
-                  <span id="free-char-counter" class="hidden text-xs tabular-nums text-[#6B635B]">0 / 30</span>
+                <div class="flex items-center gap-2 shrink-0">
+                  <span id="free-char-counter" class="hidden text-xs tabular-nums text-[#6B635B] whitespace-nowrap">0/30</span>
                   <button id="btn-submit-search" onclick="runOmniCheck()" class="btn-primary">
                     <span>核查行情</span>
-                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
                   </button>
                 </div>
               </div>
 
-              <div id="omni-error" class="hidden text-xs text-[#A6543E] bg-[#FBF4F1] border border-[#EBD5CC] rounded-xl px-3.5 py-2"></div>
-              <p id="cn-anchor-note" class="text-xs text-[#6B635B]">
-                CN 市场默认锚定全球 WS 参考均价 + 香港免税零售参考价 + 拍卖行参考价，并自动换算为 CNY。
+              <div id="omni-error" class="hidden text-xs text-[#A6543E] bg-[#FBF4F1] border border-[#EBD5CC] rounded-xl px-3 py-2"></div>
+              <p id="cn-anchor-note" class="text-xs text-[#6B635B] line-1">
+                CN 默认锚定 WS 均价 + 香港免税零售价 + 拍卖行（CNY）
               </p>
             </div>
 
-            <!-- Collapsible Recent Search History (Collapsed by Default) -->
+            <!-- Collapsible Recent Search History (Horizontal Row when Expanded) -->
             <section id="recent-history-section" class="space-y-2">
-              <button onclick="toggleHistory()" class="w-full flex items-center justify-between px-1 py-1 text-left cursor-pointer group">
+              <button onclick="toggleHistory()" class="w-full flex items-center justify-between px-1 py-0.5 text-left cursor-pointer group">
                 <span class="editorial-label group-hover:text-[#1C1917] transition-colors">最近查询</span>
-                <span class="inline-flex items-center gap-1 text-xs text-[#6B635B]">
+                <span class="inline-flex items-center gap-1 text-xs text-[#6B635B] shrink-0">
                   <span id="history-count-label" class="tabular-nums">2</span>
-                  <svg id="history-chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" style="transition:transform 180ms ease"><path d="m6 9 6 6 6-6"/></svg>
+                  <svg id="history-chevron" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" style="transition:transform 200ms var(--bos-spring)"><path d="m6 9 6 6 6-6"/></svg>
                 </span>
               </button>
-              <div id="recent-history-list" class="hidden grid grid-cols-1 sm:grid-cols-3 gap-2.5 animate-in"></div>
+              <div id="recent-history-list" class="hidden flex items-stretch gap-2.5 overflow-x-auto no-scrollbar pb-0.5 animate-drop"></div>
             </section>
 
-            <!-- Layer 1 Large Menu Selection Preview (>15 wines) -->
-            <section id="large-menu-panel" class="hidden bos-card p-5 space-y-4 animate-in">
-              <div class="flex flex-wrap items-center justify-between gap-3 border-b border-[#E6DFD5] pb-3">
-                <div>
-                  <p class="editorial-label text-[#AE8B54]">酒单预览 · 已识别 18 款酒</p>
-                  <p class="text-xs text-[#6B635B] mt-0.5">已自动归类核心名庄与基础款，可筛选后再联网核查</p>
+            <!-- Layer 1 Large Menu Selection Preview -->
+            <section id="large-menu-panel" class="hidden bos-card p-4 space-y-3 animate-drop">
+              <div class="flex items-center justify-between gap-2 border-b border-[#E6DFD5] pb-2.5">
+                <div class="min-w-0">
+                  <p class="editorial-label text-[#AE8B54] line-1">酒单预览 · 已识别 18 款</p>
                 </div>
-                <div class="flex items-center gap-2">
-                  <button onclick="selectCoreOnly()" class="btn-subtle">仅勾选名庄</button>
+                <div class="flex items-center gap-1.5 shrink-0">
+                  <button onclick="selectCoreOnly()" class="btn-subtle">仅选名庄</button>
                   <button onclick="confirmLargeMenu()" class="btn-primary">开始核查</button>
                 </div>
               </div>
-              <div id="large-menu-list" class="divide-y divide-[#E6DFD5] max-h-60 overflow-y-auto"></div>
+              <div id="large-menu-list" class="divide-y divide-[#E6DFD5] max-h-56 overflow-y-auto"></div>
             </section>
 
-            <!-- iPhone-Style Rounded Rectangle Wine Brief Widget (Mobile Only) -->
-            <section class="mobile-only-brief ios-widget p-4 space-y-2.5">
-              <div class="flex items-center justify-between">
-                <div class="flex items-center gap-2">
+            <!-- iPhone-Style Wine Brief Widget (Mobile Only, Strict Single-Line Rows) -->
+            <section class="mobile-only-brief ios-widget p-4 space-y-2">
+              <div class="flex items-center justify-between gap-2">
+                <div class="flex items-center gap-2 shrink-0">
                   <span class="w-1.5 h-1.5 rounded-full bg-[#AE8B54]"></span>
-                  <span class="editorial-label text-[#1C1917]">酒类简报 · Brief</span>
+                  <span class="editorial-label text-[#1C1917]">酒类简报</span>
                 </div>
-                <a href="#journal-full" class="text-xs text-[#6B635B] hover:text-[#1C1917] inline-flex items-center gap-1 transition-colors">
-                  <span>下滑阅读完整 Journal</span>
-                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="m6 9 6 6 6-6"/></svg>
+                <a href="#journal-full" class="text-xs text-[#6B635B] hover:text-[#1C1917] inline-flex items-center gap-0.5 whitespace-nowrap">
+                  <span>下滑阅读</span>
+                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="m6 9 6 6 6-6"/></svg>
                 </a>
               </div>
               <div id="brief-widget-list" class="divide-y divide-[#E6DFD5]/70"></div>
             </section>
           </div>
 
-          <!-- Full Journal Section Underneath (Slightly Tucked Under Frosted Glass Edge for Layered Depth) -->
-          <section id="journal-full" class="-mt-8 pt-14 space-y-4">
-            <div class="flex flex-wrap items-center justify-between gap-3">
-              <div>
-                <h2 class="font-editorial text-2xl font-medium">Journal · 三大产区精选</h2>
-                <p class="text-xs text-[#6B635B]">年份采收报告、名庄动态与权威酒评摘要</p>
-              </div>
-              <div class="flex items-center gap-1 bg-[#F1ECE4]/80 p-1 rounded-full">
+          <!-- Full Journal Section Underneath -->
+          <section id="journal-full" class="-mt-7 pt-12 space-y-4">
+            <div class="flex items-center justify-between gap-3">
+              <h2 class="font-editorial text-2xl font-medium whitespace-nowrap shrink-0">Journal · 精选</h2>
+              <div class="flex items-center gap-1 bg-[#F1ECE4]/85 p-1 rounded-full overflow-x-auto no-scrollbar">
                 <button onclick="setFeedFilter('all')" data-feed="all" class="feed-pill pill-tab pill-tab-active">全部</button>
                 <button onclick="setFeedFilter('burgundy')" data-feed="burgundy" class="feed-pill pill-tab">勃艮第</button>
                 <button onclick="setFeedFilter('bordeaux')" data-feed="bordeaux" class="feed-pill pill-tab">波尔多</button>
@@ -483,9 +530,9 @@
           </section>
         </div>
 
-        <!-- ========== WINE RESULTS VIEW (Compact Back Button ABOVE Title) ========== -->
-        <section id="results-section" class="hidden space-y-5 animate-in">
-          <div class="space-y-3 pb-3 border-b border-[#E6DFD5]">
+        <!-- ========== WINE RESULTS VIEW (Single Portal: Click Card -> Detail) ========== -->
+        <section id="results-section" class="hidden space-y-4 animate-in">
+          <div class="space-y-2.5 pb-3 border-b border-[#E6DFD5]">
             <div>
               <button onclick="backToInput()" class="btn-back-mini">
                 <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
@@ -493,56 +540,51 @@
               </button>
             </div>
 
-            <div class="flex flex-wrap items-end justify-between gap-3">
-              <div>
-                <h2 id="results-title" class="font-editorial text-3xl font-medium">核查结果</h2>
-                <p class="text-xs text-[#6B635B] mt-0.5">按综合价值（溢价程度 + 年份适饮度 + 权威酒评）排序</p>
-              </div>
-              <div class="flex items-center gap-2 text-xs">
-                <span class="text-[#6B635B]">排序</span>
-                <select id="sort-select" onchange="renderWineCards()" class="bg-white border border-[#E6DFD5] rounded-full px-3 py-1.5 text-xs text-[#1C1917] focus:outline-none cursor-pointer">
-                  <option value="composite">侍酒师综合推荐</option>
-                  <option value="premium">溢价程度 低→高</option>
-                  <option value="vintage">年份 新→旧</option>
-                  <option value="price">酒单价 低→高</option>
-                </select>
-              </div>
+            <div class="flex items-center justify-between gap-3">
+              <h2 id="results-title" class="font-editorial text-2xl sm:text-3xl font-medium line-1 min-w-0">核查结果</h2>
+              <select id="sort-select" onchange="renderWineCards()" class="bg-white border border-[#E6DFD5] rounded-full px-3 py-1.5 text-xs text-[#1C1917] shrink-0 focus:outline-none cursor-pointer">
+                <option value="composite">综合推荐</option>
+                <option value="premium">溢价 低→高</option>
+                <option value="vintage">年份 新→旧</option>
+                <option value="price">酒单价 低→高</option>
+              </select>
             </div>
           </div>
 
-          <div id="wine-cards-container" class="space-y-4"></div>
+          <div id="wine-cards-container" class="space-y-3.5"></div>
         </section>
       </div>
 
       <!-- ==================== TAB 2: ARCHIVE (个人酒簿) ==================== -->
-      <div id="tab-archive" class="hidden space-y-6">
+      <div id="tab-archive" class="hidden space-y-5">
         <div id="archive-free-gate" class="hidden bos-card p-8 text-center space-y-4">
-          <p class="editorial-label text-[#AE8B54]">Beta & Pro 专属模块</p>
+          <p class="editorial-label text-[#AE8B54]">Beta & Pro 专属</p>
           <h2 class="font-editorial text-3xl font-medium">Archive · 个人酒簿</h2>
           <p class="text-sm text-[#6B635B] max-w-md mx-auto">
-            一键拍酒标自动沉淀标准酒名、开瓶当日全球市价快照、权威酒评与生物动力日状态。升级 Beta / Pro 即可解锁完整个人酒簿与 CSV 导出。
+            一键拍酒标自动沉淀标准酒名、开瓶当日市价快照、精简酒评与生物动力日状态。
           </p>
-          <div class="pt-2">
+          <div class="pt-1">
             <button onclick="setTier('beta')" class="btn-primary">切换至 Beta 视角体验</button>
           </div>
         </div>
 
-        <div id="archive-content" class="space-y-6">
-          <div class="flex flex-wrap items-end justify-between gap-4 border-b border-[#E6DFD5] pb-4">
-            <div>
-              <p class="editorial-label">Personal Cellar & Tasting Archive</p>
-              <h1 class="font-editorial text-3xl font-medium mt-1">Archive · 个人酒簿</h1>
-              <p id="archive-stats" class="text-xs text-[#6B635B] mt-1 tabular-nums"></p>
+        <div id="archive-content" class="space-y-5">
+          <!-- Horizontal Header -->
+          <div class="flex items-center justify-between gap-3 border-b border-[#E6DFD5] pb-4">
+            <div class="min-w-0">
+              <h1 class="font-editorial text-3xl font-medium line-1">个人酒簿</h1>
+              <p id="archive-stats" class="text-xs text-[#6B635B] mt-0.5 tabular-nums line-1"></p>
             </div>
             <button onclick="toggleArchiveModal(true)" class="btn-primary">
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 5v14M5 12h14"/></svg>
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 5v14M5 12h14"/></svg>
               <span>记录一瓶</span>
             </button>
           </div>
 
-          <div class="flex flex-wrap items-center justify-between gap-3">
-            <div class="flex flex-wrap items-center gap-2 text-xs">
-              <div class="flex items-center gap-1 bg-[#F1ECE4]/80 p-1 rounded-full">
+          <!-- Single-Line Horizontal Filter Strip -->
+          <div class="flex items-center justify-between gap-2 overflow-x-auto no-scrollbar pb-0.5">
+            <div class="flex items-center gap-1.5 shrink-0">
+              <div class="flex items-center gap-0.5 bg-[#F1ECE4]/85 p-1 rounded-full">
                 <button onclick="setArchiveRegion('all')" data-areg="all" class="areg-pill pill-tab pill-tab-active">全部</button>
                 <button onclick="setArchiveRegion('burgundy')" data-areg="burgundy" class="areg-pill pill-tab">勃艮第</button>
                 <button onclick="setArchiveRegion('bordeaux')" data-areg="bordeaux" class="areg-pill pill-tab">波尔多</button>
@@ -551,79 +593,72 @@
               <select
                 id="archive-vintage-filter"
                 onchange="setArchiveVintage(this.value)"
-                class="px-3 py-1.5 rounded-full bg-white border border-[#E6DFD5] text-xs text-[#1C1917] tabular-nums focus:outline-none cursor-pointer"
+                class="h-8 px-3 rounded-full bg-white border border-[#E6DFD5] text-xs text-[#1C1917] tabular-nums shrink-0 focus:outline-none cursor-pointer"
               ></select>
             </div>
 
             <input
               id="archive-search"
               oninput="renderArchives()"
-              placeholder="搜索酒庄、地块或笔记..."
-              class="px-3.5 py-1.5 rounded-full bg-white border border-[#E6DFD5] text-xs text-[#1C1917] placeholder:text-[#6B635B] focus:outline-none focus:border-[#6E2634] w-52"
+              placeholder="搜索酒庄或笔记..."
+              class="h-8 px-3 rounded-full bg-white border border-[#E6DFD5] text-xs text-[#1C1917] placeholder:text-[#6B635B] focus:outline-none focus:border-[#6E2634] w-40 shrink-0"
             />
           </div>
 
-          <div id="archive-list" class="space-y-4"></div>
+          <div id="archive-list" class="space-y-3.5"></div>
         </div>
       </div>
 
       <!-- ==================== TAB 3: PROFILE ==================== -->
-      <div id="tab-profile" class="hidden space-y-6">
+      <div id="tab-profile" class="hidden space-y-5">
         <div class="border-b border-[#E6DFD5] pb-4">
           <p class="editorial-label">Account & Preferences</p>
-          <h1 class="font-editorial text-3xl font-medium mt-1">Profile · 个人设置</h1>
+          <h1 class="font-editorial text-3xl font-medium mt-0.5">个人设置</h1>
         </div>
 
         <div class="bos-card divide-y divide-[#E6DFD5]">
-          <div class="p-5 flex items-center justify-between gap-4">
-            <div>
-              <p class="text-sm font-medium">账号与会员层级</p>
-              <p id="profile-tier-desc" class="text-xs text-[#6B635B] mt-0.5">Stage 1 Private Alpha · 个人免登录直用</p>
+          <div class="px-5 py-4 flex items-center justify-between gap-4">
+            <div class="min-w-0">
+              <p class="text-sm font-medium line-1">账号与会员层级</p>
+              <p id="profile-tier-desc" class="text-xs text-[#6B635B] line-1 mt-0.5">Stage 1 Private Alpha · 个人免登录直用</p>
             </div>
-            <span id="profile-tier-badge" class="editorial-label text-[#36634B]">Beta</span>
+            <span id="profile-tier-badge" class="editorial-label text-[#36634B] shrink-0">Beta</span>
           </div>
 
-          <div class="p-5 flex items-center justify-between gap-4">
-            <div>
-              <p class="text-sm font-medium">默认市场与货币</p>
-              <p class="text-xs text-[#6B635B] mt-0.5">自动同步酒商白名单、货币换算与 Biodynamic 时区</p>
+          <div class="px-5 py-4 flex items-center justify-between gap-4">
+            <div class="min-w-0">
+              <p class="text-sm font-medium line-1">默认市场与货币</p>
+              <p class="text-xs text-[#6B635B] line-1 mt-0.5">同步酒商白名单与 Biodynamic 时区</p>
             </div>
-            <span id="profile-country-display" class="text-sm font-medium tabular-nums">CN · CNY</span>
+            <span id="profile-country-display" class="text-sm font-medium tabular-nums whitespace-nowrap shrink-0">CN · CNY</span>
           </div>
 
-          <div class="p-5 space-y-2.5">
-            <div class="flex items-center justify-between text-sm">
-              <span class="font-medium">本月酒单扫描与 Double Check 额度</span>
-              <span id="profile-quota-text" class="tabular-nums text-xs text-[#6B635B]">14 / 50 次</span>
+          <div class="px-5 py-4 space-y-2">
+            <div class="flex items-center justify-between gap-2 text-sm">
+              <span class="font-medium line-1">本月核查与复核额度</span>
+              <span id="profile-quota-text" class="tabular-nums text-xs text-[#6B635B] whitespace-nowrap shrink-0">14 / 50 次</span>
             </div>
             <div class="w-full h-1.5 rounded-full bg-[#F1ECE4] overflow-hidden">
-              <div id="profile-quota-bar" class="h-full bg-[#6E2634] rounded-full" style="width: 28%"></div>
+              <div id="profile-quota-bar" class="h-full bg-[#6E2634] rounded-full transition-all duration-300" style="width: 28%"></div>
             </div>
           </div>
 
-          <div class="p-5 flex items-center justify-between gap-4">
-            <div>
-              <p class="text-sm font-medium">个人酒簿导出</p>
-              <p class="text-xs text-[#6B635B] mt-0.5">随时备份全部品酒记录与开瓶生物动力日数据</p>
+          <div class="px-5 py-4 flex items-center justify-between gap-4">
+            <div class="min-w-0">
+              <p class="text-sm font-medium line-1">个人酒簿导出</p>
+              <p class="text-xs text-[#6B635B] line-1 mt-0.5">备份品饮记录与生物动力日快照</p>
             </div>
-            <div class="flex items-center gap-2">
-              <button onclick="showToast('已生成 bottleos_archive.csv 导出文件')" class="btn-subtle">CSV</button>
-              <button onclick="showToast('已生成 bottleos_archive.json 导出文件')" class="btn-subtle">JSON</button>
+            <div class="flex items-center gap-1.5 shrink-0">
+              <button onclick="showToast('已生成 bottleos_archive.csv')" class="btn-subtle">CSV</button>
+              <button onclick="showToast('已生成 bottleos_archive.json')" class="btn-subtle">JSON</button>
             </div>
-          </div>
-
-          <div class="p-5 space-y-1">
-            <p class="text-sm font-medium">隐私与行情免责声明</p>
-            <p class="text-xs text-[#6B635B]">
-              BottleOS 所有公开行情均附带原始来源链接供核验，不构成投资或交易建议；个人酒簿数据仅归你本人所有，绝不公开展示。
-            </p>
           </div>
         </div>
       </div>
     </main>
 
     <!-- Mobile 3-Tab Bottom Bar -->
-    <nav id="mobile-bottom-nav" class="sm:hidden fixed bottom-0 inset-x-0 z-30 border-t border-[#E6DFD5] bg-[#F8F6F2]/95 backdrop-blur-md">
+    <nav id="mobile-bottom-nav" class="sm:hidden fixed bottom-0 inset-x-0 z-30 border-t border-[#E6DFD5] bg-[#F8F6F2]/94 backdrop-blur-md">
       <div class="grid grid-cols-3 h-16">
         <button onclick="setTab('discover')" data-mtab="discover" class="mnav-tab flex flex-col items-center justify-center gap-1 text-xs text-[#6E2634] cursor-pointer">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="10"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/></svg>
@@ -641,32 +676,29 @@
     </nav>
   </div>
 
-  <!-- Wine Detail Sheet -->
-  <div id="detail-modal" class="hidden fixed inset-0 z-50 bg-[#1C1917]/40 backdrop-blur-[3px] flex items-end sm:items-center justify-center p-0 sm:p-4" onclick="if(event.target===this) closeDetail()">
-    <div id="detail-content" class="bg-[#F8F6F2] w-full max-w-2xl max-h-[88vh] overflow-y-auto rounded-t-3xl sm:rounded-3xl border border-[#E6DFD5] p-6 space-y-5 shadow-2xl animate-in"></div>
+  <!-- Wine Detail Sheet (Single Portal from Card Click) -->
+  <div id="detail-modal" class="hidden fixed inset-0 z-50 bg-[#1C1917]/42 backdrop-blur-[4px] flex items-end sm:items-center justify-center p-0 sm:p-4" onclick="if(event.target===this) closeDetail()">
+    <div id="detail-content" class="bg-[#F8F6F2] w-full max-w-2xl max-h-[88vh] overflow-y-auto rounded-t-3xl sm:rounded-3xl border border-[#E6DFD5] p-6 space-y-5 shadow-2xl animate-sheet"></div>
   </div>
 
   <!-- Add Archive Modal -->
-  <div id="archive-modal" class="hidden fixed inset-0 z-50 bg-[#1C1917]/40 backdrop-blur-[3px] flex items-end sm:items-center justify-center p-0 sm:p-4" onclick="if(event.target===this) toggleArchiveModal(false)">
-    <div class="bg-[#F8F6F2] w-full max-w-lg rounded-t-3xl sm:rounded-3xl border border-[#E6DFD5] p-6 space-y-4 shadow-2xl animate-in">
+  <div id="archive-modal" class="hidden fixed inset-0 z-50 bg-[#1C1917]/42 backdrop-blur-[4px] flex items-end sm:items-center justify-center p-0 sm:p-4" onclick="if(event.target===this) toggleArchiveModal(false)">
+    <div class="bg-[#F8F6F2] w-full max-w-lg rounded-t-3xl sm:rounded-3xl border border-[#E6DFD5] p-6 space-y-4 shadow-2xl animate-sheet">
       <div class="flex items-center justify-between border-b border-[#E6DFD5] pb-3">
-        <div>
-          <p class="editorial-label">Record a Bottle</p>
-          <h3 class="font-editorial text-2xl font-medium">记录一瓶到个人酒簿</h3>
-        </div>
-        <button onclick="toggleArchiveModal(false)" class="btn-text-action">关闭</button>
+        <h3 class="font-editorial text-2xl font-medium whitespace-nowrap">记录一瓶进酒簿</h3>
+        <button onclick="toggleArchiveModal(false)" class="btn-text-muted">关闭</button>
       </div>
 
       <div class="space-y-3">
-        <button onclick="fillSampleLabel()" class="w-full py-3 rounded-xl border border-dashed border-[#CFC5B7] bg-[#F1ECE4]/80 text-xs text-[#1C1917] hover:border-[#6E2634] transition-colors cursor-pointer">
-          模拟一键拍酒标自动识别（示例：Domaine Leflaive Pucelles 2019）
+        <button onclick="fillSampleLabel()" class="w-full py-2.5 px-3 rounded-xl border border-dashed border-[#CFC5B7] bg-[#F1ECE4]/80 text-xs text-[#1C1917] hover:border-[#6E2634] transition-colors cursor-pointer line-1">
+          模拟一键拍酒标自动识别（Leflaive Pucelles 2019）
         </button>
-        <input id="arc-name" placeholder="酒款名称与年份（无年份香槟自动归为 NV）" class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-[#E6DFD5] text-sm focus:outline-none focus:border-[#6E2634]" />
-        <div class="grid grid-cols-2 gap-3">
+        <input id="arc-name" placeholder="酒款名称与年份（无年份自动归为 NV）" class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-[#E6DFD5] text-sm focus:outline-none focus:border-[#6E2634]" />
+        <div class="grid grid-cols-2 gap-2.5">
           <input id="arc-date" type="datetime-local" value="2026-12-07T19:30" class="px-3 py-2 rounded-xl bg-white border border-[#E6DFD5] text-xs tabular-nums" />
-          <input id="arc-price" type="number" placeholder="入手/餐厅价（选填）" class="px-3 py-2 rounded-xl bg-white border border-[#E6DFD5] text-xs tabular-nums" />
+          <input id="arc-price" type="number" placeholder="入手价（选填）" class="px-3 py-2 rounded-xl bg-white border border-[#E6DFD5] text-xs tabular-nums" />
         </div>
-        <div class="grid grid-cols-2 gap-3">
+        <div class="grid grid-cols-2 gap-2.5">
           <input id="arc-rating" type="number" min="0" max="100" placeholder="个人评分 0-100" class="px-3 py-2 rounded-xl bg-white border border-[#E6DFD5] text-xs tabular-nums" />
           <select id="arc-region" class="px-3 py-2 rounded-xl bg-white border border-[#E6DFD5] text-xs">
             <option value="burgundy">勃艮第 Burgundy</option>
@@ -679,13 +711,13 @@
 
       <div class="flex justify-end gap-2 pt-2">
         <button onclick="toggleArchiveModal(false)" class="btn-subtle">取消</button>
-        <button onclick="saveNewArchive()" class="btn-primary">保存至酒簿</button>
+        <button onclick="saveNewArchive()" class="btn-primary">保存进酒簿</button>
       </div>
     </div>
   </div>
 
   <!-- Toast -->
-  <div id="toast" class="hidden fixed bottom-6 left-1/2 -translate-x-1/2 z-50 bg-[#1C1917] text-[#F8F6F2] px-4 py-2 rounded-full text-xs shadow-lg"></div>
+  <div id="toast" class="hidden fixed bottom-6 left-1/2 -translate-x-1/2 z-50 bg-[#1C1917] text-[#F8F6F2] px-4 py-2 rounded-full text-xs whitespace-nowrap shadow-lg animate-in"></div>
 
   <script>
     const LOGOS = {
@@ -696,7 +728,7 @@
     };
 
     const COUNTRIES = {
-      CN: { code: "CN", currency: "CNY", sym: "¥", rate: 7.25, tz: "Asia/Shanghai", retailName: "The Fine Wine Experience HK", note: "CN 市场默认锚定全球 WS 参考均价 + 香港免税零售参考价 + 拍卖行参考价，并自动换算为 CNY。" },
+      CN: { code: "CN", currency: "CNY", sym: "¥", rate: 7.25, tz: "Asia/Shanghai", retailName: "The Fine Wine Experience HK", note: "CN 默认锚定 WS 均价 + 香港免税零售价 + 拍卖行（CNY）" },
       HK: { code: "HK", currency: "HKD", sym: "HK$", rate: 7.78, tz: "Asia/Hong_Kong", retailName: "RNG Wine HK", note: "" },
       US: { code: "US", currency: "USD", sym: "$", rate: 1.0, tz: "America/New_York", retailName: "K&L Wines US", note: "" },
       UK: { code: "UK", currency: "GBP", sym: "£", rate: 0.79, tz: "Europe/London", retailName: "Berry Bros. & Rudd UK", note: "" },
@@ -707,7 +739,6 @@
       SG: { code: "SG", currency: "SGD", sym: "S$", rate: 1.34, tz: "Asia/Singapore", retailName: "Grand Cru Wine Concierge SG", note: "" },
     };
 
-    // Unambiguous 7-day transitions (no mental math) + today highlight
     const BIO_7_DAYS = [
       { date: "12/07 今天", today: true,  type: "fruit",  schedule: "果日（至 21:30）→ 叶日", hint: "果香与结构感最佳" },
       { date: "12/08 周二", today: false, type: "leaf",   schedule: "叶日 · 全天",             hint: "建议适当延长醒酒" },
@@ -733,10 +764,10 @@
         retail_usd: 290,
         auction_usd: 268,
         vintage_score: 96,
-        drink_status: "进入适饮窗口 · 表现绽放",
-        insights: "以 2015 年份为基酒混酿 131 款陈年基酒，烤榛子、糖渍柑橘与奶油酥皮层次深邃，当前溢价温和，属酒单高性价比首选。",
+        drink_status: "进入适饮窗口",
+        insights: "以 2015 年份为基酒混酿 131 款陈年基酒，烤榛子与柑橘层次深邃，当前溢价温和，属酒单高性价比首选。",
         pairing: "建议 10°C 白酒杯侍酒，适配生蚝、松露扇贝与白肉料理。",
-        biodynamic: "今日 21:30 前为果日，气泡细腻度与果香表现极佳。",
+        biodynamic: "果日开瓶 · 气泡与果香表现极佳",
         composite: 94.5,
         anomaly: false,
       },
@@ -754,10 +785,10 @@
         retail_usd: 745,
         auction_usd: 705,
         vintage_score: 95,
-        drink_status: "进入适饮窗口 · 醒酒后佳",
-        insights: "2019 伯恩丘大年赋予少女园罕见饱满张力与咸鲜矿物感。酒单价低于市场均价 25%，已自动完成 Double Check 确认容量与年份无误，属难得捡漏。",
+        drink_status: "适饮窗口 · 醒酒后佳",
+        insights: "2019 伯恩丘大年赋予少女园饱满张力与咸鲜矿物感。低于市场均价 25%，已自动 Double Check 确认容量与年份无误。",
         pairing: "建议 12–13°C 侍酒，提前瓶醒 30 分钟，适配龙虾与黄油煎比目鱼。",
-        biodynamic: "果日开瓶果香纯净，亦可于周三花日开启凸显白花香气。",
+        biodynamic: "果日纯净 · 周三花日更显白花",
         composite: 97.2,
         anomaly: true,
       },
@@ -775,10 +806,10 @@
         retail_usd: 7900,
         auction_usd: 7400,
         vintage_score: 97,
-        drink_status: "尚年轻 · 建议陈年或长时醒酒",
-        insights: "已精准识别为 1500ml Magnum（非 750ml 基准）。2019 世纪大年玫瑰花瓣与东方香料极度迷人，对顶流 Magnum 溢价处于合理区间。",
+        drink_status: "尚年轻 · 需长时醒酒",
+        insights: "已精准识别为 1500ml Magnum。2019 世纪大年玫瑰与香料极度迷人，对顶流 Magnum 溢价处于合理区间。",
         pairing: "建议 15°C 大肚杯缓慢瓶醒 90 分钟以上，适配烤乳鸽或松露禽类。",
-        biodynamic: "今日果日有助打开年轻特级园果味骨架。",
+        biodynamic: "果日有助打开年轻特级园骨架",
         composite: 91.0,
         anomaly: false,
       },
@@ -797,9 +828,9 @@
         auction_usd: 255,
         vintage_score: 93,
         drink_status: "进入适饮窗口",
-        insights: "已明确识别为波尔多副牌（非正牌 Château Lafite Rothschild）。溢价明显偏高，同预算建议转向酒单中的勃艮第明星一级园或年份香槟。",
+        insights: "已明确识别为波尔多副牌。溢价明显偏高，同预算建议转向酒单中的勃艮第明星一级园或年份香槟。",
         pairing: "建议 17°C 醒酒 45 分钟，适配炭烤牛排。",
-        biodynamic: "21:30 后转叶日，建议适当延长醒酒时间。",
+        biodynamic: "21:30 后转叶日 · 建议延长醒酒",
         composite: 64.8,
         anomaly: false,
       },
@@ -820,16 +851,16 @@
         drink_status: "尚年轻 · 刀锋酸度",
         insights: "2013 晚熟古典年份白中白张力惊人，但当前餐厅溢价显著偏高，不建议在本餐厅点单。",
         pairing: "建议 10–12°C 勃艮第白杯侍酒。",
-        biodynamic: "建议留待花日享用更能展现白中白花香。",
+        biodynamic: "建议留待花日享用",
         composite: 58.2,
         anomaly: false,
       },
     ];
 
     const EDITORIAL_FEED = [
-      { id: "f1", region: "burgundy", shortTag: "勃艮第", tag: "Burgundy · Vintage Report", title: "2022 勃艮第红白装瓶后初评：阳光丰沛却保持罕见纯净张力", summary: "夜丘与伯恩丘核心名庄在装瓶后展现出超越预期的酸度骨架，多数一级园已具备早期亲和力，顶级特级园建议窖藏 8–15 年。", source: "BIVB / Burghound Digest", date: "11/28" },
-      { id: "f2", region: "champagne", shortTag: "香槟", tag: "Champagne · Auction Watch", title: "2012 与 2013 年份香槟二级市场分化：晚除渣与顶流 RM 持续走强", summary: "2012 进入全面适饮期后在香港与伦敦拍卖行换手活跃；2013 晚熟古典年份凭借高酸度成为藏家新焦点。", source: "CIVC / Decanter", date: "11/24" },
-      { id: "f3", region: "bordeaux", shortTag: "波尔多", tag: "Bordeaux · Drinking Window", title: "波尔多 2016 与 2019 适饮窗口更新：左岸名庄步入早期开放期", summary: "2019 年份凭借丝滑单宁与更高性价比成为餐厅酒单高频优选；2016 仍处巅峰结构期，开瓶建议提前醒酒 60–90 分钟。", source: "Wine-Searcher News", date: "11/19" },
+      { id: "f1", region: "burgundy", shortTag: "勃艮第", tag: "Burgundy · Vintage Report", title: "2022 勃艮第红白装瓶后初评：阳光丰沛却保持纯净张力", summary: "夜丘与伯恩丘核心名庄展现出超越预期的酸度骨架，多数一级园已具备早期亲和力。", source: "BIVB / Burghound", date: "11/28" },
+      { id: "f2", region: "champagne", shortTag: "香槟", tag: "Champagne · Auction Watch", title: "2012 与 2013 年份香槟二级市场分化：晚除渣持续走强", summary: "2012 在香港与伦敦拍卖行换手活跃；2013 晚熟古典年份成为藏家新焦点。", source: "CIVC / Decanter", date: "11/24" },
+      { id: "f3", region: "bordeaux", shortTag: "波尔多", tag: "Bordeaux · Drinking Window", title: "波尔多 2016 与 2019 适饮窗口更新：左岸步入开放期", summary: "2019 年份性价比突出成为餐厅酒单高频优选；2016 仍处巅峰结构期建议提前醒酒。", source: "Wine-Searcher", date: "11/19" },
     ];
 
     let state = {
@@ -846,8 +877,8 @@
       activeWines: [],
       activeTitle: "核查结果",
       recentHistory: [
-        { id: "h1", label: "Krug 171（单酒）", count: 1, time: "12/06 20:18", wines: [SAMPLE_WINES[0]] },
-        { id: "h2", label: "外滩法餐酒单（5款）", count: 5, time: "12/05 19:42", wines: SAMPLE_WINES },
+        { id: "h1", label: "Krug 171", count: 1, time: "12/06 20:18", wines: [SAMPLE_WINES[0]] },
+        { id: "h2", label: "外滩法餐酒单", count: 5, time: "12/05 19:42", wines: SAMPLE_WINES },
       ],
       archivedIds: new Set(["krug-171"]),
       archives: [
@@ -857,50 +888,47 @@
           display_name_cn: "库克陈年香槟 第171版",
           region: "champagne",
           vintage: "NV",
-          consumed_at: "2026-12-01T20:15",
+          consumed_at: "2026-12-01 20:15",
           bio_type: "fruit",
           paid_usd: 340,
           market_usd: 280,
           rating: 96,
-          notes: "烤榛子、焦糖布丁与极其细腻的盐渍柠檬收尾，开瓶两小时后状态达到巅峰。",
-          insights: "Base 2015 混酿 131 款基酒，酸度骨架精准，极具陈年潜力。",
+          notes: "烤榛子、焦糖布丁与盐渍柠檬收尾，开瓶两小时后状态达到巅峰。",
         },
         {
           id: "arc-2",
           official_name_fr: "Domaine Armand Rousseau Gevrey-Chambertin 1er Cru Lavaux Saint-Jacques",
-          display_name_cn: "卢梭 哲维瑞香贝丹 拉沃圣雅克一级园",
+          display_name_cn: "卢梭 拉沃圣雅克一级园",
           region: "burgundy",
           vintage: "2017",
-          consumed_at: "2026-11-18T19:40",
+          consumed_at: "2026-11-18 19:40",
           bio_type: "flower",
           paid_usd: 520,
           market_usd: 580,
           rating: 95,
-          notes: "2017 年份此刻完全绽放，紫罗兰、野生草莓与一丝烟熏矿物交织，丝滑通透。",
-          insights: "2017 勃艮第红果灵动优雅，当下正值黄金适饮期。",
+          notes: "紫罗兰、野生草莓与一丝烟熏矿物交织，当下正值黄金适饮期。",
         },
         {
           id: "arc-3",
           official_name_fr: "Château Pichon Longueville Comtesse de Lalande",
-          display_name_cn: "碧尚女爵古堡（波雅克超二级）",
+          display_name_cn: "碧尚女爵古堡",
           region: "bordeaux",
           vintage: "2019",
-          consumed_at: "2026-11-04T20:00",
+          consumed_at: "2026-11-04 20:00",
           bio_type: "fruit",
           paid_usd: 215,
           market_usd: 240,
           rating: 94,
           notes: "黑醋栗、雪松与丝绒般单宁，醒酒一小时后香气极为华丽。",
-          insights: "2019 波尔多左岸大方易饮，性价比极高。",
         },
       ],
     };
 
     function bioSvg(type) {
-      if (type === "fruit") return `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#AE8B54" stroke-width="1.5"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>`;
-      if (type === "flower") return `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#36634B" stroke-width="1.5"><circle cx="12" cy="12" r="3"/><path d="M12 2a4 4 0 0 0 0 8 4 4 0 0 0 0-8zM12 14a4 4 0 0 0 0 8 4 4 0 0 0 0-8zM2 12a4 4 0 0 1 8 0 4 4 0 0 1-8 0zM14 12a4 4 0 0 1 8 0 4 4 0 0 1-8 0z"/></svg>`;
-      if (type === "leaf") return `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#6B635B" stroke-width="1.5"><path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/><path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/></svg>`;
-      return `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#A6543E" stroke-width="1.5"><path d="M7 20h10"/><path d="M10 20c5.5-2.5.8-6.4 3-10"/><path d="M9.5 9.4c1.1.8 1.8 2.2 2.3 3.7-2 .4-3.5.4-4.8-.3-1.2-.6-2.3-1.9-3-4.2 2.8-.5 4.4 0 5.5.8z"/></svg>`;
+      if (type === "fruit") return `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#AE8B54" stroke-width="1.6"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>`;
+      if (type === "flower") return `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#36634B" stroke-width="1.6"><circle cx="12" cy="12" r="3"/><path d="M12 2a4 4 0 0 0 0 8 4 4 0 0 0 0-8zM12 14a4 4 0 0 0 0 8 4 4 0 0 0 0-8zM2 12a4 4 0 0 1 8 0 4 4 0 0 1-8 0zM14 12a4 4 0 0 1 8 0 4 4 0 0 1-8 0z"/></svg>`;
+      if (type === "leaf") return `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#6B635B" stroke-width="1.6"><path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/><path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/></svg>`;
+      return `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#A6543E" stroke-width="1.6"><path d="M7 20h10"/><path d="M10 20c5.5-2.5.8-6.4 3-10"/><path d="M9.5 9.4c1.1.8 1.8 2.2 2.3 3.7-2 .4-3.5.4-4.8-.3-1.2-.6-2.3-1.9-3-4.2 2.8-.5 4.4 0 5.5.8z"/></svg>`;
     }
 
     function fmtMoney(usd) {
@@ -910,11 +938,10 @@
 
     function calcPremium(menuUsd, marketUsd) {
       const pct = Math.round(((menuUsd - marketUsd) / marketUsd) * 100);
-      const isDiscount = pct <= 0;
       return {
         pct,
         text: pct > 0 ? `+${pct}%` : `${pct}%`,
-        color: isDiscount ? "text-[#36634B]" : "text-[#A6543E]",
+        color: pct <= 0 ? "text-[#36634B]" : "text-[#A6543E]",
       };
     }
 
@@ -923,7 +950,7 @@
       el.textContent = msg;
       el.classList.remove("hidden");
       clearTimeout(window._toastTimer);
-      window._toastTimer = setTimeout(() => el.classList.add("hidden"), 2400);
+      window._toastTimer = setTimeout(() => el.classList.add("hidden"), 2200);
     }
 
     function setLogo(key) {
@@ -933,8 +960,8 @@
         const b = document.getElementById(`btn-logo-${k}`);
         b.className =
           k === key
-            ? "px-2 py-1 rounded-md text-xs font-medium bg-[#AE8B54] text-[#1C1917] cursor-pointer"
-            : "px-2 py-1 rounded-md text-xs text-[#C7BEB4] hover:text-white cursor-pointer";
+            ? "px-2 py-1 rounded-md text-xs font-medium bg-[#AE8B54] text-[#1C1917] whitespace-nowrap cursor-pointer"
+            : "px-2 py-1 rounded-md text-xs text-[#C7BEB4] hover:text-white whitespace-nowrap cursor-pointer";
       });
     }
 
@@ -951,15 +978,15 @@
         shell.classList.add("viewport-mobile");
         desktopNav.classList.add("hidden");
         mobileNav.classList.remove("hidden");
-        btnM.className = "px-2.5 py-1 rounded-md text-xs font-medium bg-[#F8F6F2] text-[#1C1917] cursor-pointer";
-        btnD.className = "px-2.5 py-1 rounded-md text-xs text-[#C7BEB4] hover:text-white cursor-pointer";
+        btnM.className = "px-2.5 py-1 rounded-md text-xs font-medium bg-[#F8F6F2] text-[#1C1917] whitespace-nowrap cursor-pointer";
+        btnD.className = "px-2.5 py-1 rounded-md text-xs text-[#C7BEB4] hover:text-white whitespace-nowrap cursor-pointer";
       } else {
         shell.classList.remove("viewport-mobile");
         shell.classList.add("viewport-desktop");
         desktopNav.classList.remove("hidden");
         mobileNav.classList.add("hidden");
-        btnD.className = "px-2.5 py-1 rounded-md text-xs font-medium bg-[#F8F6F2] text-[#1C1917] cursor-pointer";
-        btnM.className = "px-2.5 py-1 rounded-md text-xs text-[#C7BEB4] hover:text-white cursor-pointer";
+        btnD.className = "px-2.5 py-1 rounded-md text-xs font-medium bg-[#F8F6F2] text-[#1C1917] whitespace-nowrap cursor-pointer";
+        btnM.className = "px-2.5 py-1 rounded-md text-xs text-[#C7BEB4] hover:text-white whitespace-nowrap cursor-pointer";
       }
     }
 
@@ -976,10 +1003,10 @@
       document.getElementById("profile-tier-badge").textContent = tier.toUpperCase();
       document.getElementById("profile-tier-desc").textContent =
         tier === "free"
-          ? "免费版 · 仅开放单酒短文本搜索（≤30 字母或 ≤20 中文字）"
+          ? "免费版 · 单酒短文本搜索（≤30 字母 / ≤20 中文字）"
           : tier === "beta"
-            ? "Stage 1–2 内测用户 · 解锁全模态酒单核查与个人酒簿"
-            : "Pro 付费会员 · 无限扫描、优先并发与完整个人酒簿";
+            ? "Stage 1–2 内测 · 全模态酒单核查与个人酒簿"
+            : "Pro 会员 · 无限扫描与完整个人酒簿";
       document.getElementById("profile-quota-text").textContent =
         tier === "free" ? "仅限单酒短搜索" : tier === "beta" ? "14 / 50 次" : "无限制";
       document.getElementById("profile-quota-bar").style.width =
@@ -999,8 +1026,8 @@
       document.querySelectorAll(".nav-tab").forEach((el) => {
         const active = el.dataset.tab === tab;
         el.className = active
-          ? "nav-tab text-sm font-medium text-[#6E2634] cursor-pointer"
-          : "nav-tab text-sm text-[#6B635B] hover:text-[#1C1917] cursor-pointer";
+          ? "nav-tab text-sm font-medium text-[#6E2634] whitespace-nowrap cursor-pointer"
+          : "nav-tab text-sm text-[#6B635B] hover:text-[#1C1917] whitespace-nowrap cursor-pointer";
       });
       document.querySelectorAll(".mnav-tab").forEach((el) => {
         const active = el.dataset.mtab === tab;
@@ -1017,7 +1044,7 @@
       document.getElementById("profile-country-display").textContent = `${cfg.code} · ${cfg.currency}`;
       document.getElementById("cn-anchor-note").textContent = cfg.note
         ? cfg.note
-        : `${cfg.code} · ${cfg.currency}：默认检索 WS 均价 + ${cfg.retailName} 等当地合规酒商 + 拍卖行。`;
+        : `${cfg.code} · ${cfg.currency} · 检索 WS 均价 + ${cfg.retailName} + 拍卖行`;
       renderWineCards();
       renderArchives();
     }
@@ -1033,14 +1060,12 @@
       document.getElementById("bio-slots-list").innerHTML = BIO_7_DAYS.map(
         (d) => `
         <div class="bio-row ${d.today ? "bio-row-today" : ""} text-xs">
-          <div class="flex items-center gap-1.5 min-w-0">
-            <span class="tabular-nums ${d.today ? "font-semibold text-[#1C1917]" : "font-medium text-[#6B635B]"} truncate">${d.date}</span>
-          </div>
-          <div class="inline-flex items-center gap-2 min-w-0">
+          <span class="tabular-nums line-1 ${d.today ? "font-semibold text-[#1C1917]" : "font-medium text-[#6B635B]"}">${d.date}</span>
+          <div class="inline-flex items-center gap-1.5 min-w-0">
             <span class="shrink-0">${bioSvg(d.type)}</span>
-            <span class="tabular-nums ${d.today ? "font-semibold text-[#1C1917]" : "text-[#1C1917]"} truncate">${d.schedule}</span>
+            <span class="tabular-nums line-1 ${d.today ? "font-semibold text-[#1C1917]" : "text-[#1C1917]"}">${d.schedule}</span>
           </div>
-          <span class="bio-hint-col text-[#6B635B] text-right truncate">${d.hint}</span>
+          <span class="bio-hint-col text-[#6B635B] text-right line-1">${d.hint}</span>
         </div>`
       ).join("");
     }
@@ -1064,9 +1089,9 @@
         .slice(0, 3)
         .map(
           (h) => `
-          <button onclick="openHistory('${h.id}')" class="bos-card bos-card-interactive px-3.5 py-2.5 text-left space-y-0.5 cursor-pointer">
-            <p class="text-xs font-medium text-[#1C1917] truncate">${h.label}</p>
-            <p class="text-[11px] text-[#6B635B] tabular-nums">${h.count} 款 · ${h.time}</p>
+          <button onclick="openHistory('${h.id}')" class="bos-card bos-card-clickable px-3.5 py-2.5 text-left min-w-[168px] flex-1 space-y-0.5">
+            <p class="text-xs font-medium text-[#1C1917] line-1">${h.label}</p>
+            <p class="text-[11px] text-[#6B635B] tabular-nums line-1">${h.count} 款 · ${h.time}</p>
           </button>`
         )
         .join("");
@@ -1112,16 +1137,16 @@
 
     function validateFreeText(txt) {
       const t = txt.trim();
-      if (!t) return { ok: true, countText: "0 / 30" };
-      if (t.includes("\n")) return { ok: false, reason: "多行酒单批量核查仅限内测（Beta）与 Pro 会员", countText: "多行受限" };
+      if (!t) return { ok: true, countText: "0/30" };
+      if (t.includes("\n")) return { ok: false, reason: "多行酒单批量核查仅限 Beta / Pro 会员", countText: "受限" };
       const cjk = (t.match(/[\u4e00-\u9fff]/g) || []).length;
       const lat = (t.match(/[A-Za-z0-9]/g) || []).length;
       if (cjk > 0) {
         const ok = cjk <= 20 && cjk * 1.5 + lat <= 30;
-        return { ok, reason: ok ? "" : "免费版单次查询上限为 20 个中文字或 30 个英文字母/数字", countText: `${cjk} / 20 字` };
+        return { ok, reason: ok ? "" : "免费版单次查询上限为 20 个中文字或 30 个字母", countText: `${cjk}/20` };
       }
       const ok = lat <= 30;
-      return { ok, reason: ok ? "" : "免费版单次查询上限为 30 个英文字母/数字", countText: `${lat} / 30 字符` };
+      return { ok, reason: ok ? "" : "免费版单次查询上限为 30 个英文字母/数字", countText: `${lat}/30` };
     }
 
     function onOmniInput() {
@@ -1145,12 +1170,12 @@
     function triggerModality(kind) {
       if (state.tier === "free") {
         const errEl = document.getElementById("omni-error");
-        errEl.textContent = "拍照酒单与 Excel / PDF 批量核查仅限内测（Beta）与 Pro 会员。";
+        errEl.textContent = "拍照酒单与 Excel / PDF 批量核查仅限 Beta / Pro 会员。";
         errEl.classList.remove("hidden");
         return;
       }
       if (kind === "photo") {
-        runOmniCheck(SAMPLE_WINES, "拍照酒单核查（5款）");
+        runOmniCheck(SAMPLE_WINES, "拍照酒单核查");
         showToast("已识别餐厅纸质酒单（5 款）");
       } else {
         renderLargeMenuPreview();
@@ -1166,28 +1191,26 @@
         { name: "Château Margaux Grand Vin", vintage: "2016", core: true, checked: true },
         { name: "Domaine Roulot Meursault Les Meix Chavaux", vintage: "2020", core: true, checked: true },
         { name: "Egly-Ouriet Grand Cru Brut", vintage: "NV", core: true, checked: true },
-        { name: "Bourgogne Pinot Noir（基础大区款）", vintage: "2022", core: false, checked: false },
+        { name: "Bourgogne Pinot Noir", vintage: "2022", core: false, checked: false },
         { name: "Bordeaux Supérieur Cuvée Classique", vintage: "2021", core: false, checked: false },
       ];
       document.getElementById("large-menu-list").innerHTML = mock18
         .map(
           (it) => `
-          <label class="py-2 flex items-center justify-between gap-3 text-sm cursor-pointer">
-            <div class="flex items-center gap-2.5 min-w-0">
-              <input type="checkbox" class="lm-chk accent-[#6E2634]" data-core="${it.core ? "1" : "0"}" ${it.checked ? "checked" : ""} />
-              <span class="font-editorial text-base truncate">${it.name}</span>
-              <span class="tabular-nums text-xs text-[#6B635B]">${it.vintage}</span>
+          <label class="py-2 flex items-center justify-between gap-2.5 text-sm cursor-pointer">
+            <div class="flex items-center gap-2 min-w-0 flex-1">
+              <input type="checkbox" class="lm-chk accent-[#6E2634] shrink-0" data-core="${it.core ? "1" : "0"}" ${it.checked ? "checked" : ""} />
+              <span class="font-editorial text-base line-1">${it.name}</span>
+              <span class="tabular-nums text-xs text-[#6B635B] shrink-0">${it.vintage}</span>
             </div>
-            <span class="text-[11px] ${it.core ? "text-[#AE8B54]" : "text-[#6B635B]"}">${it.core ? "精品名庄" : "基础款"}</span>
+            <span class="text-[11px] whitespace-nowrap shrink-0 ${it.core ? "text-[#AE8B54]" : "text-[#6B635B]"}">${it.core ? "精品名庄" : "基础款"}</span>
           </label>`
         )
         .join("");
     }
 
     function selectCoreOnly() {
-      document.querySelectorAll(".lm-chk").forEach((el) => {
-        el.checked = el.dataset.core === "1";
-      });
+      document.querySelectorAll(".lm-chk").forEach((el) => { el.checked = el.dataset.core === "1"; });
       showToast("已筛选精品名庄");
     }
 
@@ -1200,19 +1223,17 @@
       const txt = document.getElementById("omni-textarea").value.trim();
       if (!customList && state.tier === "free") {
         const v = validateFreeText(txt);
-        if (!v.ok) {
-          onOmniInput();
-          return;
-        }
+        if (!v.ok) { onOmniInput(); return; }
       }
       const list = customList || (txt.toLowerCase().includes("krug") && !txt.includes("\n") ? [SAMPLE_WINES[0]] : SAMPLE_WINES);
-      const label = customLabel || (txt ? txt.split("\n")[0].slice(0, 18) : "餐厅酒单核查");
+      const label = customLabel || (txt ? txt.split("\n")[0].slice(0, 16) : "餐厅酒单核查");
       state.activeWines = list.map((w) => ({ ...w }));
       state.activeTitle = label;
       pushHistory(label, state.activeWines);
       showResultsView();
     }
 
+    // Horizontal-first wine card + Single Entry Portal (click card -> Detail; no duplicate Data Source button)
     function renderWineCards() {
       const container = document.getElementById("wine-cards-container");
       if (!state.activeWines.length) return;
@@ -1230,37 +1251,42 @@
           const isArchived = state.archivedIds.has(w.id);
 
           return `
-          <article class="bos-card bos-card-interactive p-5 space-y-3.5 animate-in" style="animation-delay:${idx * 50}ms">
-            <div class="flex flex-wrap items-start justify-between gap-3">
-              <div class="space-y-1 min-w-0 flex-1 cursor-pointer" onclick="openDetail('${w.id}')">
-                <div class="flex flex-wrap items-center gap-2">
-                  <span class="editorial-label">${w.region}</span>
-                  ${w.bottle_size_ml !== 750 ? `<span class="editorial-label text-[#A6543E]">· ${w.bottle_size_ml}ml Magnum</span>` : ""}
-                  ${w.is_second_wine ? `<span class="editorial-label text-[#A6543E]">· 副牌</span>` : ""}
-                  ${w.anomaly ? `<span class="text-xs text-[#36634B] font-medium">· 已自动 Double Check</span>` : ""}
+          <article onclick="openDetail('${w.id}')" class="bos-card bos-card-clickable p-4 sm:p-5 space-y-3 animate-in" style="animation-delay:${idx * 55}ms">
+            <!-- Horizontal 2-Column Main Row with Strict Overflow Boundaries -->
+            <div class="flex items-start justify-between gap-3">
+              <div class="min-w-0 flex-1 space-y-1">
+                <div class="flex items-center gap-1.5 overflow-hidden">
+                  <span class="editorial-label shrink-0">${w.region}</span>
+                  <span class="tabular-nums text-xs text-[#6B635B] shrink-0">· ${w.vintage}</span>
+                  ${w.bottle_size_ml !== 750 ? `<span class="text-[11px] font-medium text-[#A6543E] shrink-0">· ${w.bottle_size_ml}ml</span>` : ""}
+                  ${w.is_second_wine ? `<span class="text-[11px] font-medium text-[#A6543E] shrink-0">· 副牌</span>` : ""}
+                  ${w.anomaly ? `<span class="text-[11px] font-medium text-[#36634B] line-1">· 已复核</span>` : ""}
                 </div>
-                <h3 class="font-editorial text-2xl font-medium text-[#1C1917]">
-                  ${w.official_name_fr} <span class="tabular-nums text-[#6B635B]">${w.vintage}</span>
+                <h3 class="font-editorial text-xl sm:text-2xl font-medium text-[#1C1917] line-1" title="${w.official_name_fr}">
+                  ${w.official_name_fr}
                 </h3>
-                <p class="text-xs text-[#6B635B]">${w.display_name_cn} · ${w.drink_status}</p>
+                <p class="text-xs text-[#6B635B] line-1">${w.display_name_cn} · ${w.drink_status}</p>
               </div>
 
-              <div class="text-right space-y-1 shrink-0">
-                <p class="tabular-nums text-lg font-medium text-[#1C1917]">酒单 ${fmtMoney(w.menu_usd)}</p>
-                <p class="tabular-nums text-xs text-[#6B635B]">均价 ${fmtMoney(w.market_usd)}</p>
-                <p class="tabular-nums text-xs font-medium ${prem.color}">溢价程度 ${prem.text}</p>
+              <!-- Fixed-Width Right Pricing Block (Never Wraps) -->
+              <div class="text-right shrink-0 space-y-0.5 pl-2 border-l border-[#E6DFD5]/70">
+                <p class="tabular-nums text-base sm:text-lg font-medium text-[#1C1917] whitespace-nowrap">${fmtMoney(w.menu_usd)}</p>
+                <p class="tabular-nums text-[11px] text-[#6B635B] whitespace-nowrap">均价 ${fmtMoney(w.market_usd)}</p>
+                <p class="tabular-nums text-xs font-semibold whitespace-nowrap ${prem.color}">溢价 ${prem.text}</p>
               </div>
             </div>
 
-            <p class="text-sm text-[#1C1917] pt-3 border-t border-[#E6DFD5]">${w.insights}</p>
+            <!-- Concise 2-line max Insight -->
+            <p class="text-xs sm:text-sm text-[#1C1917]/90 line-2 pt-2.5 border-t border-[#E6DFD5]/80">${w.insights}</p>
 
-            <div class="pt-2 flex flex-wrap items-center justify-between gap-2 text-xs">
-              <span class="text-[#6B635B]">${w.biodynamic}</span>
-              <div class="flex items-center gap-1.5">
-                <button onclick="openDetail('${w.id}')" class="btn-text-action">多渠道数据来源</button>
-                <button onclick="quickArchive('${w.id}')" class="${isArchived ? "btn-text-action text-[#36634B]" : "btn-text-accent"}">
+            <!-- Single-Line Horizontal Footer (Only Independent Action + Subtle Detail Chevron) -->
+            <div class="flex items-center justify-between gap-2 pt-0.5">
+              <span class="text-xs text-[#6B635B] line-1 min-w-0">${w.biodynamic}</span>
+              <div class="flex items-center gap-2 shrink-0">
+                <button onclick="event.stopPropagation(); quickArchive('${w.id}')" class="${isArchived ? "btn-text-muted text-[#36634B]" : "btn-text-accent"}">
                   ${isArchived ? "已收录进酒簿" : "+ 收录进酒簿"}
                 </button>
+                <svg class="card-chevron text-[#6B635B]" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>
               </div>
             </div>
           </article>`;
@@ -1273,60 +1299,66 @@
       if (!w) return;
       const c = COUNTRIES[state.country];
       const prem = calcPremium(w.menu_usd, w.market_usd);
+      document.getElementById("app-shell").classList.add("shell-receded");
       document.getElementById("detail-content").innerHTML = `
-        <div class="flex items-start justify-between gap-4 border-b border-[#E6DFD5] pb-4">
-          <div class="space-y-1">
-            <p class="editorial-label">${w.region} · ${w.bottle_size_ml}ml</p>
-            <h2 class="font-editorial text-3xl font-medium">${w.official_name_fr}</h2>
-            <p class="text-xs text-[#6B635B]">${w.display_name_cn} · ${w.vintage}</p>
+        <div class="space-y-2.5 border-b border-[#E6DFD5] pb-4">
+          <div>
+            <button onclick="closeDetail()" class="btn-back-mini">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
+              <span>返回</span>
+            </button>
           </div>
-          <button onclick="closeDetail()" class="btn-text-action">关闭</button>
+          <div class="space-y-1">
+            <p class="editorial-label">${w.region} · ${w.vintage} · ${w.bottle_size_ml}ml</p>
+            <h2 class="font-editorial text-2xl sm:text-3xl font-medium">${w.official_name_fr}</h2>
+            <p class="text-xs text-[#6B635B] line-1">${w.display_name_cn}</p>
+          </div>
         </div>
 
-        <div class="grid grid-cols-3 gap-3 text-center">
-          <div class="bos-card p-3.5">
+        <div class="grid grid-cols-3 gap-2.5 text-center">
+          <div class="bos-card p-3">
             <p class="editorial-label">餐厅酒单价</p>
-            <p class="tabular-nums text-lg font-medium mt-1">${fmtMoney(w.menu_usd)}</p>
+            <p class="tabular-nums text-base sm:text-lg font-medium mt-1 whitespace-nowrap">${fmtMoney(w.menu_usd)}</p>
           </div>
-          <div class="bos-card p-3.5">
-            <p class="editorial-label">市场参考均价</p>
-            <p class="tabular-nums text-lg font-medium mt-1">${fmtMoney(w.market_usd)}</p>
+          <div class="bos-card p-3">
+            <p class="editorial-label">市场均价</p>
+            <p class="tabular-nums text-base sm:text-lg font-medium mt-1 whitespace-nowrap">${fmtMoney(w.market_usd)}</p>
           </div>
-          <div class="bos-card p-3.5">
+          <div class="bos-card p-3">
             <p class="editorial-label">溢价程度</p>
-            <p class="tabular-nums text-lg font-medium mt-1 ${prem.color}">${prem.text}</p>
+            <p class="tabular-nums text-base sm:text-lg font-semibold mt-1 whitespace-nowrap ${prem.color}">${prem.text}</p>
           </div>
         </div>
 
         <div class="bos-card p-4 space-y-2.5">
-          <div class="flex items-center justify-between">
+          <div class="flex items-center justify-between gap-2">
             <span class="editorial-label">多渠道数据来源</span>
-            <button id="btn-dc-${w.id}" onclick="simulateDoubleCheck('${w.id}')" class="btn-subtle">Double Check 实时复核</button>
+            <button id="btn-dc-${w.id}" onclick="simulateDoubleCheck('${w.id}')" class="btn-subtle">Double Check</button>
           </div>
           <div class="divide-y divide-[#E6DFD5] text-xs">
-            <div class="py-2.5 flex items-center justify-between">
-              <span>Wine-Searcher 全球公开均价</span>
-              <span class="tabular-nums font-medium">${fmtMoney(w.ws_usd)} <span class="text-[#6B635B] underline ml-1">来源 ↗</span></span>
+            <div class="py-2.5 flex items-center justify-between gap-3">
+              <span class="line-1">Wine-Searcher 全球公开均价</span>
+              <span class="tabular-nums font-medium whitespace-nowrap shrink-0">${fmtMoney(w.ws_usd)} <span class="text-[#6B635B] underline ml-1">↗</span></span>
             </div>
-            <div class="py-2.5 flex items-center justify-between">
-              <span>${c.retailName}（白名单酒商）</span>
-              <span class="tabular-nums font-medium">${fmtMoney(w.retail_usd)} <span class="text-[#6B635B] underline ml-1">来源 ↗</span></span>
+            <div class="py-2.5 flex items-center justify-between gap-3">
+              <span class="line-1">${c.retailName}</span>
+              <span class="tabular-nums font-medium whitespace-nowrap shrink-0">${fmtMoney(w.retail_usd)} <span class="text-[#6B635B] underline ml-1">↗</span></span>
             </div>
-            <div class="py-2.5 flex items-center justify-between">
-              <span>Sotheby's / Zachys 拍卖行单瓶折算</span>
-              <span class="tabular-nums font-medium">${fmtMoney(w.auction_usd)} <span class="text-[#6B635B] underline ml-1">来源 ↗</span></span>
+            <div class="py-2.5 flex items-center justify-between gap-3">
+              <span class="line-1">Sotheby's / Zachys 拍卖折算</span>
+              <span class="tabular-nums font-medium whitespace-nowrap shrink-0">${fmtMoney(w.auction_usd)} <span class="text-[#6B635B] underline ml-1">↗</span></span>
             </div>
           </div>
         </div>
 
         <div class="space-y-2 text-sm">
-          <p class="editorial-label">侍酒师洞察与适饮建议（年份参考 ${w.vintage_score} 分 · ${w.drink_status}）</p>
+          <p class="editorial-label">侍酒师洞察 · 年份 ${w.vintage_score} 分 · ${w.drink_status}</p>
           <p>${w.insights}</p>
           <p class="text-xs text-[#6B635B]">${w.pairing}</p>
           <p class="text-xs text-[#36634B]">${w.biodynamic}</p>
         </div>
 
-        <div class="flex justify-end gap-2 pt-2 border-t border-[#E6DFD5]">
+        <div class="flex justify-end pt-2 border-t border-[#E6DFD5]">
           <button onclick="quickArchive('${w.id}'); closeDetail();" class="btn-primary">+ 收录进酒簿</button>
         </div>
       `;
@@ -1335,16 +1367,17 @@
 
     function closeDetail() {
       document.getElementById("detail-modal").classList.add("hidden");
+      document.getElementById("app-shell").classList.remove("shell-receded");
     }
 
     function simulateDoubleCheck(id) {
       const btn = document.getElementById(`btn-dc-${id}`);
       if (!btn) return;
-      btn.textContent = "实时核查中...";
+      btn.textContent = "核查中...";
       setTimeout(() => {
-        btn.textContent = "已实时复核 ✓";
-        showToast("Double Check 完成：已刷新多渠道最新公开报价");
-      }, 650);
+        btn.textContent = "已复核 ✓";
+        showToast("已完成多渠道实时复核");
+      }, 600);
     }
 
     function quickArchive(id) {
@@ -1365,13 +1398,12 @@
         display_name_cn: w.display_name_cn,
         region: w.region,
         vintage: /^\d{4}$/.test(w.vintage) ? w.vintage : "NV",
-        consumed_at: "2026-12-07T20:00",
+        consumed_at: "2026-12-07 20:00",
         bio_type: "fruit",
         paid_usd: w.menu_usd,
         market_usd: w.market_usd,
         rating: 95,
         notes: "从餐厅酒单核查一键收录。",
-        insights: w.insights,
       });
       renderWineCards();
       renderArchives();
@@ -1381,12 +1413,12 @@
     function renderBriefWidget() {
       document.getElementById("brief-widget-list").innerHTML = EDITORIAL_FEED.map(
         (f) => `
-        <a href="#journal-full" onclick="setFeedFilter('${f.region}')" class="py-2 flex items-center justify-between gap-3 group">
-          <div class="flex items-center gap-2.5 min-w-0">
-            <span class="text-[11px] font-medium text-[#AE8B54] shrink-0">${f.shortTag}</span>
-            <span class="text-xs text-[#1C1917] group-hover:text-[#6E2634] truncate transition-colors">${f.title}</span>
+        <a href="#journal-full" onclick="setFeedFilter('${f.region}')" class="py-2 flex items-center justify-between gap-2.5 group">
+          <div class="flex items-center gap-2 min-w-0">
+            <span class="text-[11px] font-medium text-[#AE8B54] whitespace-nowrap shrink-0">${f.shortTag}</span>
+            <span class="text-xs text-[#1C1917] group-hover:text-[#6E2634] line-1 transition-colors">${f.title}</span>
           </div>
-          <span class="text-[11px] tabular-nums text-[#6B635B] shrink-0">${f.date}</span>
+          <span class="text-[11px] tabular-nums text-[#6B635B] whitespace-nowrap shrink-0">${f.date}</span>
         </a>`
       ).join("");
     }
@@ -1404,13 +1436,13 @@
       document.getElementById("editorial-feed-list").innerHTML = list
         .map(
           (f) => `
-          <article class="bos-card p-5 space-y-2">
+          <article class="bos-card p-4 sm:p-5 space-y-1.5">
             <div class="flex items-center justify-between gap-2">
-              <span class="editorial-label text-[#AE8B54]">${f.tag}</span>
-              <span class="text-xs text-[#6B635B] tabular-nums">${f.source} · ${f.date}</span>
+              <span class="editorial-label text-[#AE8B54] line-1">${f.tag}</span>
+              <span class="text-[11px] text-[#6B635B] tabular-nums whitespace-nowrap shrink-0">${f.source} · ${f.date}</span>
             </div>
-            <h3 class="font-editorial text-xl font-medium text-[#1C1917]">${f.title}</h3>
-            <p class="text-sm text-[#6B635B]">${f.summary}</p>
+            <h3 class="font-editorial text-xl font-medium text-[#1C1917] line-1">${f.title}</h3>
+            <p class="text-xs sm:text-sm text-[#6B635B] line-2">${f.summary}</p>
           </article>`
         )
         .join("");
@@ -1435,7 +1467,7 @@
       unique.sort((a, b) => (a === "NV" ? 1 : b === "NV" ? -1 : Number(b) - Number(a)));
       sel.innerHTML =
         `<option value="all">全部年份</option>` +
-        unique.map((v) => `<option value="${v}" ${state.archiveVintage === v ? "selected" : ""}>${v === "NV" ? "NV（无年份）" : v}</option>`).join("");
+        unique.map((v) => `<option value="${v}" ${state.archiveVintage === v ? "selected" : ""}>${v === "NV" ? "NV" : v}</option>`).join("");
     }
 
     function renderArchives() {
@@ -1451,33 +1483,36 @@
       const avg = state.archives.length
         ? (state.archives.reduce((s, a) => s + (a.rating || 0), 0) / state.archives.length).toFixed(1)
         : "—";
-      document.getElementById("archive-stats").textContent = `已收录 ${state.archives.length} 瓶 · 平均个人评分 ${avg} pts`;
+      document.getElementById("archive-stats").textContent = `已收录 ${state.archives.length} 瓶 · 均分 ${avg} pts`;
 
       const bioCn = { fruit: "果日", flower: "花日", leaf: "叶日", root: "根日" };
       document.getElementById("archive-list").innerHTML = filtered.length
         ? filtered
             .map(
               (a) => `
-              <article class="bos-card p-5 space-y-3">
-                <div class="flex flex-wrap items-start justify-between gap-3">
-                  <div class="space-y-1">
-                    <div class="flex items-center gap-2">
-                      <span class="editorial-label">${a.region}</span>
-                      <span class="inline-flex items-center gap-1 text-xs text-[#6B635B]">${bioSvg(a.bio_type)} ${bioCn[a.bio_type] || "果日"}</span>
-                      <span class="tabular-nums text-xs text-[#6B635B]">· ${a.consumed_at.replace("T", " ")}</span>
+              <article class="bos-card p-4 sm:p-5 space-y-2.5">
+                <div class="flex items-start justify-between gap-3">
+                  <div class="min-w-0 flex-1 space-y-1">
+                    <div class="flex items-center gap-2 overflow-hidden">
+                      <span class="editorial-label shrink-0">${a.region}</span>
+                      <span class="inline-flex items-center gap-1 text-xs text-[#6B635B] whitespace-nowrap shrink-0">${bioSvg(a.bio_type)} ${bioCn[a.bio_type] || "果日"}</span>
+                      <span class="tabular-nums text-[11px] text-[#6B635B] line-1">· ${a.consumed_at}</span>
                     </div>
-                    <h2 class="font-editorial text-2xl font-medium">${a.official_name_fr} <span class="tabular-nums text-[#6B635B]">${a.vintage}</span></h2>
-                    <p class="text-xs text-[#6B635B]">${a.display_name_cn}</p>
+                    <h2 class="font-editorial text-xl sm:text-2xl font-medium line-1" title="${a.official_name_fr}">${a.official_name_fr}</h2>
+                    <p class="text-xs text-[#6B635B] line-1">${a.display_name_cn} · ${a.vintage}</p>
                   </div>
-                  <div class="text-right space-y-1">
-                    ${a.rating ? `<p class="tabular-nums text-lg font-medium text-[#AE8B54]">${a.rating} pts</p>` : ""}
-                    ${a.paid_usd ? `<p class="tabular-nums text-xs text-[#6B635B]">入手 ${fmtMoney(a.paid_usd)} · 当日市价 ${fmtMoney(a.market_usd)}</p>` : ""}
+
+                  <div class="text-right shrink-0 pl-2 border-l border-[#E6DFD5]/70 space-y-0.5">
+                    ${a.rating ? `<p class="tabular-nums text-base sm:text-lg font-medium text-[#AE8B54] whitespace-nowrap">${a.rating} pts</p>` : ""}
+                    ${a.paid_usd ? `<p class="tabular-nums text-[11px] text-[#6B635B] whitespace-nowrap">入手 ${fmtMoney(a.paid_usd)}</p>` : ""}
                   </div>
                 </div>
-                ${a.notes ? `<p class="text-sm text-[#1C1917]">${a.notes}</p>` : ""}
-                <div class="pt-2 border-t border-[#E6DFD5] flex flex-wrap items-center justify-between gap-2 text-xs">
-                  <span class="text-[#6B635B]">${a.insights}</span>
-                  <button onclick="recalcArchiveBio('${a.id}')" class="btn-text-action">调整开瓶时间</button>
+
+                ${a.notes ? `<p class="text-xs sm:text-sm text-[#1C1917]/90 line-2 pt-2 border-t border-[#E6DFD5]/80">${a.notes}</p>` : ""}
+
+                <div class="flex items-center justify-between gap-2 pt-0.5 text-xs">
+                  <span class="tabular-nums text-[11px] text-[#6B635B] line-1">当日市价快照 ${fmtMoney(a.market_usd)}</span>
+                  <button onclick="recalcArchiveBio('${a.id}')" class="btn-text-muted">调整开瓶时间</button>
                 </div>
               </article>`
             )
@@ -1491,11 +1526,12 @@
       if (!item) return;
       item.bio_type = cycle[(cycle.indexOf(item.bio_type) + 1) % cycle.length];
       renderArchives();
-      showToast("已修改开瓶时间并自动重新计算生物动力日状态");
+      showToast("已重新计算生物动力日状态");
     }
 
     function toggleArchiveModal(open) {
       document.getElementById("archive-modal").classList.toggle("hidden", !open);
+      document.getElementById("app-shell").classList.toggle("shell-receded", open);
     }
 
     function fillSampleLabel() {
@@ -1504,7 +1540,7 @@
       document.getElementById("arc-rating").value = "95";
       document.getElementById("arc-region").value = "burgundy";
       document.getElementById("arc-notes").value = "白桃、燧石矿物感与极佳酸度张力，余韵悠长。";
-      showToast("AI 已自动补全标准酒名、当日均价与精简酒评");
+      showToast("已自动补全酒款信息与当日市价");
     }
 
     function saveNewArchive() {
@@ -1519,20 +1555,18 @@
         display_name_cn: name,
         region: document.getElementById("arc-region").value,
         vintage: yrMatch ? yrMatch[0] : "NV",
-        consumed_at: document.getElementById("arc-date").value || "2026-12-07T19:30",
+        consumed_at: (document.getElementById("arc-date").value || "2026-12-07T19:30").replace("T", " "),
         bio_type: "fruit",
         paid_usd: rawPrice ? rawPrice / c.rate : 0,
         market_usd: rawPrice ? (rawPrice / c.rate) * 0.92 : 320,
         rating: Number(document.getElementById("arc-rating").value || 0) || null,
         notes: document.getElementById("arc-notes").value.trim(),
-        insights: "AI 自动补全：已记录开瓶当日市场均价快照与生物动力日状态。",
       });
       toggleArchiveModal(false);
       renderArchives();
-      showToast("已保存至个人酒簿");
+      showToast("已保存进酒簿");
     }
 
-    // Close Biodynamic overlay when clicking outside
     document.addEventListener("click", (e) => {
       if (!state.bioOpen) return;
       const panel = document.getElementById("biodynamic-panel");

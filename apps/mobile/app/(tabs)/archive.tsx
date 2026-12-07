@@ -5,7 +5,7 @@ export default function ArchiveScreen() {
   return (
     <ScrollView style={styles.screen} contentContainerStyle={styles.content}>
       <Text style={styles.kicker}>PERSONAL CELLAR & TASTING NOTES</Text>
-      <Text style={styles.title}>Archive · 个人酒志</Text>
+      <Text style={styles.title}>Archive · 个人酒簿</Text>
       <View style={styles.card}>
         <Text style={styles.body}>拍酒标或从核查页一键收录，自动沉淀当日市价与生物动力日。</Text>
       </View>

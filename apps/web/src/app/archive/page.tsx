@@ -11,6 +11,7 @@ export default function ArchivePage() {
   const client = useMemo(() => new BottleOSClient(API_BASE), []);
   const [items, setItems] = useState<ArchiveItem[]>([]);
   const [regionFilter, setRegionFilter] = useState("");
+  const [vintageFilter, setVintageFilter] = useState("");
   const [showAdd, setShowAdd] = useState(false);
 
   const [wineQuery, setWineQuery] = useState("");
@@ -32,6 +33,18 @@ export default function ArchivePage() {
   useEffect(() => {
     loadArchives();
   }, [loadArchives]);
+
+  const availableVintages = useMemo(() => {
+    const uniq = Array.from(
+      new Set(items.map((i) => (/^\d{4}$/.test(i.vintage) ? i.vintage : "NV"))),
+    );
+    return uniq.sort((a, b) => (a === "NV" ? 1 : b === "NV" ? -1 : Number(b) - Number(a)));
+  }, [items]);
+
+  const visibleItems = useMemo(() => {
+    if (!vintageFilter) return items;
+    return items.filter((i) => (/^\d{4}$/.test(i.vintage) ? i.vintage : "NV") === vintageFilter);
+  }, [items, vintageFilter]);
 
   async function handleCreate() {
     if (!wineQuery.trim()) return;
@@ -67,7 +80,7 @@ export default function ArchivePage() {
       <div className="flex flex-wrap items-end justify-between gap-3 border-b border-[var(--border-hairline)] pb-4">
         <div>
           <p className="editorial-label">Personal Cellar & Tasting Notes · {items.length} Bottles</p>
-          <h1 className="font-editorial text-3xl font-medium">Archive · 个人酒志</h1>
+          <h1 className="font-editorial text-3xl font-medium">Archive · 个人酒簿</h1>
         </div>
         <div className="flex items-center gap-2">
           <a
@@ -88,8 +101,8 @@ export default function ArchivePage() {
         </div>
       </div>
 
-      {/* Region Filter */}
-      <div className="flex items-center gap-2">
+      {/* Region & Vintage Filters */}
+      <div className="flex flex-wrap items-center gap-2">
         {[
           { key: "", label: "全部产区" },
           { key: "burgundy", label: "勃艮第" },
@@ -109,6 +122,20 @@ export default function ArchivePage() {
             {f.label}
           </button>
         ))}
+
+        <select
+          aria-label="按年份筛选"
+          value={vintageFilter}
+          onChange={(e) => setVintageFilter(e.target.value)}
+          className="px-3 py-1 rounded-full text-xs border border-[var(--border-hairline)] bg-[var(--bg-surface)] text-[var(--text-primary)] tabular-nums cursor-pointer"
+        >
+          <option value="">全部年份</option>
+          {availableVintages.map((v) => (
+            <option key={v} value={v}>
+              {v === "NV" ? "NV（无年份）" : v}
+            </option>
+          ))}
+        </select>
       </div>
 
       {/* Add Form */}
@@ -171,16 +198,16 @@ export default function ArchivePage() {
       )}
 
       {/* Archive List */}
-      {items.length === 0 ? (
+      {visibleItems.length === 0 ? (
         <div className="editorial-card p-8 text-center space-y-2">
           <p className="font-editorial text-xl">尚未收录品饮记录</p>
           <p className="text-sm text-[var(--text-secondary)]">
-            可在 Tab 1 核查酒款后一键点击「收录 Archive」，或点击右上角「记录一瓶」手动录入。
+            可在 Tab 1 核查酒款后一键点击「收录酒簿」，或点击右上角「记录一瓶」手动录入。
           </p>
         </div>
       ) : (
         <div className="space-y-4">
-          {items.map((item) => {
+          {visibleItems.map((item) => {
             const bio = BIODYNAMIC_LABELS[item.biodynamic_day_type];
             return (
               <article key={item.id} className="editorial-card p-5 space-y-3">

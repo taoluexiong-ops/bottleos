@@ -228,11 +228,11 @@ export default function DiscoverPage() {
             aria-label="选择国家或地区"
             value={country}
             onChange={(e) => setCountry(e.target.value as CountryCode)}
-            className="bg-transparent text-sm font-medium text-[var(--text-primary)] focus:outline-none cursor-pointer"
+            className="bg-transparent text-sm font-medium text-[var(--text-primary)] tabular-nums focus:outline-none cursor-pointer"
           >
             {COUNTRY_LIST.map((c) => (
               <option key={c.code} value={c.code}>
-                {c.code} · {c.nameCn} ({c.currency})
+                {c.code} · {c.currency}
               </option>
             ))}
           </select>
@@ -251,24 +251,31 @@ export default function DiscoverPage() {
       </section>
 
       {showCalendar && biodynamic && (
-        <section className="editorial-card p-5 space-y-3">
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <span className="editorial-label">Biodynamic Calendar · {biodynamic.timezone}</span>
-            <span className="text-xs text-[var(--text-secondary)]">{bioInfo.hint}</span>
+        <section className="editorial-card px-5 py-4 space-y-2">
+          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border-hairline)] pb-2.5">
+            <span className="editorial-label">Biodynamic · 未来 7 日 ({biodynamic.timezone})</span>
+            <span className="text-xs text-[var(--text-secondary)]">Maria Thun 本地星历</span>
           </div>
           <div className="divide-y divide-[var(--border-hairline)]">
-            {biodynamic.slots.slice(0, 6).map((slot) => {
+            {biodynamic.slots.slice(0, 7).map((slot) => {
               const info = BIODYNAMIC_LABELS[slot.day_type];
               return (
-                <div key={slot.start_time_utc} className="py-2.5 flex items-center justify-between text-sm">
-                  <div className="flex items-center gap-2.5">
+                <div
+                  key={slot.start_time_utc}
+                  className="grid grid-cols-[96px_76px_1fr] sm:grid-cols-[96px_76px_150px_1fr] items-center h-11 gap-3 text-xs"
+                >
+                  <span className="tabular-nums font-medium truncate">
+                    {slot.start_time_local.slice(5, 10)}
+                  </span>
+                  <span className="inline-flex items-center gap-1.5 font-medium whitespace-nowrap">
                     <BiodynamicIcon type={slot.day_type} />
-                    <span className="font-medium">{info.cn}</span>
-                    <span className="text-xs text-[var(--text-secondary)]">{slot.zodiac_sign}</span>
-                  </div>
-                  <span className="tabular-nums text-xs text-[var(--text-secondary)]">
-                    {slot.start_time_local.slice(5, 16).replace("T", " ")} →{" "}
-                    {slot.end_time_local.slice(5, 16).replace("T", " ")}
+                    <span>{info.cn}</span>
+                  </span>
+                  <span className="tabular-nums text-[var(--text-secondary)] whitespace-nowrap">
+                    {slot.start_time_local.slice(11, 16)} – {slot.end_time_local.slice(11, 16)}
+                  </span>
+                  <span className="hidden sm:block text-right text-[var(--text-secondary)] truncate">
+                    {info.hint}
                   </span>
                 </div>
               );
@@ -283,7 +290,9 @@ export default function DiscoverPage() {
           <div className="space-y-1">
             <p className="editorial-label">Burgundy · Bordeaux · Champagne</p>
             <h1 className="font-editorial text-3xl sm:text-4xl font-medium text-[var(--text-primary)]">
-              精品酒单核查与侍酒决策
+              Wine Menu Copilot
+              <br />
+              <span className="text-2xl sm:text-3xl">酒单核查与选酒决策</span>
             </h1>
           </div>
 
@@ -445,12 +454,16 @@ export default function DiscoverPage() {
             {cards.map((card, idx) => {
               const p = card.pricing;
               const s = card.sommelier;
+              const premiumPct =
+                p?.markup_multiple !== null && p?.markup_multiple !== undefined
+                  ? Math.round((p.markup_multiple - 1) * 100)
+                  : null;
               const verdictColor =
-                p?.value_verdict === "bargain"
-                  ? "text-[var(--semantic-value)]"
-                  : p?.value_verdict === "high_markup"
-                    ? "text-[var(--semantic-caution)]"
-                    : "text-[var(--text-secondary)]";
+                premiumPct !== null
+                  ? premiumPct <= 0
+                    ? "text-[var(--semantic-value)]"
+                    : "text-[var(--semantic-caution)]"
+                  : "text-[var(--text-secondary)]";
 
               return (
                 <article key={`${card.item.official_name_fr}-${idx}`} className="editorial-card p-5 space-y-4">
@@ -480,7 +493,7 @@ export default function DiscoverPage() {
                       )}
                     </div>
 
-                    {/* Price & Multiple Block */}
+                    {/* Price & Premium Block */}
                     <div className="text-right space-y-1">
                       {p ? (
                         p.price_status === "no_public_price" ? (
@@ -491,14 +504,8 @@ export default function DiscoverPage() {
                               {p.display_currency} {p.market_avg_price?.toLocaleString("en-US")}
                             </p>
                             <p className={`tabular-nums text-xs font-medium ${verdictColor}`}>
-                              {p.markup_multiple !== null && p.markup_multiple !== undefined
-                                ? `酒单 ${p.markup_multiple}x · ${
-                                    p.value_verdict === "bargain"
-                                      ? "高性价比"
-                                      : p.value_verdict === "fair"
-                                        ? "合理加价"
-                                        : "溢价偏高"
-                                  }`
+                              {premiumPct !== null
+                                ? `溢价程度 ${premiumPct > 0 ? `+${premiumPct}%` : `${premiumPct}%`}`
                                 : `参考区间 ${p.market_min_price}–${p.market_max_price}`}
                             </p>
                             {card.doubleCheckedReason && (

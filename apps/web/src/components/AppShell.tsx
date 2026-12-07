@@ -7,7 +7,7 @@ import type { ReactNode } from "react";
 
 const TABS = [
   { href: "/", label: "Discover", labelCn: "核查", icon: Compass },
-  { href: "/archive", label: "Archive", labelCn: "酒志", icon: BookMarked },
+  { href: "/archive", label: "Archive", labelCn: "酒簿", icon: BookMarked },
   { href: "/profile", label: "Profile", labelCn: "我的", icon: User },
 ] as const;
 
@@ -19,8 +19,20 @@ export function AppShell({ children }: { children: ReactNode }) {
       {/* Desktop / Top Editorial Header */}
       <header className="sticky top-0 z-20 border-b border-[var(--border-hairline)] bg-[var(--bg-canvas)]/95 backdrop-blur-sm">
         <div className="mx-auto max-w-4xl px-5 h-14 flex items-center justify-between">
-          <Link href="/" className="font-editorial text-2xl font-medium tracking-tight text-[var(--text-primary)]">
-            BottleOS
+          <Link href="/" className="inline-flex items-center gap-2.5">
+            <svg width="24" height="24" viewBox="0 0 28 28" fill="none" aria-hidden="true">
+              <rect x="2" y="2" width="24" height="24" rx="5.5" stroke="#1C1917" strokeWidth="1.35" />
+              <path
+                d="M12.2 6.5h3.6v2.8c0 1.4 2.2 2.4 2.2 4.9v7.3h-8v-7.3c0-2.5 2.2-3.5 2.2-4.9V6.5Z"
+                stroke="#1C1917"
+                strokeWidth="1.35"
+                strokeLinejoin="round"
+              />
+              <circle cx="14" cy="17.2" r="1.8" fill="#6E2634" />
+            </svg>
+            <span className="font-editorial text-2xl font-medium tracking-tight text-[var(--text-primary)]">
+              BottleOS
+            </span>
           </Link>
 
           <nav className="hidden sm:flex items-center gap-7" aria-label="Primary navigation">

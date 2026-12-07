@@ -332,6 +332,46 @@
       .glass-copilot-stage { padding: 16px; }
     }
 
+    /* Strict vertical column alignment for wine preview rows (checkbox | name | vintage | badge) */
+    .preview-row {
+      display: grid;
+      grid-template-columns: 18px minmax(0, 1fr) 42px 52px;
+      align-items: center;
+      gap: 10px;
+      height: 44px;
+    }
+
+    /* Stacked Card Deck for Recent Searches */
+    .deck-stage {
+      position: relative;
+      height: 92px;
+      touch-action: pan-y;
+      user-select: none;
+    }
+    .deck-card {
+      position: absolute;
+      inset: 0 0 auto 0;
+      height: 74px;
+      background: rgba(255, 255, 255, 0.96);
+      border: 1px solid var(--bos-border);
+      border-radius: 16px;
+      padding: 12px 16px;
+      box-shadow: 0 6px 18px -10px rgba(28, 25, 23, 0.14);
+      transition: transform 320ms var(--bos-spring), opacity 280ms var(--bos-ease), box-shadow 260ms var(--bos-ease);
+      will-change: transform, opacity;
+      cursor: grab;
+    }
+    .deck-card:active { cursor: grabbing; }
+    .deck-card-dragging { transition: none !important; }
+    .deck-pos-0 { z-index: 30; transform: translate3d(0, 0, 0) scale(1); opacity: 1; }
+    .deck-pos-1 { z-index: 20; transform: translate3d(0, 8px, 0) scale(0.965); opacity: 0.84; pointer-events: none; }
+    .deck-pos-2 { z-index: 10; transform: translate3d(0, 16px, 0) scale(0.93); opacity: 0.62; pointer-events: none; }
+    .deck-fly-right {
+      transform: translate3d(115%, 6px, 0) rotate(6deg) scale(0.95) !important;
+      opacity: 0 !important;
+      z-index: 40 !important;
+    }
+
     /* Motion Keyframes */
     @keyframes fadeSlideUp {
       from { opacity: 0; transform: translateY(10px); }
@@ -488,30 +528,35 @@
               </p>
             </div>
 
-            <!-- Collapsible Recent Search History (Horizontal Row when Expanded) -->
-            <section id="recent-history-section" class="space-y-2">
-              <button onclick="toggleHistory()" class="w-full flex items-center justify-between px-1 py-0.5 text-left cursor-pointer group">
-                <span class="editorial-label group-hover:text-[#1C1917] transition-colors">最近查询</span>
-                <span class="inline-flex items-center gap-1 text-xs text-[#6B635B] shrink-0">
-                  <span id="history-count-label" class="tabular-nums">2</span>
-                  <svg id="history-chevron" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" style="transition:transform 200ms var(--bos-spring)"><path d="m6 9 6 6 6-6"/></svg>
-                </span>
-              </button>
-              <div id="recent-history-list" class="hidden flex items-stretch gap-2.5 overflow-x-auto no-scrollbar pb-0.5 animate-drop"></div>
-            </section>
-
-            <!-- Layer 1 Large Menu Selection Preview -->
-            <section id="large-menu-panel" class="hidden bos-card p-4 space-y-3 animate-drop">
+            <!-- Unified Layer 1 Wine List Preview (Used by both Photo & File flows) -->
+            <section id="large-menu-panel" class="hidden bos-card p-4 space-y-2.5 animate-drop">
               <div class="flex items-center justify-between gap-2 border-b border-[#E6DFD5] pb-2.5">
-                <div class="min-w-0">
-                  <p class="editorial-label text-[#AE8B54] line-1">酒单预览 · 已识别 18 款</p>
-                </div>
+                <span id="preview-title-label" class="editorial-label text-[#AE8B54] whitespace-nowrap">已识别 5 款</span>
                 <div class="flex items-center gap-1.5 shrink-0">
                   <button onclick="selectCoreOnly()" class="btn-subtle">仅选名庄</button>
                   <button onclick="confirmLargeMenu()" class="btn-primary">开始核查</button>
                 </div>
               </div>
-              <div id="large-menu-list" class="divide-y divide-[#E6DFD5] max-h-56 overflow-y-auto"></div>
+              <div id="large-menu-list" class="divide-y divide-[#E6DFD5] max-h-60 overflow-y-auto no-scrollbar"></div>
+            </section>
+
+            <!-- Stacked Card Deck: Recent Searches (At Bottom of Query Block; Swipe Right -> Bottom, Swipe Left -> Restore) -->
+            <section id="recent-history-section" class="space-y-2 pt-1">
+              <div class="flex items-center justify-between px-1">
+                <div class="flex items-center gap-2">
+                  <span class="editorial-label">最近查询</span>
+                  <span id="deck-counter" class="text-[11px] tabular-nums text-[#6B635B]">1 / 3</span>
+                </div>
+                <div class="flex items-center gap-1">
+                  <button onclick="flipDeckLeft()" title="左翻回上一张" class="w-6 h-6 rounded-full inline-flex items-center justify-center text-[#6B635B] hover:text-[#1C1917] hover:bg-[#EAE2D6] transition-colors cursor-pointer">
+                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="m15 18-6-6 6-6"/></svg>
+                  </button>
+                  <button onclick="flipDeckRight()" title="右翻看下一张" class="w-6 h-6 rounded-full inline-flex items-center justify-center text-[#6B635B] hover:text-[#1C1917] hover:bg-[#EAE2D6] transition-colors cursor-pointer">
+                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="m9 18 6-6-6-6"/></svg>
+                  </button>
+                </div>
+              </div>
+              <div id="recent-deck-stage" class="deck-stage"></div>
             </section>
 
             <!-- iPhone-Style Wine Brief Widget (Mobile Only, Strict Single-Line Rows) -->
@@ -892,9 +937,12 @@
       archiveVintage: "all",
       activeWines: [],
       activeTitle: "核查结果",
+      previewSourceLabel: "拍照酒单核查",
+      deckOffset: 0,
       recentHistory: [
-        { id: "h1", label: "Krug 171", count: 1, time: "12/06 20:18", wines: [SAMPLE_WINES[0]] },
-        { id: "h2", label: "外滩法餐酒单", count: 5, time: "12/05 19:42", wines: SAMPLE_WINES },
+        { id: "h1", label: "外滩法餐酒单", sub: "5 款 · 勃艮第 / 香槟 / 波尔多", time: "12/06 20:18", wines: SAMPLE_WINES },
+        { id: "h2", label: "Krug Grande Cuvée 171", sub: "单酒核查 · 溢价 +29%", time: "12/05 19:42", wines: [SAMPLE_WINES[0]] },
+        { id: "h3", label: "香港酒商报价表.xlsx", sub: "18 款 · 已精选名庄", time: "12/03 14:10", wines: SAMPLE_WINES.slice(0, 3) },
       ],
       archivedIds: new Set(["krug-171"]),
       archives: [
@@ -1086,31 +1134,125 @@
       ).join("");
     }
 
-    function toggleHistory() {
-      state.historyOpen = !state.historyOpen;
-      document.getElementById("recent-history-list").classList.toggle("hidden", !state.historyOpen);
-      document.getElementById("history-chevron").style.transform = state.historyOpen ? "rotate(180deg)" : "rotate(0deg)";
-    }
-
     function renderRecentHistory() {
-      const container = document.getElementById("recent-history-list");
+      const stage = document.getElementById("recent-deck-stage");
       const section = document.getElementById("recent-history-section");
-      if (!state.recentHistory.length) {
+      const total = state.recentHistory.length;
+      if (!total) {
         section.classList.add("hidden");
         return;
       }
       section.classList.remove("hidden");
-      document.getElementById("history-count-label").textContent = `${state.recentHistory.length}`;
-      container.innerHTML = state.recentHistory
-        .slice(0, 3)
+      const topIdx = ((state.deckOffset % total) + total) % total;
+      document.getElementById("deck-counter").textContent = `${topIdx + 1} / ${total}`;
+
+      const ordered = [];
+      for (let i = 0; i < Math.min(3, total); i++) {
+        ordered.push({ item: state.recentHistory[(topIdx + i) % total], pos: i });
+      }
+
+      stage.innerHTML = ordered
         .map(
-          (h) => `
-          <button onclick="openHistory('${h.id}')" class="bos-card bos-card-clickable px-3.5 py-2.5 text-left min-w-[168px] flex-1 space-y-0.5">
-            <p class="text-xs font-medium text-[#1C1917] line-1">${h.label}</p>
-            <p class="text-[11px] text-[#6B635B] tabular-nums line-1">${h.count} 款 · ${h.time}</p>
-          </button>`
+          ({ item, pos }) => `
+          <div class="deck-card deck-pos-${pos}" data-deck-pos="${pos}" data-history-id="${item.id}">
+            <div class="flex items-center justify-between gap-3 h-full">
+              <div class="min-w-0 flex-1 space-y-0.5">
+                <p class="text-sm font-medium text-[#1C1917] line-1">${item.label}</p>
+                <p class="text-xs text-[#6B635B] line-1">${item.sub || `${item.wines.length} 款酒`}</p>
+              </div>
+              <div class="text-right shrink-0 flex items-center gap-2">
+                <span class="text-[11px] tabular-nums text-[#6B635B] whitespace-nowrap">${item.time}</span>
+                <svg class="text-[#6B635B]" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="m9 18 6-6-6-6"/></svg>
+              </div>
+            </div>
+          </div>`
         )
         .join("");
+
+      attachDeckGestures();
+    }
+
+    function flipDeckRight() {
+      const total = state.recentHistory.length;
+      if (total <= 1) return;
+      const topCard = document.querySelector(".deck-card.deck-pos-0");
+      if (topCard) {
+        topCard.classList.add("deck-fly-right");
+        setTimeout(() => {
+          state.deckOffset = (state.deckOffset + 1) % total;
+          renderRecentHistory();
+        }, 190);
+      } else {
+        state.deckOffset = (state.deckOffset + 1) % total;
+        renderRecentHistory();
+      }
+    }
+
+    function flipDeckLeft() {
+      const total = state.recentHistory.length;
+      if (total <= 1) return;
+      state.deckOffset = (state.deckOffset - 1 + total) % total;
+      renderRecentHistory();
+      const topCard = document.querySelector(".deck-card.deck-pos-0");
+      if (topCard) {
+        topCard.classList.add("deck-card-dragging");
+        topCard.style.transform = "translate3d(90%, 4px, 0) rotate(5deg) scale(0.96)";
+        topCard.style.opacity = "0";
+        requestAnimationFrame(() => {
+          topCard.classList.remove("deck-card-dragging");
+          topCard.style.transform = "";
+          topCard.style.opacity = "";
+        });
+      }
+    }
+
+    function attachDeckGestures() {
+      const topCard = document.querySelector(".deck-card.deck-pos-0");
+      if (!topCard) return;
+      let startX = 0;
+      let dx = 0;
+      let dragging = false;
+
+      const onStart = (x) => {
+        startX = x;
+        dx = 0;
+        dragging = true;
+        topCard.classList.add("deck-card-dragging");
+      };
+      const onMove = (x) => {
+        if (!dragging) return;
+        dx = x - startX;
+        const rot = Math.max(-8, Math.min(8, dx * 0.04));
+        const op = Math.max(0.45, 1 - Math.abs(dx) / 360);
+        topCard.style.transform = `translate3d(${dx}px, ${Math.abs(dx) * 0.04}px, 0) rotate(${rot}deg)`;
+        topCard.style.opacity = String(op);
+      };
+      const onEnd = () => {
+        if (!dragging) return;
+        dragging = false;
+        topCard.classList.remove("deck-card-dragging");
+        if (dx > 48) {
+          flipDeckRight();
+        } else if (dx < -48) {
+          topCard.style.transform = "";
+          topCard.style.opacity = "";
+          flipDeckLeft();
+        } else {
+          topCard.style.transform = "";
+          topCard.style.opacity = "";
+          if (Math.abs(dx) < 8) {
+            openHistory(topCard.dataset.historyId);
+          }
+        }
+      };
+
+      topCard.addEventListener("pointerdown", (e) => {
+        topCard.setPointerCapture(e.pointerId);
+        onStart(e.clientX);
+      });
+      topCard.addEventListener("pointermove", (e) => onMove(e.clientX));
+      topCard.addEventListener("pointerup", onEnd);
+      topCard.addEventListener("pointercancel", onEnd);
     }
 
     function pushHistory(label, wines) {
@@ -1121,11 +1263,12 @@
       state.recentHistory.unshift({
         id: "h-" + Date.now(),
         label,
-        count: wines.length,
+        sub: `${wines.length} 款 · 点击回看行情`,
         time: stamp,
         wines: wines.map((w) => ({ ...w })),
       });
       state.recentHistory = state.recentHistory.slice(0, 3);
+      state.deckOffset = 0;
       renderRecentHistory();
     }
 
@@ -1183,6 +1326,7 @@
       }
     }
 
+    // Unified flow for BOTH Photo and File: Parse -> Preview & Select -> Check Results -> Detail
     function triggerModality(kind) {
       if (state.tier === "free") {
         const errEl = document.getElementById("omni-error");
@@ -1191,35 +1335,47 @@
         return;
       }
       if (kind === "photo") {
-        runOmniCheck(SAMPLE_WINES, "拍照酒单核查");
-        showToast("已识别餐厅纸质酒单（5 款）");
+        state.previewSourceLabel = "拍照酒单核查";
+        renderMenuPreview("photo");
+        showToast("已识别酒单（5 款），请勾选需要核查的酒款");
       } else {
-        renderLargeMenuPreview();
-        showToast("已解析 Excel 酒单（18 款）");
+        state.previewSourceLabel = "Cellar_List_2026.xlsx";
+        renderMenuPreview("excel");
+        showToast("已识别酒单（11 款），请勾选需要核查的酒款");
       }
     }
 
-    function renderLargeMenuPreview() {
-      document.getElementById("large-menu-panel").classList.remove("hidden");
-      const mock18 = [
-        ...SAMPLE_WINES.map((w) => ({ name: w.official_name_fr, vintage: w.vintage, core: true, checked: true })),
-        { name: "Domaine Georges Roumier Chambolle-Musigny", vintage: "2020", core: true, checked: true },
-        { name: "Château Margaux Grand Vin", vintage: "2016", core: true, checked: true },
-        { name: "Domaine Roulot Meursault Les Meix Chavaux", vintage: "2020", core: true, checked: true },
-        { name: "Egly-Ouriet Grand Cru Brut", vintage: "NV", core: true, checked: true },
-        { name: "Bourgogne Pinot Noir", vintage: "2022", core: false, checked: false },
-        { name: "Bordeaux Supérieur Cuvée Classique", vintage: "2021", core: false, checked: false },
+    function renderMenuPreview(kind) {
+      const panel = document.getElementById("large-menu-panel");
+      panel.classList.remove("hidden");
+
+      const photoList = SAMPLE_WINES.map((w) => ({
+        id: w.id,
+        name: w.official_name_fr,
+        vintage: w.vintage,
+        core: !w.is_second_wine,
+        checked: true,
+      }));
+      const fileList = [
+        ...photoList,
+        { id: "roumier-2020", name: "Domaine Georges Roumier Chambolle-Musigny", vintage: "2020", core: true, checked: true },
+        { id: "margaux-2016", name: "Château Margaux Grand Vin", vintage: "2016", core: true, checked: true },
+        { id: "roulot-2020", name: "Domaine Roulot Meursault Les Meix Chavaux", vintage: "2020", core: true, checked: true },
+        { id: "egly-nv", name: "Egly-Ouriet Grand Cru Brut", vintage: "NV", core: true, checked: true },
+        { id: "bourg-2022", name: "Bourgogne Pinot Noir", vintage: "2022", core: false, checked: false },
+        { id: "bdx-2021", name: "Bordeaux Supérieur Cuvée Classique", vintage: "2021", core: false, checked: false },
       ];
-      document.getElementById("large-menu-list").innerHTML = mock18
+
+      const list = kind === "photo" ? photoList : fileList;
+      document.getElementById("preview-title-label").textContent = `已识别 ${list.length} 款`;
+      document.getElementById("large-menu-list").innerHTML = list
         .map(
           (it) => `
-          <label class="py-2 flex items-center justify-between gap-2.5 text-sm cursor-pointer">
-            <div class="flex items-center gap-2 min-w-0 flex-1">
-              <input type="checkbox" class="lm-chk accent-[#6E2634] shrink-0" data-core="${it.core ? "1" : "0"}" ${it.checked ? "checked" : ""} />
-              <span class="font-editorial text-base line-1">${it.name}</span>
-              <span class="tabular-nums text-xs text-[#6B635B] shrink-0">${it.vintage}</span>
-            </div>
-            <span class="text-[11px] whitespace-nowrap shrink-0 ${it.core ? "text-[#AE8B54]" : "text-[#6B635B]"}">${it.core ? "精品名庄" : "基础款"}</span>
+          <label class="preview-row text-sm cursor-pointer">
+            <input type="checkbox" class="lm-chk accent-[#6E2634]" data-id="${it.id}" data-core="${it.core ? "1" : "0"}" ${it.checked ? "checked" : ""} />
+            <span class="font-editorial text-base line-1" title="${it.name}">${it.name}</span>
+            <span class="tabular-nums text-xs text-[#6B635B] text-right whitespace-nowrap">${it.vintage}</span>
+            <span class="text-[11px] text-right whitespace-nowrap ${it.core ? "text-[#AE8B54]" : "text-[#6B635B]"}">${it.core ? "精品名庄" : "基础款"}</span>
           </label>`
         )
         .join("");
@@ -1227,12 +1383,16 @@
 
     function selectCoreOnly() {
       document.querySelectorAll(".lm-chk").forEach((el) => { el.checked = el.dataset.core === "1"; });
-      showToast("已筛选精品名庄");
+      showToast("已仅勾选精品名庄");
     }
 
     function confirmLargeMenu() {
+      const checkedIds = new Set(
+        Array.from(document.querySelectorAll(".lm-chk:checked")).map((el) => el.dataset.id)
+      );
+      const selectedWines = SAMPLE_WINES.filter((w) => checkedIds.has(w.id));
       document.getElementById("large-menu-panel").classList.add("hidden");
-      runOmniCheck(SAMPLE_WINES, "Cellar_List_2026.xlsx");
+      runOmniCheck(selectedWines.length ? selectedWines : SAMPLE_WINES, state.previewSourceLabel);
     }
 
     function runOmniCheck(customList, customLabel) {

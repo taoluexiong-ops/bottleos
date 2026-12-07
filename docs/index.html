@@ -596,11 +596,14 @@
         </section>
       </div>
 
-      <!-- ==================== TAB 2: JOURNAL (每日精选报道与酒评) ==================== -->
+      <!-- ==================== TAB 2: JOURNAL ==================== -->
       <div id="tab-journal" class="hidden space-y-5 animate-in">
-        <div class="border-b border-[#E6DFD5] pb-4">
-          <p class="editorial-label">Daily Curated Press · 每日更新</p>
-          <h1 class="font-editorial text-3xl font-medium mt-0.5 whitespace-nowrap">Journal · 酒界精选</h1>
+        <div class="space-y-1 border-b border-[#E6DFD5] pb-4">
+          <p class="editorial-label">Daily Curated Press</p>
+          <h1 class="font-editorial text-3xl sm:text-4xl font-medium text-[#1C1917]">
+            <span class="block whitespace-nowrap">Fine Wine Journal</span>
+            <span class="block text-2xl sm:text-3xl text-[#1C1917]/90 whitespace-nowrap mt-0.5">每日精选与权威酒评</span>
+          </h1>
         </div>
 
         <!-- Clean Single-Line Region Filter Row -->
@@ -616,11 +619,18 @@
         <div id="editorial-feed-list" class="space-y-3.5"></div>
       </div>
 
-      <!-- ==================== TAB 3: ARCHIVE (个人酒簿) ==================== -->
-      <div id="tab-archive" class="hidden space-y-5">
-        <div id="archive-free-gate" class="hidden bos-card p-8 text-center space-y-4">
-          <p class="editorial-label text-[#AE8B54]">Beta & Pro 专属</p>
-          <h2 class="font-editorial text-3xl font-medium">Archive · 个人酒簿</h2>
+      <!-- ==================== TAB 3: ARCHIVE ==================== -->
+      <div id="tab-archive" class="hidden space-y-5 animate-in">
+        <div class="space-y-1 border-b border-[#E6DFD5] pb-4">
+          <p class="editorial-label">Personal Tasting Cellar</p>
+          <h1 class="font-editorial text-3xl sm:text-4xl font-medium text-[#1C1917]">
+            <span class="block whitespace-nowrap">Private Wine Archive</span>
+            <span class="block text-2xl sm:text-3xl text-[#1C1917]/90 whitespace-nowrap mt-0.5">个人酒簿与品饮档案</span>
+          </h1>
+        </div>
+
+        <div id="archive-free-gate" class="hidden bos-card p-7 text-center space-y-3.5">
+          <p class="editorial-label text-[#AE8B54]">Beta &amp; Pro Exclusive</p>
           <p class="text-sm text-[#6B635B] max-w-md mx-auto">
             一键拍酒标自动沉淀标准酒名、开瓶当日市价快照、精简酒评与生物动力日状态。
           </p>
@@ -629,13 +639,10 @@
           </div>
         </div>
 
-        <div id="archive-content" class="space-y-5">
-          <!-- Horizontal Header -->
-          <div class="flex items-center justify-between gap-3 border-b border-[#E6DFD5] pb-4">
-            <div class="min-w-0">
-              <h1 class="font-editorial text-3xl font-medium line-1">个人酒簿</h1>
-              <p id="archive-stats" class="text-xs text-[#6B635B] mt-0.5 tabular-nums line-1"></p>
-            </div>
+        <div id="archive-content" class="space-y-4">
+          <!-- Stats + Action Bar (Never Squeezes Header) -->
+          <div class="flex items-center justify-between gap-3">
+            <p id="archive-stats" class="text-xs text-[#6B635B] tabular-nums line-1"></p>
             <button onclick="toggleArchiveModal(true)" class="btn-primary">
               <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 5v14M5 12h14"/></svg>
               <span>记录一瓶</span>
@@ -670,11 +677,14 @@
         </div>
       </div>
 
-      <!-- ==================== TAB 3: PROFILE ==================== -->
-      <div id="tab-profile" class="hidden space-y-5">
-        <div class="border-b border-[#E6DFD5] pb-4">
-          <p class="editorial-label">Account & Preferences</p>
-          <h1 class="font-editorial text-3xl font-medium mt-0.5">个人设置</h1>
+      <!-- ==================== TAB 4: PROFILE ==================== -->
+      <div id="tab-profile" class="hidden space-y-5 animate-in">
+        <div class="space-y-1 border-b border-[#E6DFD5] pb-4">
+          <p class="editorial-label">Account &amp; Preferences</p>
+          <h1 class="font-editorial text-3xl sm:text-4xl font-medium text-[#1C1917]">
+            <span class="block whitespace-nowrap">Member Profile</span>
+            <span class="block text-2xl sm:text-3xl text-[#1C1917]/90 whitespace-nowrap mt-0.5">账户偏好与数据管理</span>
+          </h1>
         </div>
 
         <div class="bos-card divide-y divide-[#E6DFD5]">

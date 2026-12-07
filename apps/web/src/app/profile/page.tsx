@@ -18,9 +18,14 @@ export default function ProfilePage() {
 
   return (
     <div className="space-y-6">
-      <div className="border-b border-[var(--border-hairline)] pb-4">
-        <p className="editorial-label">Account & System Status</p>
-        <h1 className="font-editorial text-3xl font-medium">Profile · 个人设置</h1>
+      <div className="space-y-1 border-b border-[var(--border-hairline)] pb-4">
+        <p className="editorial-label">Account &amp; Preferences</p>
+        <h1 className="font-editorial text-3xl sm:text-4xl font-medium text-[var(--text-primary)]">
+          <span className="block whitespace-nowrap">Member Profile</span>
+          <span className="block text-2xl sm:text-3xl text-[var(--text-primary)]/90 whitespace-nowrap mt-0.5">
+            账户偏好与数据管理
+          </span>
+        </h1>
       </div>
 
       <div className="editorial-card divide-y divide-[var(--border-hairline)]">

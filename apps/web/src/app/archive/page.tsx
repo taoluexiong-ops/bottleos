@@ -77,15 +77,22 @@ export default function ArchivePage() {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-wrap items-end justify-between gap-3 border-b border-[var(--border-hairline)] pb-4">
-        <div>
-          <p className="editorial-label">Personal Cellar & Tasting Notes · {items.length} Bottles</p>
-          <h1 className="font-editorial text-3xl font-medium">Archive · 个人酒簿</h1>
-        </div>
+      <div className="space-y-1 border-b border-[var(--border-hairline)] pb-4">
+        <p className="editorial-label">Personal Tasting Cellar</p>
+        <h1 className="font-editorial text-3xl sm:text-4xl font-medium text-[var(--text-primary)]">
+          <span className="block whitespace-nowrap">Private Wine Archive</span>
+          <span className="block text-2xl sm:text-3xl text-[var(--text-primary)]/90 whitespace-nowrap mt-0.5">
+            个人酒簿与品饮档案
+          </span>
+        </h1>
+      </div>
+
+      <div className="flex items-center justify-between gap-3">
+        <p className="text-xs text-[var(--text-secondary)] tabular-nums">已收录 {items.length} 瓶</p>
         <div className="flex items-center gap-2">
           <a
             href={`${API_BASE}/api/v1/archives/export?fmt=csv`}
-            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-[var(--radius-md)] border border-[var(--border-hairline)] text-xs text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
+            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-full border border-[var(--border-hairline)] text-xs text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
           >
             <Download strokeWidth={1.5} className="w-3.5 h-3.5" />
             <span>导出 CSV</span>
@@ -93,7 +100,7 @@ export default function ArchivePage() {
           <button
             type="button"
             onClick={() => setShowAdd((v) => !v)}
-            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-[var(--radius-md)] bg-[var(--accent-burgundy)] text-white text-sm font-medium cursor-pointer"
+            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-[var(--accent-burgundy)] text-white text-sm font-medium cursor-pointer"
           >
             <Plus strokeWidth={1.5} className="w-4 h-4" />
             <span>记录一瓶</span>

@@ -23,10 +23,13 @@ export default function JournalPage() {
 
   return (
     <div className="space-y-6">
-      <div className="border-b border-[var(--border-hairline)] pb-4">
-        <p className="editorial-label">Daily Curated Press · 每日更新</p>
-        <h1 className="font-editorial text-3xl font-medium mt-0.5 whitespace-nowrap">
-          Journal · 酒界精选
+      <div className="space-y-1 border-b border-[var(--border-hairline)] pb-4">
+        <p className="editorial-label">Daily Curated Press</p>
+        <h1 className="font-editorial text-3xl sm:text-4xl font-medium text-[var(--text-primary)]">
+          <span className="block whitespace-nowrap">Fine Wine Journal</span>
+          <span className="block text-2xl sm:text-3xl text-[var(--text-primary)]/90 whitespace-nowrap mt-0.5">
+            每日精选与权威酒评
+          </span>
         </h1>
       </div>
 

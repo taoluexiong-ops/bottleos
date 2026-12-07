@@ -10,7 +10,8 @@ export default function DiscoverScreen() {
       </View>
 
       <Text style={styles.kicker}>BURGUNDY · BORDEAUX · CHAMPAGNE</Text>
-      <Text style={styles.title}>精品酒单核查与侍酒决策</Text>
+      <Text style={styles.title}>Wine Menu Copilot</Text>
+      <Text style={styles.subtitle}>酒单核查与选酒决策</Text>
 
       <View style={styles.card}>
         <TextInput
@@ -41,6 +42,7 @@ const styles = StyleSheet.create({
   stripText: { fontSize: 13, color: colors.textPrimary },
   kicker: { fontSize: 11, letterSpacing: 1, color: colors.textSecondary },
   title: { fontSize: 28, fontWeight: "500", color: colors.textPrimary },
+  subtitle: { fontSize: 22, fontWeight: "400", color: colors.textPrimary, marginTop: -8 },
   card: {
     backgroundColor: colors.bgSurface,
     borderRadius: 14,

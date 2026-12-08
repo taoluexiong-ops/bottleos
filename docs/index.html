@@ -477,7 +477,7 @@
       width: 3.5px;
       border-radius: 9999px;
       pointer-events: none;
-      z-index: 60;
+      z-index: 25;
       opacity: 0;
       transition: opacity 380ms cubic-bezier(0.22, 1, 0.36, 1);
       will-change: transform, opacity;
@@ -492,7 +492,7 @@
     }
     .viewport-mobile .bos-float-thumb {
       position: absolute;
-      z-index: 46;
+      z-index: 25;
     }
 
     /* Select-All / Deselect-All Toggle Button Active State */
@@ -730,6 +730,7 @@
     .mobile-only-brief { display: none; }
     .viewport-mobile .mobile-only-brief { display: block; }
     @media (max-width: 639px) { .mobile-only-brief { display: block; } }
+    .viewport-desktop .mobile-only-brief { display: none !important; }
 
     /* Compact mobile button labels to prevent toolbar clipping on 390-440px screens */
     .label-mobile { display: none; }
@@ -2291,7 +2292,7 @@
       });
     }
 
-    // Progressive Auto-Fade Overlay Scrollbar Thumb (No Track; Fades In on Scroll, Fades Out on Idle)
+    // Progressive Auto-Fade Overlay Scrollbar Thumb (No Track; Strictly Clipped Below Title Bar; Fades In on Scroll, Fades Out on Idle)
     let _thumbFadeTimer = null;
     function showProgressiveScrollThumb(scroller) {
       const thumb = document.getElementById("bos-float-thumb");
@@ -2305,34 +2306,80 @@
         return;
       }
 
+      const isModal = scroller.classList.contains("bos-modal-sheet");
+      thumb.style.zIndex = isModal ? "60" : "25";
+
       const rect = scroller.getBoundingClientRect();
+      const shellRect = shell.getBoundingClientRect();
+      let clipTop = Math.max(rect.top, shellRect.top);
+      let clipBottom = Math.min(rect.bottom, shellRect.bottom);
+
+      if (!isModal) {
+        const parentScroll = scroller.closest(".tab-scroll-body");
+        if (parentScroll) {
+          const pr = parentScroll.getBoundingClientRect();
+          clipTop = Math.max(clipTop, pr.top);
+          clipBottom = Math.min(clipBottom, pr.bottom);
+        }
+        const pinnedHeader = scroller.closest(".tab-pane")?.querySelector(".tab-pinned-header");
+        if (pinnedHeader) {
+          clipTop = Math.max(clipTop, pinnedHeader.getBoundingClientRect().bottom);
+        }
+        const appHeader = document.getElementById("app-header");
+        if (appHeader) {
+          clipTop = Math.max(clipTop, appHeader.getBoundingClientRect().bottom);
+        }
+        if (state.viewport === "mobile") {
+          const mNav = document.getElementById("mobile-bottom-nav");
+          if (mNav) clipBottom = Math.min(clipBottom, mNav.getBoundingClientRect().top);
+        }
+      }
+
       const pad = 6;
       const scale = state.viewport === "mobile" ? getLiveShellScale() : 1;
 
       if (state.viewport === "mobile") {
-        const shellRect = shell.getBoundingClientRect();
         const localTop = (rect.top - shellRect.top) / scale;
         const localLeft = (rect.right - shellRect.left) / scale - 6.5;
         const localH = rect.height / scale;
-        const trackH = Math.max(24, localH - pad * 2);
-        const thumbH = Math.max(26, Math.round((clientH / scrollH) * trackH));
-        const maxTravel = Math.max(0, trackH - thumbH);
-        const ratio = scroller.scrollTop / Math.max(1, scrollH - clientH);
+        const localClipTop = (clipTop - shellRect.top) / scale;
+        const localClipBottom = (clipBottom - shellRect.top) / scale;
 
-        thumb.style.top = `${Math.round(localTop + pad + ratio * maxTravel)}px`;
+        const trackH = Math.max(24, localH - pad * 2);
+        const rawThumbH = Math.max(26, Math.round((clientH / scrollH) * trackH));
+        const maxTravel = Math.max(0, trackH - rawThumbH);
+        const ratio = scroller.scrollTop / Math.max(1, scrollH - clientH);
+        const rawTop = localTop + pad + ratio * maxTravel;
+        const clampedTop = Math.max(rawTop, localClipTop + 4);
+        const clampedBottom = Math.min(rawTop + rawThumbH, localClipBottom - 4);
+        const finalH = Math.round(clampedBottom - clampedTop);
+
+        if (finalH < 8) {
+          thumb.classList.remove("is-visible");
+          return;
+        }
+        thumb.style.top = `${Math.round(clampedTop)}px`;
         thumb.style.left = `${Math.round(localLeft)}px`;
         thumb.style.right = "auto";
-        thumb.style.height = `${thumbH}px`;
+        thumb.style.height = `${finalH}px`;
       } else {
         const trackH = Math.max(24, rect.height - pad * 2);
-        const thumbH = Math.max(30, Math.round((clientH / scrollH) * trackH));
-        const maxTravel = Math.max(0, trackH - thumbH);
+        const rawThumbH = Math.max(30, Math.round((clientH / scrollH) * trackH));
+        const maxTravel = Math.max(0, trackH - rawThumbH);
         const ratio = scroller.scrollTop / Math.max(1, scrollH - clientH);
+        const rawTop = rect.top + pad + ratio * maxTravel;
+        const clampedTop = Math.max(rawTop, clipTop + 4);
+        const clampedBottom = Math.min(rawTop + rawThumbH, clipBottom - 4);
+        const finalH = Math.round(clampedBottom - clampedTop);
 
-        thumb.style.top = `${Math.round(rect.top + pad + ratio * maxTravel)}px`;
+        if (finalH < 8) {
+          thumb.classList.remove("is-visible");
+          return;
+        }
+        thumb.style.top = `${Math.round(clampedTop)}px`;
         thumb.style.left = `${Math.round(rect.right - 7)}px`;
         thumb.style.right = "auto";
-        thumb.style.height = `${thumbH}px`;
+        thumb.style.height = `${finalH}px`;
       }
 
       thumb.classList.add("is-visible");

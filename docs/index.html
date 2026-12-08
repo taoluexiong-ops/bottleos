@@ -393,7 +393,8 @@
       flex-shrink: 0;
     }
     .viewport-mobile #mobile-bottom-nav > div:first-child {
-      height: var(--home-nav-h, 58px);
+      height: var(--home-nav-h, 52px);
+      padding: 8px 6px 0;
     }
 
     /* Desktop viewport: same pinned header + scrollable body architecture across full width */
@@ -719,7 +720,7 @@
     }
     .viewport-mobile #toast {
       position: absolute;
-      bottom: 94px;
+      bottom: calc(var(--home-nav-h, 52px) + var(--phone-r, 48px) + 12px);
       max-width: calc(100% - 32px);
       overflow: hidden;
       text-overflow: ellipsis;
@@ -1199,7 +1200,7 @@
       padding-top: env(safe-area-inset-top, 0px);
     }
     #mobile-bottom-nav {
-      padding-bottom: env(safe-area-inset-bottom, 0px);
+      padding-bottom: max(26px, calc(env(safe-area-inset-bottom, 0px) + 12px));
     }
   </style>
 </head>
@@ -1689,27 +1690,27 @@
               </div>
             </main>
 
-            <!-- Mobile 4-Tab Bottom Bar + Authentic iOS Home Indicator -->
+            <!-- Mobile 4-Tab Bottom Bar + Corner-Tangent-Aligned iOS Home Indicator -->
             <nav id="mobile-bottom-nav" class="z-40 border-t border-[#E6DFD5] bg-[#F8F6F2]">
-              <div class="grid grid-cols-4 h-[58px]">
-                <button onclick="setTab('discover')" data-mtab="discover" class="mnav-tab flex flex-col items-center justify-center gap-1 text-xs text-[#6E2634] cursor-pointer">
-                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="10"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/></svg>
+              <div class="grid grid-cols-4 h-[52px]">
+                <button onclick="setTab('discover')" data-mtab="discover" class="mnav-tab flex flex-col items-center justify-end gap-1 text-xs leading-none text-[#6E2634] cursor-pointer">
+                  <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="10"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/></svg>
                   <span>核查</span>
                 </button>
-                <button onclick="setTab('journal')" data-mtab="journal" class="mnav-tab flex flex-col items-center justify-center gap-1 text-xs text-[#6B635B] cursor-pointer">
-                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 22h16a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2H8a2 2 0 0 0-2 2v16a2 2 0 0 1-2 2Zm0 0a2 2 0 0 1-2-2v-9c0-1.1.9-2 2-2h2"/><path d="M18 14h-8"/><path d="M15 18h-5"/><path d="M10 6h8v4h-8V6Z"/></svg>
+                <button onclick="setTab('journal')" data-mtab="journal" class="mnav-tab flex flex-col items-center justify-end gap-1 text-xs leading-none text-[#6B635B] cursor-pointer">
+                  <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 22h16a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2H8a2 2 0 0 0-2 2v16a2 2 0 0 1-2 2Zm0 0a2 2 0 0 1-2-2v-9c0-1.1.9-2 2-2h2"/><path d="M18 14h-8"/><path d="M15 18h-5"/><path d="M10 6h8v4h-8V6Z"/></svg>
                   <span>精选</span>
                 </button>
-                <button onclick="setTab('archive')" data-mtab="archive" class="mnav-tab flex flex-col items-center justify-center gap-1 text-xs text-[#6B635B] cursor-pointer">
-                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/></svg>
+                <button onclick="setTab('archive')" data-mtab="archive" class="mnav-tab flex flex-col items-center justify-end gap-1 text-xs leading-none text-[#6B635B] cursor-pointer">
+                  <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/></svg>
                   <span>酒簿</span>
                 </button>
-                <button onclick="setTab('profile')" data-mtab="profile" class="mnav-tab flex flex-col items-center justify-center gap-1 text-xs text-[#6B635B] cursor-pointer">
-                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+                <button onclick="setTab('profile')" data-mtab="profile" class="mnav-tab flex flex-col items-center justify-end gap-1 text-xs leading-none text-[#6B635B] cursor-pointer">
+                  <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
                   <span>我的</span>
                 </button>
               </div>
-              <div id="ios-home-indicator" class="h-[24px] flex items-end justify-center pb-[8px] select-none" aria-hidden="true">
+              <div id="ios-home-indicator" class="h-[48px] flex items-end justify-center pb-[9px] select-none" aria-hidden="true">
                 <div class="w-[134px] h-[5px] rounded-full bg-[#1C1917]/80"></div>
               </div>
             </nav>
@@ -2236,7 +2237,10 @@
       const homeIndEl = document.getElementById("ios-home-indicator");
       const isCompactSim = dev.h < 720;
       if (statusBarEl) statusBarEl.style.height = isCompactSim ? "34px" : "54px";
-      if (homeIndEl) homeIndEl.style.height = isCompactSim ? "12px" : "24px";
+      if (homeIndEl) {
+        homeIndEl.style.height = `${dev.radius}px`;
+        homeIndEl.style.paddingBottom = isCompactSim ? "7px" : "9px";
+      }
       if (island) {
         island.style.display = isCompactSim ? "none" : "flex";
         island.style.width = `${dev.islandW}px`;
@@ -2300,7 +2304,7 @@
       const tType = Math.min(tW, tH);
 
       shell.style.setProperty("--home-topbar-h", `${Math.round(lerp(44, 52, tH))}px`);
-      shell.style.setProperty("--home-nav-h", `${Math.round(lerp(52, 58, tH))}px`);
+      shell.style.setProperty("--home-nav-h", `${Math.round(lerp(48, 54, tH))}px`);
       shell.style.setProperty("--home-px", `${Math.round(lerp(12, 18, tW))}px`);
       shell.style.setProperty("--home-gap", `${Math.round(lerp(6, 15, tH))}px`);
       shell.style.setProperty("--home-head-py", `${Math.round(lerp(6, 12, tH))}px`);
@@ -2562,8 +2566,8 @@
       document.querySelectorAll(".mnav-tab").forEach((el) => {
         const active = el.dataset.mtab === tab;
         el.className = active
-          ? "mnav-tab flex flex-col items-center justify-center gap-1 text-xs text-[#6E2634] cursor-pointer"
-          : "mnav-tab flex flex-col items-center justify-center gap-1 text-xs text-[#6B635B] cursor-pointer";
+          ? "mnav-tab flex flex-col items-center justify-end gap-1 text-xs leading-none text-[#6E2634] cursor-pointer"
+          : "mnav-tab flex flex-col items-center justify-end gap-1 text-xs leading-none text-[#6B635B] cursor-pointer";
       });
       resetTabScroll(tab);
       if (tab === "discover") adaptMobileHomeLayout();

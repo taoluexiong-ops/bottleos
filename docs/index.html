@@ -33,7 +33,7 @@
 
     body {
       margin: 0;
-      background: #F8F6F2;
+      background: #E8E2D9;
       color: var(--bos-ink);
       font-family: -apple-system, BlinkMacSystemFont, "Plus Jakarta Sans", "Inter", "PingFang SC", "Hiragino Sans GB", "Noto Sans SC", sans-serif;
       line-height: 1.5;
@@ -300,32 +300,235 @@
     .pill-tab-active { background: var(--bos-ink); color: #F8F6F2; }
     .pill-tab-active:hover { background: var(--bos-ink); color: #F8F6F2; }
 
-    /* Viewport Frame + Sheet Depth Motion */
+    /* Viewport Stage & Real Phone Hardware Frame */
+    #device-stage {
+      width: 100%;
+    }
+    .stage-mobile {
+      min-height: calc(100vh - 46px);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 16px 16px 24px;
+      gap: 10px;
+      overflow: hidden;
+    }
+    .phone-scale-box {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transform-origin: top center;
+      transition: transform 220ms var(--bos-ease);
+    }
+    .phone-bezel {
+      position: relative;
+      padding: 10px;
+      background: linear-gradient(145deg, #2F2B28 0%, #171514 55%, #2A2623 100%);
+      border-radius: 58px;
+      box-shadow:
+        0 0 0 1.5px rgba(120, 110, 100, 0.45),
+        0 34px 80px -20px rgba(28, 25, 23, 0.42),
+        inset 0 0 0 1.5px rgba(255, 255, 255, 0.08);
+    }
+    /* Subtle side hardware buttons */
+    .phone-bezel::before {
+      content: "";
+      position: absolute;
+      left: -3px;
+      top: 142px;
+      width: 3px;
+      height: 52px;
+      border-radius: 2px 0 0 2px;
+      background: #3A3531;
+      box-shadow: 0 64px 0 #3A3531, 0 -42px 0 -0.5px #3A3531;
+    }
+    .phone-bezel::after {
+      content: "";
+      position: absolute;
+      right: -3px;
+      top: 184px;
+      width: 3px;
+      height: 78px;
+      border-radius: 0 2px 2px 0;
+      background: #3A3531;
+    }
+
     .viewport-shell {
       background: var(--bos-canvas);
-      transition: max-width 280ms var(--bos-ease), border-radius 280ms var(--bos-ease), transform 280ms var(--bos-spring), filter 280ms var(--bos-ease);
+      position: relative;
+      transition: width 260ms var(--bos-ease), height 260ms var(--bos-ease), border-radius 260ms var(--bos-ease);
+    }
+    #app-surface {
+      display: flex;
+      flex-direction: column;
+      width: 100%;
+      transition: transform 280ms var(--bos-spring), filter 280ms var(--bos-ease), border-radius 280ms var(--bos-ease);
     }
     .shell-receded {
-      transform: scale(0.985);
-      filter: brightness(0.97);
+      transform: scale(0.965);
+      filter: brightness(0.95);
     }
+
+    /* True fixed-size iPhone viewport with per-tab pinned headers & internal content scrolling */
     .viewport-mobile {
-      max-width: 402px;
-      margin: 20px auto 32px;
-      border-radius: 36px;
-      border: 6px solid #2A2522;
-      box-shadow: 0 24px 60px -18px rgba(28, 25, 23, 0.28);
+      width: var(--phone-w, 402px);
+      height: var(--phone-h, 874px);
+      border-radius: var(--phone-r, 48px);
       overflow: hidden;
-      min-height: 800px;
-      position: relative;
+      isolation: isolate;
     }
+    .viewport-mobile #app-surface {
+      height: 100%;
+      overflow: hidden;
+    }
+    .viewport-mobile #app-header {
+      position: relative;
+      top: auto;
+      flex-shrink: 0;
+    }
+    .viewport-mobile #app-header-inner {
+      height: 50px;
+      padding-left: 16px;
+      padding-right: 16px;
+    }
+    .viewport-mobile #mobile-bottom-nav {
+      position: relative;
+      bottom: auto;
+      flex-shrink: 0;
+    }
+
+    /* Desktop viewport: same pinned header + scrollable body architecture across full width */
     .viewport-desktop {
+      width: 100%;
       max-width: 100%;
       margin: 0;
       border-radius: 0;
-      border: none;
-      min-height: calc(100vh - 52px);
+      height: calc(100vh - 45px);
+      overflow: hidden;
     }
+    .viewport-desktop #app-surface {
+      height: 100%;
+      overflow: hidden;
+    }
+    .viewport-desktop #app-header {
+      position: relative;
+      top: auto;
+      flex-shrink: 0;
+    }
+
+    /* Per-Tab Pinned Title Header + Independent Scrollable Body */
+    #app-main-scroll {
+      flex: 1 1 0%;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      width: 100%;
+      position: relative;
+    }
+    .tab-pane {
+      flex: 1 1 0%;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    .tab-pane.hidden {
+      display: none !important;
+    }
+    .tab-pinned-header {
+      flex-shrink: 0;
+      position: relative;
+      z-index: 30;
+      background: var(--bos-canvas);
+      border-bottom: 1px solid var(--bos-border);
+      transition: box-shadow 180ms var(--bos-ease);
+    }
+    .tab-pinned-header.is-scrolled {
+      box-shadow: 0 10px 22px -16px rgba(28, 25, 23, 0.22);
+    }
+    .tab-scroll-body {
+      flex: 1 1 0%;
+      min-height: 0;
+      overflow-y: auto;
+      overflow-x: hidden;
+      -webkit-overflow-scrolling: touch;
+      overscroll-behavior-y: contain;
+      position: relative;
+      z-index: 10;
+    }
+    .viewport-mobile .tab-scroll-body::-webkit-scrollbar { display: none; }
+    .viewport-mobile .tab-scroll-body { scrollbar-width: none; }
+
+    /* Modals & Toasts: Full-window on Desktop, strictly contained iOS Sheet inside Phone Screen on Mobile */
+    .bos-modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      background: rgba(28, 25, 23, 0.42);
+      backdrop-filter: blur(4px);
+      -webkit-backdrop-filter: blur(4px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .bos-modal-backdrop.hidden { display: none; }
+    .bos-modal-sheet {
+      background: #F8F6F2;
+      width: 100%;
+      max-width: 42rem;
+      max-height: 88vh;
+      overflow-y: auto;
+      border-radius: 24px;
+      border: 1px solid #E6DFD5;
+      padding: 24px;
+      box-shadow: 0 25px 50px -12px rgba(28, 25, 23, 0.25);
+    }
+    .bos-modal-sheet-sm { max-width: 32rem; }
+    .ios-sheet-grabber { display: none; }
+
+    .viewport-mobile .bos-modal-backdrop {
+      position: absolute;
+      inset: 0;
+      align-items: flex-end;
+      padding: 0;
+    }
+    .viewport-mobile .bos-modal-sheet {
+      max-width: 100%;
+      max-height: 84%;
+      border-radius: 28px 28px 0 0;
+      border-left: none;
+      border-right: none;
+      border-bottom: none;
+      padding: 12px 18px 34px;
+    }
+    .viewport-mobile .ios-sheet-grabber {
+      display: block;
+      width: 38px;
+      height: 4px;
+      border-radius: 9999px;
+      background: #CFC5B7;
+      margin: 0 auto 12px;
+    }
+    .viewport-mobile #toast {
+      position: absolute;
+      bottom: 94px;
+      max-width: calc(100% - 32px);
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* Strict Mobile Breakpoint Parity inside Phone Frame (prevents Desktop sm:* styles from bleeding into 402px frame) */
+    .viewport-mobile .sm\:px-5 { padding-left: 1rem !important; padding-right: 1rem !important; }
+    .viewport-mobile .sm\:px-0 { padding-left: 0.25rem !important; padding-right: 0.25rem !important; }
+    .viewport-mobile .sm\:p-5 { padding: 1rem !important; }
+    .viewport-mobile .sm\:text-4xl { font-size: 1.875rem !important; line-height: 1.18 !important; }
+    .viewport-mobile .sm\:text-3xl { font-size: 1.5rem !important; line-height: 1.24 !important; }
+    .viewport-mobile .sm\:text-2xl { font-size: 1.25rem !important; line-height: 1.28 !important; }
+    .viewport-mobile .sm\:text-lg { font-size: 1rem !important; line-height: 1.4 !important; }
+    .viewport-mobile .sm\:text-sm { font-size: 0.75rem !important; line-height: 1.45 !important; }
 
     /* Uniform-height aligned 7-day Biodynamic rows */
     .bio-row {
@@ -338,12 +541,13 @@
       border-radius: 10px;
     }
     .viewport-mobile .bio-row {
-      grid-template-columns: 84px 1fr;
+      grid-template-columns: 82px 1fr;
       padding: 0 10px;
+      height: 40px;
     }
     .viewport-mobile .bio-hint-col { display: none; }
     @media (max-width: 639px) {
-      .bio-row { grid-template-columns: 84px 1fr; padding: 0 10px; }
+      .bio-row { grid-template-columns: 82px 1fr; padding: 0 10px; height: 40px; }
       .bio-hint-col { display: none; }
     }
 
@@ -357,19 +561,19 @@
     .viewport-mobile .mobile-only-brief { display: block; }
     @media (max-width: 639px) { .mobile-only-brief { display: block; } }
 
-    /* Compact mobile button labels to prevent toolbar clipping on 360-402px screens */
+    /* Compact mobile button labels to prevent toolbar clipping on 390-440px screens */
     .label-mobile { display: none; }
     .viewport-mobile .label-desktop { display: none; }
     .viewport-mobile .label-mobile { display: inline; }
     .viewport-mobile .btn-subtle { padding: 0 10px; height: 32px; }
     .viewport-mobile .btn-primary { padding: 0 14px; height: 34px; font-size: 12.5px; }
-    .viewport-mobile .glass-copilot-stage { padding: 16px; }
+    .viewport-mobile .glass-copilot-stage { padding: 2px 0; }
     @media (max-width: 639px) {
       .label-desktop { display: none; }
       .label-mobile { display: inline; }
       .btn-subtle { padding: 0 10px; height: 32px; }
       .btn-primary { padding: 0 14px; height: 34px; font-size: 12.5px; }
-      .glass-copilot-stage { padding: 16px; }
+      .glass-copilot-stage { padding: 2px 0; }
     }
 
     /* Strict vertical column alignment for wine preview rows (checkbox | name | vintage | badge) */
@@ -428,18 +632,95 @@
     .animate-in { animation: fadeSlideUp 240ms var(--bos-spring) both; }
     .animate-drop { animation: dropReveal 220ms var(--bos-spring) both; }
     .animate-sheet { animation: sheetRise 260ms var(--bos-spring) both; }
+
+    /* Standalone Real-Device PWA Shell (100dvh locked viewport; ONLY .tab-scroll-body scrolls) */
+    html, body {
+      height: 100%;
+      height: 100dvh;
+      overflow: hidden;
+      background: #F8F6F2 !important;
+      overscroll-behavior: none;
+    }
+    #review-bar, #ios-status-bar, #ios-home-indicator { display: none !important; }
+    #device-stage, #phone-scale-box, #phone-bezel {
+      width: 100% !important;
+      height: 100% !important;
+      padding: 0 !important;
+      margin: 0 !important;
+      background: transparent !important;
+      border-radius: 0 !important;
+      box-shadow: none !important;
+      transform: none !important;
+      display: block !important;
+    }
+    #phone-bezel::before, #phone-bezel::after { display: none !important; }
+    #app-shell {
+      width: 100% !important;
+      max-width: 100% !important;
+      height: 100dvh !important;
+      border-radius: 0 !important;
+      overflow: hidden !important;
+    }
+    #app-surface { height: 100% !important; overflow: hidden !important; }
+    #app-header { padding-top: env(safe-area-inset-top); }
+    #mobile-bottom-nav { padding-bottom: env(safe-area-inset-bottom); }
+    @media (min-width: 768px) {
+      #desktop-nav { display: flex !important; }
+      #mobile-bottom-nav { display: none !important; }
+      .mobile-only-brief { display: none !important; }
+    }
+    @media (max-width: 767px) {
+      #desktop-nav { display: none !important; }
+      #mobile-bottom-nav { display: block !important; }
+      .mobile-only-brief { display: block !important; }
+      .bos-modal-backdrop { position: fixed; inset: 0; align-items: flex-end; padding: 0; }
+      .bos-modal-sheet {
+        max-width: 100%;
+        max-height: 86dvh;
+        border-radius: 28px 28px 0 0;
+        border-left: none;
+        border-right: none;
+        border-bottom: none;
+        padding: 12px 18px calc(24px + env(safe-area-inset-bottom));
+      }
+      .ios-sheet-grabber {
+        display: block;
+        width: 38px;
+        height: 4px;
+        border-radius: 9999px;
+        background: #CFC5B7;
+        margin: 0 auto 12px;
+      }
+      #toast { bottom: calc(76px + env(safe-area-inset-bottom)); }
+    }
   </style>
 </head>
 <body>
   <!-- External Design Review Console -->
-  <div id="review-bar" class="hidden sticky top-0 z-50 bg-[#1C1917] text-[#F8F6F2] px-4 py-2 text-xs flex flex-wrap items-center justify-between gap-2 border-b border-[#332E2A]">
-    <div class="flex items-center gap-2"><span class="font-editorial text-sm text-[#F8F6F2]">BottleOS</span><span class="text-[#A89F96]">产品外壳交互原型</span></div>
+  <div id="review-bar" class="sticky top-0 z-50 bg-[#1C1917] text-[#F8F6F2] px-4 py-2 text-xs flex flex-wrap items-center justify-between gap-2 border-b border-[#332E2A]">
+    <div class="flex items-center gap-2 min-w-0">
+      <span class="font-editorial text-sm text-[#F8F6F2] whitespace-nowrap">BottleOS</span>
+      <span id="device-spec-badge" class="text-[11px] text-[#A89F96] tabular-nums whitespace-nowrap hidden sm:inline">iPhone 18 Pro · 6.3" · 402×874 pt</span>
+    </div>
 
-    <div class="flex items-center gap-2 shrink-0">
+    <div class="flex flex-wrap items-center gap-2 shrink-0">
+      <!-- Desktop / Mobile Toggle -->
       <div class="flex items-center gap-1 bg-[#2A2522] p-0.5 rounded-lg">
-        <button id="btn-vp-desktop" onclick="setViewport('desktop')" class="px-2.5 py-1 rounded-md text-xs font-medium bg-[#F8F6F2] text-[#1C1917] whitespace-nowrap cursor-pointer">Web 宽屏</button>
-        <button id="btn-vp-mobile" onclick="setViewport('mobile')" class="px-2.5 py-1 rounded-md text-xs text-[#C7BEB4] hover:text-white whitespace-nowrap cursor-pointer">App 手机端</button>
+        <button id="btn-vp-desktop" onclick="setViewport('desktop')" class="px-2.5 py-1 rounded-md text-xs text-[#C7BEB4] hover:text-white whitespace-nowrap cursor-pointer">Web 宽屏</button>
+        <button id="btn-vp-mobile" onclick="setViewport('mobile')" class="px-2.5 py-1 rounded-md text-xs font-medium bg-[#F8F6F2] text-[#1C1917] whitespace-nowrap cursor-pointer">App 手机端</button>
       </div>
+
+      <!-- Real Phone Device Model + Zoom Controls (Mobile Mode Only) -->
+      <div id="phone-controls" class="flex items-center gap-1.5">
+        <div class="flex items-center gap-0.5 bg-[#2A2522] p-0.5 rounded-lg">
+          <button id="btn-dev-18pro" onclick="setPhoneDevice('18pro')" class="px-2 py-1 rounded-md text-[11px] font-medium bg-[#3D3631] text-[#F8F6F2] whitespace-nowrap cursor-pointer">18 Pro</button>
+          <button id="btn-dev-18promax" onclick="setPhoneDevice('18promax')" class="px-2 py-1 rounded-md text-[11px] text-[#C7BEB4] hover:text-white whitespace-nowrap cursor-pointer">18 Pro Max</button>
+          <button id="btn-dev-16std" onclick="setPhoneDevice('16std')" class="px-2 py-1 rounded-md text-[11px] text-[#C7BEB4] hover:text-white whitespace-nowrap cursor-pointer">6.1"</button>
+        </div>
+        <button id="btn-phone-zoom" onclick="togglePhoneZoom()" title="切换自适应缩放 / 1:1 真实像素" class="px-2 py-1 rounded-lg bg-[#2A2522] text-[11px] text-[#C7BEB4] hover:text-white tabular-nums whitespace-nowrap cursor-pointer">自适应</button>
+      </div>
+
+      <!-- Tier Switcher -->
       <div class="flex items-center gap-1 bg-[#2A2522] p-0.5 rounded-lg">
         <button id="btn-tier-free" onclick="setTier('free')" class="px-2 py-1 rounded-md text-xs text-[#C7BEB4] cursor-pointer">Free</button>
         <button id="btn-tier-beta" onclick="setTier('beta')" class="px-2 py-1 rounded-md text-xs font-medium bg-[#6E2634] text-white cursor-pointer">Beta</button>
@@ -448,418 +729,490 @@
     </div>
   </div>
 
-  <!-- BottleOS Application Shell -->
-  <div id="app-shell" class="viewport-shell viewport-desktop flex flex-col">
-    <!-- Top Editorial Header (z-40 Opaque Canvas + iOS Safe Area) -->
-    <header class="fixed top-0 inset-x-0 z-40 border-b border-[#E6DFD5] bg-[#F8F6F2]" style="padding-top: env(safe-area-inset-top);">
-      <div class="mx-auto max-w-4xl px-5 h-14 flex items-center justify-between gap-4">
-        <button onclick="setTab('discover')" class="inline-flex items-center gap-1.5 shrink-0 cursor-pointer">
-          <img id="brand-logo-img" src="data:image/png;base64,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" alt="BottleOS" width="38" height="38" class="w-[38px] h-[38px] object-contain shrink-0" />
-          <span class="font-editorial text-2xl font-medium text-[#1C1917] whitespace-nowrap">BottleOS</span>
-        </button>
-
-        <nav id="desktop-nav" class="hidden sm:flex items-center gap-7 shrink-0" aria-label="Primary navigation">
-          <button onclick="setTab('discover')" data-tab="discover" class="nav-tab nav-tab-active text-sm font-medium text-[#6E2634] whitespace-nowrap cursor-pointer">Discover</button>
-          <button onclick="setTab('journal')" data-tab="journal" class="nav-tab text-sm text-[#6B635B] hover:text-[#1C1917] whitespace-nowrap cursor-pointer">Journal</button>
-          <button onclick="setTab('archive')" data-tab="archive" class="nav-tab text-sm text-[#6B635B] hover:text-[#1C1917] whitespace-nowrap cursor-pointer">Archive</button>
-          <button onclick="setTab('profile')" data-tab="profile" class="nav-tab text-sm text-[#6B635B] hover:text-[#1C1917] whitespace-nowrap cursor-pointer">Profile</button>
-        </nav>
-
-        <span id="header-tier-label" class="editorial-label text-[#AE8B54] shrink-0">Beta</span>
-      </div>
-    </header>
-
-    <!-- Main Body -->
-    <main class="flex-1 mx-auto w-full max-w-4xl px-4 sm:px-5 pb-28" style="padding-top: calc(56px + env(safe-area-inset-top) + 18px);">
-      <!-- ==================== TAB 1: DISCOVER / SEARCH ==================== -->
-      <div id="tab-discover" class="relative space-y-5">
-        <!-- Single-Line Horizontal Utility Strip (z-20: Scrolls Cleanly Behind Header z-40) -->
-        <div class="relative z-20">
-          <section class="flex items-center justify-between gap-2.5 px-3.5 py-2 rounded-full bg-[#F1ECE4] border border-[#E6DFD5]">
-            <!-- Primary Left: Biodynamic Calendar Trigger -->
-            <button onclick="toggleBiodynamic()" class="flex items-center gap-1.5 min-w-0 flex-1 text-left text-xs sm:text-sm text-[#1C1917] hover:opacity-75 transition-opacity cursor-pointer">
-              <span id="bio-top-icon" class="shrink-0"></span>
-              <span id="bio-top-text" class="tabular-nums line-1">果日 · 至 21:30 转叶日</span>
-              <svg id="bio-chevron" class="shrink-0" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#6B635B" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" style="transition:transform 200ms var(--bos-spring)"><path d="m6 9 6 6 6-6"/></svg>
-            </button>
-
-            <div class="h-3.5 w-px bg-[#D7CEC2] shrink-0"></div>
-
-            <!-- Compact Right Corner: Auto-Locate Pin + Location Code -->
-            <div class="flex items-center gap-1 shrink-0 pl-0.5">
-              <button onclick="autoDetectLocation()" title="点击自动定位" class="inline-flex items-center justify-center w-6 h-6 rounded-full text-[#6B635B] hover:text-[#6E2634] hover:bg-[#E6DFD5]/65 transition-colors cursor-pointer">
-                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>
-              </button>
-              <select id="country-select" onchange="onCountryChange(this.value, 'manual')" class="bos-select-compact bg-transparent text-xs sm:text-sm font-medium text-[#1C1917] tabular-nums focus:outline-none cursor-pointer">
-                <option value="CN">CN</option>
-                <option value="HK">HK</option>
-                <option value="US">US</option>
-                <option value="UK">UK</option>
-                <option value="FR">FR</option>
-                <option value="DE">DE</option>
-                <option value="CH">CH</option>
-                <option value="JP">JP</option>
-                <option value="SG">SG</option>
-              </select>
-            </div>
-          </section>
-
-          <!-- Floating Progressive Frosted-Glass Biodynamic Overlay (z-20: Above Content z-10, Below Header z-40) -->
-          <section id="biodynamic-panel" class="hidden absolute left-0 right-0 top-[calc(100%+8px)] z-20 glass-dropdown p-4 space-y-3 animate-drop">
-            <div class="px-2 pb-2 border-b border-[#E6DFD5]/85 flex items-center justify-between gap-2">
-              <span class="text-xs font-medium text-[#1C1917] whitespace-nowrap">未来 7 日生物动力日历</span>
-              <span id="bio-tz" class="text-[11px] tabular-nums text-[#6B635B] whitespace-nowrap">Asia/Shanghai</span>
+  <!-- Device Stage & Real iPhone Hardware Chassis -->
+  <div id="device-stage" class="stage-mobile">
+    <div id="phone-scale-box" class="phone-scale-box">
+      <div id="phone-bezel" class="phone-bezel">
+        <!-- BottleOS Application Shell -->
+        <div id="app-shell" class="viewport-shell viewport-mobile">
+          <div id="app-surface">
+            <!-- Authentic iOS Status Bar & Dynamic Island (Mobile Only, 54px Top Safe Area) -->
+            <div id="ios-status-bar" class="shrink-0 z-40 bg-[#F8F6F2] h-[54px] px-7 pt-1 flex items-center justify-between select-none" aria-hidden="true">
+              <span class="text-[14px] font-semibold tracking-tight text-[#1C1917] tabular-nums w-14">9:41</span>
+              <div id="ios-dynamic-island" class="w-[118px] h-[32px] rounded-full bg-[#0E0D0C] flex items-center justify-end pr-3 shadow-inner">
+                <span class="w-2.5 h-2.5 rounded-full bg-[#1C2130] ring-1 ring-[#2B3347]/80"></span>
+              </div>
+              <div class="flex items-center justify-end gap-1.5 text-[#1C1917] w-14">
+                <!-- Cellular 5G Bars -->
+                <svg width="15" height="11" viewBox="0 0 18 12" fill="currentColor"><rect x="0" y="7" width="3" height="5" rx="0.8"/><rect x="4.5" y="5" width="3" height="7" rx="0.8"/><rect x="9" y="2.5" width="3" height="9.5" rx="0.8"/><rect x="13.5" y="0" width="3" height="12" rx="0.8"/></svg>
+                <!-- Wi-Fi -->
+                <svg width="14" height="11" viewBox="0 0 16 12" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M1.5 4.2a9.5 9.5 0 0 1 13 0"/><path d="M4.2 7a5.6 5.6 0 0 1 7.6 0"/><circle cx="8" cy="10.2" r="1.1" fill="currentColor" stroke="none"/></svg>
+                <!-- Battery -->
+                <svg width="23" height="11" viewBox="0 0 25 12" fill="none"><rect x="0.75" y="1" width="20.5" height="10" rx="2.6" stroke="currentColor" stroke-width="1.3"/><rect x="2.6" y="2.7" width="16.8" height="6.6" rx="1.4" fill="currentColor"/><path d="M23 4.2v3.6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+              </div>
             </div>
 
-            <!-- Interactive Wine Tasting 宜 / 忌 Guidance for Selected Day -->
-            <div id="bio-tasting-guide" class="px-3 py-2.5 rounded-xl bg-[#F8F6F2]/75 border border-[#E6DFD5]/80 space-y-1.5 text-xs"></div>
+            <!-- Top Editorial Header (z-40 Opaque Canvas, Structurally Pinned Above Scroll Area) -->
+            <header id="app-header" class="z-40 border-b border-[#E6DFD5] bg-[#F8F6F2]">
+              <div id="app-header-inner" class="mx-auto max-w-4xl px-5 h-14 flex items-center justify-between gap-4">
+                <button onclick="setTab('discover')" class="inline-flex items-center gap-1.5 shrink-0 cursor-pointer">
+                  <img id="brand-logo-img" src="data:image/png;base64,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" alt="BottleOS" width="38" height="38" class="w-[38px] h-[38px] object-contain shrink-0" />
+                  <span class="font-editorial text-2xl font-medium text-[#1C1917] whitespace-nowrap">BottleOS</span>
+                </button>
 
-            <!-- Uniform-Height 7-Day Schedule Rows (Click any day to inspect its 宜/忌) -->
-            <div id="bio-slots-list" class="space-y-0.5"></div>
-          </section>
-        </div>
+                <nav id="desktop-nav" class="hidden flex items-center gap-7 shrink-0" aria-label="Primary navigation">
+                  <button onclick="setTab('discover')" data-tab="discover" class="nav-tab nav-tab-active text-sm font-medium text-[#6E2634] whitespace-nowrap cursor-pointer">Discover</button>
+                  <button onclick="setTab('journal')" data-tab="journal" class="nav-tab text-sm text-[#6B635B] hover:text-[#1C1917] whitespace-nowrap cursor-pointer">Journal</button>
+                  <button onclick="setTab('archive')" data-tab="archive" class="nav-tab text-sm text-[#6B635B] hover:text-[#1C1917] whitespace-nowrap cursor-pointer">Archive</button>
+                  <button onclick="setTab('profile')" data-tab="profile" class="nav-tab text-sm text-[#6B635B] hover:text-[#1C1917] whitespace-nowrap cursor-pointer">Profile</button>
+                </nav>
 
-        <!-- ========== HOME INPUT STAGE (Borderless Seamless Canvas) ========== -->
-        <div id="discover-input-view" class="relative">
-          <div class="relative z-10 glass-copilot-stage px-1 sm:px-0 py-1 space-y-5">
-            <!-- Hero Title -->
-            <div class="space-y-1">
-              <p class="editorial-label">Burgundy · Bordeaux · Champagne</p>
-              <h1 class="font-editorial text-3xl sm:text-4xl font-medium text-[#1C1917]">
-                <span class="block whitespace-nowrap">Wine Menu Copilot</span>
-                <span class="block text-2xl sm:text-3xl text-[#1C1917]/90 whitespace-nowrap mt-0.5">酒单核查与选酒决策</span>
-              </h1>
-            </div>
+                <span id="header-tier-label" class="editorial-label text-[#AE8B54] shrink-0">Beta</span>
+              </div>
+            </header>
 
-            <!-- Omni-Input Card -->
-            <div class="bos-card p-4 space-y-3">
-              <textarea
-                id="omni-textarea"
-                rows="3"
-                oninput="onOmniInput()"
-                placeholder="输入单款酒名（如 Krug 171、DRC RSV 2019），或粘贴多行餐厅酒单..."
-                class="w-full resize-none bg-[#F5F1EA] rounded-xl px-3.5 py-2.5 text-sm text-[#1C1917] placeholder:text-[#6B635B] focus:outline-none focus:ring-1 focus:ring-[#6E2634]/60"
-              ></textarea>
+            <!-- Main Tab Stage (Each Tab Owns a Pinned Header + Dedicated Scroll Body) -->
+            <main id="app-main-scroll">
+              <!-- ==================== TAB 1: DISCOVER / SEARCH ==================== -->
+              <div id="tab-discover" class="tab-pane">
+                <!-- Pinned Header: Biodynamic + Location Bar + Dynamic Discover/Results Title -->
+                <div class="tab-pinned-header">
+                  <div class="mx-auto w-full max-w-4xl px-4 sm:px-5 pt-3 pb-3 space-y-3">
+                    <!-- Single-Line Horizontal Utility Strip (Always Pinned) -->
+                    <div class="relative z-30">
+                      <section class="flex items-center justify-between gap-2.5 px-3.5 py-2 rounded-full bg-[#F1ECE4] border border-[#E6DFD5]">
+                        <!-- Primary Left: Biodynamic Calendar Trigger -->
+                        <button onclick="toggleBiodynamic()" class="flex items-center gap-1.5 min-w-0 flex-1 text-left text-xs sm:text-sm text-[#1C1917] hover:opacity-75 transition-opacity cursor-pointer">
+                          <span id="bio-top-icon" class="shrink-0"></span>
+                          <span id="bio-top-text" class="tabular-nums line-1">果日 · 至 21:30 转叶日</span>
+                          <svg id="bio-chevron" class="shrink-0" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#6B635B" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" style="transition:transform 200ms var(--bos-spring)"><path d="m6 9 6 6 6-6"/></svg>
+                        </button>
 
-              <!-- Single-Line Horizontal Toolbar -->
-              <div class="flex items-center justify-between gap-2">
-                <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar min-w-0">
-                  <button onclick="triggerModality('photo')" class="btn-subtle">
-                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></svg>
-                    <span>拍照</span>
-                  </button>
-                  <button onclick="triggerModality('excel')" class="btn-subtle">
-                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg>
-                    <span class="label-desktop">Excel / PDF</span>
-                    <span class="label-mobile">文件</span>
-                  </button>
+                        <div class="h-3.5 w-px bg-[#D7CEC2] shrink-0"></div>
+
+                        <!-- Compact Right Corner: Auto-Locate Pin + Location Code -->
+                        <div class="flex items-center gap-1 shrink-0 pl-0.5">
+                          <button onclick="autoDetectLocation()" title="点击自动定位" class="inline-flex items-center justify-center w-6 h-6 rounded-full text-[#6B635B] hover:text-[#6E2634] hover:bg-[#E6DFD5]/65 transition-colors cursor-pointer">
+                            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>
+                          </button>
+                          <select id="country-select" onchange="onCountryChange(this.value, 'manual')" class="bos-select-compact bg-transparent text-xs sm:text-sm font-medium text-[#1C1917] tabular-nums focus:outline-none cursor-pointer">
+                            <option value="CN">CN</option>
+                            <option value="HK">HK</option>
+                            <option value="US">US</option>
+                            <option value="UK">UK</option>
+                            <option value="FR">FR</option>
+                            <option value="DE">DE</option>
+                            <option value="CH">CH</option>
+                            <option value="JP">JP</option>
+                            <option value="SG">SG</option>
+                          </select>
+                        </div>
+                      </section>
+
+                      <!-- Floating Progressive Frosted-Glass Biodynamic Overlay (Floats Cleanly Over Scroll Body Below) -->
+                      <section id="biodynamic-panel" class="hidden absolute left-0 right-0 top-[calc(100%+8px)] z-30 glass-dropdown p-4 space-y-3 animate-drop">
+                        <div class="px-2 pb-2 border-b border-[#E6DFD5]/85 flex items-center justify-between gap-2">
+                          <span class="text-xs font-medium text-[#1C1917] whitespace-nowrap">未来 7 日生物动力日历</span>
+                          <span id="bio-tz" class="text-[11px] tabular-nums text-[#6B635B] whitespace-nowrap">Asia/Shanghai</span>
+                        </div>
+
+                        <!-- Interactive Wine Tasting 宜 / 忌 Guidance for Selected Day -->
+                        <div id="bio-tasting-guide" class="px-3 py-2.5 rounded-xl bg-[#F8F6F2]/75 border border-[#E6DFD5]/80 space-y-1.5 text-xs"></div>
+
+                        <!-- Uniform-Height 7-Day Schedule Rows (Click any day to inspect its 宜/忌) -->
+                        <div id="bio-slots-list" class="space-y-0.5"></div>
+                      </section>
+                    </div>
+
+                    <!-- Sub-Header A: Home Input Stage Title -->
+                    <div id="discover-head-input" class="space-y-0.5">
+                      <p class="editorial-label">Burgundy · Bordeaux · Champagne</p>
+                      <h1 class="font-editorial text-3xl sm:text-4xl font-medium text-[#1C1917]">
+                        <span class="block whitespace-nowrap">Wine Menu Copilot</span>
+                        <span class="block text-2xl sm:text-3xl text-[#1C1917]/90 whitespace-nowrap mt-0.5">酒单核查与选酒决策</span>
+                      </h1>
+                    </div>
+
+                    <!-- Sub-Header B: Wine Menu Results Sub-Tab Title + Back + Sort (Pinned!) -->
+                    <div id="discover-head-results" class="hidden space-y-2">
+                      <div>
+                        <button onclick="backToInput()" class="btn-back-mini">
+                          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
+                          <span>返回</span>
+                        </button>
+                      </div>
+                      <div class="flex items-center justify-between gap-3">
+                        <h2 id="results-title" class="font-editorial text-2xl sm:text-3xl font-medium line-1 min-w-0">核查结果</h2>
+                        <select id="sort-select" onchange="renderWineCards()" class="bos-select bg-white border border-[#E6DFD5] rounded-full pl-3 py-1.5 text-xs text-[#1C1917] shrink-0 focus:outline-none cursor-pointer">
+                          <option value="composite">综合推荐</option>
+                          <option value="premium">溢价 低→高</option>
+                          <option value="vintage">年份 新→旧</option>
+                          <option value="price">酒单价 低→高</option>
+                        </select>
+                      </div>
+                    </div>
+                  </div>
                 </div>
 
-                <div class="flex items-center gap-2 shrink-0">
-                  <span id="free-char-counter" class="hidden text-xs tabular-nums text-[#6B635B] whitespace-nowrap">0/30</span>
-                  <button id="btn-submit-search" onclick="runOmniCheck()" class="btn-primary">
-                    <span>核查行情</span>
-                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
-                  </button>
+                <!-- Scrollable Content Area (Only This Scrolls!) -->
+                <div id="discover-scroll-body" class="tab-scroll-body">
+                  <div class="mx-auto w-full max-w-4xl px-4 sm:px-5 pt-4 pb-8">
+                    <!-- ========== HOME INPUT STAGE CONTENT ========== -->
+                    <div id="discover-input-view" class="space-y-4">
+                      <!-- Omni-Input Card -->
+                      <div class="bos-card p-4 space-y-3">
+                        <textarea
+                          id="omni-textarea"
+                          rows="3"
+                          oninput="onOmniInput()"
+                          placeholder="输入单款酒名（如 Krug 171、DRC RSV 2019），或粘贴多行餐厅酒单..."
+                          class="w-full resize-none bg-[#F5F1EA] rounded-xl px-3.5 py-2.5 text-sm text-[#1C1917] placeholder:text-[#6B635B] focus:outline-none focus:ring-1 focus:ring-[#6E2634]/60"
+                        ></textarea>
+
+                        <!-- Single-Line Horizontal Toolbar -->
+                        <div class="flex items-center justify-between gap-2">
+                          <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar min-w-0">
+                            <button onclick="triggerModality('photo')" class="btn-subtle">
+                              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></svg>
+                              <span>拍照</span>
+                            </button>
+                            <button onclick="triggerModality('excel')" class="btn-subtle">
+                              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg>
+                              <span class="label-desktop">Excel / PDF</span>
+                              <span class="label-mobile">文件</span>
+                            </button>
+                          </div>
+
+                          <div class="flex items-center gap-2 shrink-0">
+                            <span id="free-char-counter" class="hidden text-xs tabular-nums text-[#6B635B] whitespace-nowrap">0/30</span>
+                            <button id="btn-submit-search" onclick="runOmniCheck()" class="btn-primary">
+                              <span>核查行情</span>
+                              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+                            </button>
+                          </div>
+                        </div>
+
+                        <div id="omni-error" class="hidden text-xs text-[#A6543E] bg-[#FBF4F1] border border-[#EBD5CC] rounded-xl px-3 py-2"></div>
+                        <p id="cn-anchor-note" class="text-xs text-[#6B635B] line-1">
+                          CN 默认锚定 WS 均价 + 香港免税零售价 + 拍卖行（CNY）
+                        </p>
+                      </div>
+
+                      <!-- Unified Layer 1 Wine List Preview (Used by both Photo & File flows) -->
+                      <section id="large-menu-panel" class="hidden bos-card p-4 space-y-2.5 animate-drop">
+                        <div class="flex items-center justify-between gap-2 border-b border-[#E6DFD5] pb-2.5">
+                          <span id="preview-title-label" class="editorial-label text-[#AE8B54] whitespace-nowrap">已识别 5 款</span>
+                          <div class="flex items-center gap-1.5 shrink-0">
+                            <button onclick="selectCoreOnly()" class="btn-subtle">仅选名庄</button>
+                            <button onclick="confirmLargeMenu()" class="btn-primary">开始核查</button>
+                          </div>
+                        </div>
+                        <div id="large-menu-list" class="divide-y divide-[#E6DFD5] max-h-60 overflow-y-auto no-scrollbar"></div>
+                      </section>
+
+                      <!-- Stacked Card Deck: Recent Searches -->
+                      <section id="recent-history-section" class="space-y-2 pt-0.5">
+                        <div class="flex items-center justify-between px-1">
+                          <div class="flex items-center gap-2">
+                            <span class="editorial-label">最近查询</span>
+                            <span id="deck-counter" class="text-[11px] tabular-nums text-[#6B635B]">1 / 3</span>
+                          </div>
+                          <div class="flex items-center gap-1">
+                            <button onclick="flipDeckLeft()" title="左翻回上一张" class="w-6 h-6 rounded-full inline-flex items-center justify-center text-[#6B635B] hover:text-[#1C1917] hover:bg-[#EAE2D6] transition-colors cursor-pointer">
+                              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="m15 18-6-6 6-6"/></svg>
+                            </button>
+                            <button onclick="flipDeckRight()" title="右翻看下一张" class="w-6 h-6 rounded-full inline-flex items-center justify-center text-[#6B635B] hover:text-[#1C1917] hover:bg-[#EAE2D6] transition-colors cursor-pointer">
+                              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="m9 18 6-6-6-6"/></svg>
+                            </button>
+                          </div>
+                        </div>
+                        <div id="recent-deck-stage" class="deck-stage"></div>
+                      </section>
+
+                      <!-- iPhone-Style Wine Brief Widget (Mobile Only; Tapping jumps to Journal Tab) -->
+                      <section class="mobile-only-brief ios-widget p-4 space-y-2">
+                        <div class="flex items-center justify-between gap-2">
+                          <div class="flex items-center gap-2 shrink-0">
+                            <span class="w-1.5 h-1.5 rounded-full bg-[#AE8B54]"></span>
+                            <span class="editorial-label text-[#1C1917]">酒类简报</span>
+                          </div>
+                          <button onclick="setTab('journal')" class="text-xs text-[#6B635B] hover:text-[#1C1917] inline-flex items-center gap-0.5 whitespace-nowrap cursor-pointer">
+                            <span>更多</span>
+                            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="m9 18 6-6-6-6"/></svg>
+                          </button>
+                        </div>
+                        <div id="brief-widget-list" class="divide-y divide-[#E6DFD5]/70"></div>
+                      </section>
+                    </div>
+
+                    <!-- ========== WINE RESULTS SUB-TAB LIST ========== -->
+                    <section id="results-section" class="hidden animate-in">
+                      <div id="wine-cards-container" class="space-y-3.5"></div>
+                    </section>
+                  </div>
                 </div>
               </div>
 
-              <div id="omni-error" class="hidden text-xs text-[#A6543E] bg-[#FBF4F1] border border-[#EBD5CC] rounded-xl px-3 py-2"></div>
-              <p id="cn-anchor-note" class="text-xs text-[#6B635B] line-1">
-                CN 默认锚定 WS 均价 + 香港免税零售价 + 拍卖行（CNY）
-              </p>
-            </div>
+              <!-- ==================== TAB 2: JOURNAL ==================== -->
+              <div id="tab-journal" class="tab-pane hidden animate-in">
+                <!-- Pinned Header: Unified 3-Line Title + Region Filter Pills -->
+                <div class="tab-pinned-header">
+                  <div class="mx-auto w-full max-w-4xl px-4 sm:px-5 pt-3.5 pb-3 space-y-3">
+                    <div class="space-y-0.5">
+                      <p class="editorial-label">Daily Curated Press</p>
+                      <h1 class="font-editorial text-3xl sm:text-4xl font-medium text-[#1C1917]">
+                        <span class="block whitespace-nowrap">Fine Wine Journal</span>
+                        <span class="block text-2xl sm:text-3xl text-[#1C1917]/90 whitespace-nowrap mt-0.5">每日精选与权威酒评</span>
+                      </h1>
+                    </div>
 
-            <!-- Unified Layer 1 Wine List Preview (Used by both Photo & File flows) -->
-            <section id="large-menu-panel" class="hidden bos-card p-4 space-y-2.5 animate-drop">
-              <div class="flex items-center justify-between gap-2 border-b border-[#E6DFD5] pb-2.5">
-                <span id="preview-title-label" class="editorial-label text-[#AE8B54] whitespace-nowrap">已识别 5 款</span>
-                <div class="flex items-center gap-1.5 shrink-0">
-                  <button onclick="selectCoreOnly()" class="btn-subtle">仅选名庄</button>
-                  <button onclick="confirmLargeMenu()" class="btn-primary">开始核查</button>
+                    <!-- Clean Single-Line Region Filter Row (Pinned) -->
+                    <div class="flex items-center overflow-x-auto no-scrollbar">
+                      <div class="flex items-center gap-1 bg-[#F1ECE4]/85 p-1 rounded-full shrink-0">
+                        <button onclick="setFeedFilter('all')" data-feed="all" class="feed-pill pill-tab pill-tab-active">全部</button>
+                        <button onclick="setFeedFilter('burgundy')" data-feed="burgundy" class="feed-pill pill-tab">勃艮第</button>
+                        <button onclick="setFeedFilter('bordeaux')" data-feed="bordeaux" class="feed-pill pill-tab">波尔多</button>
+                        <button onclick="setFeedFilter('champagne')" data-feed="champagne" class="feed-pill pill-tab">香槟</button>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Scrollable Journal Articles -->
+                <div id="journal-scroll-body" class="tab-scroll-body">
+                  <div class="mx-auto w-full max-w-4xl px-4 sm:px-5 pt-4 pb-8">
+                    <div id="editorial-feed-list" class="space-y-3.5"></div>
+                  </div>
                 </div>
               </div>
-              <div id="large-menu-list" class="divide-y divide-[#E6DFD5] max-h-60 overflow-y-auto no-scrollbar"></div>
-            </section>
 
-            <!-- Stacked Card Deck: Recent Searches (At Bottom of Query Block; Swipe Right -> Bottom, Swipe Left -> Restore) -->
-            <section id="recent-history-section" class="space-y-2 pt-1">
-              <div class="flex items-center justify-between px-1">
-                <div class="flex items-center gap-2">
-                  <span class="editorial-label">最近查询</span>
-                  <span id="deck-counter" class="text-[11px] tabular-nums text-[#6B635B]">1 / 3</span>
+              <!-- ==================== TAB 3: ARCHIVE ==================== -->
+              <div id="tab-archive" class="tab-pane hidden animate-in">
+                <!-- Pinned Header: Unified 3-Line Title + Stats/Add + Region/Vintage/Search Filters -->
+                <div class="tab-pinned-header">
+                  <div class="mx-auto w-full max-w-4xl px-4 sm:px-5 pt-3.5 pb-3 space-y-3">
+                    <div class="space-y-0.5">
+                      <p class="editorial-label">Personal Tasting Cellar</p>
+                      <h1 class="font-editorial text-3xl sm:text-4xl font-medium text-[#1C1917]">
+                        <span class="block whitespace-nowrap">Private Wine Archive</span>
+                        <span class="block text-2xl sm:text-3xl text-[#1C1917]/90 whitespace-nowrap mt-0.5">个人酒簿与品饮档案</span>
+                      </h1>
+                    </div>
+
+                    <div id="archive-pinned-controls" class="space-y-2.5">
+                      <!-- Stats + Action Bar -->
+                      <div class="flex items-center justify-between gap-3">
+                        <p id="archive-stats" class="text-xs text-[#6B635B] tabular-nums line-1"></p>
+                        <button onclick="toggleArchiveModal(true)" class="btn-primary">
+                          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 5v14M5 12h14"/></svg>
+                          <span>记录一瓶</span>
+                        </button>
+                      </div>
+
+                      <!-- Single-Line Horizontal Filter Strip -->
+                      <div class="flex items-center justify-between gap-2 overflow-x-auto no-scrollbar">
+                        <div class="flex items-center gap-1.5 shrink-0">
+                          <div class="flex items-center gap-0.5 bg-[#F1ECE4]/85 p-1 rounded-full">
+                            <button onclick="setArchiveRegion('all')" data-areg="all" class="areg-pill pill-tab pill-tab-active">全部</button>
+                            <button onclick="setArchiveRegion('burgundy')" data-areg="burgundy" class="areg-pill pill-tab">勃艮第</button>
+                            <button onclick="setArchiveRegion('bordeaux')" data-areg="bordeaux" class="areg-pill pill-tab">波尔多</button>
+                            <button onclick="setArchiveRegion('champagne')" data-areg="champagne" class="areg-pill pill-tab">香槟</button>
+                          </div>
+                          <select
+                            id="archive-vintage-filter"
+                            onchange="setArchiveVintage(this.value)"
+                            class="bos-select h-8 pl-3 rounded-full bg-white border border-[#E6DFD5] text-xs text-[#1C1917] tabular-nums shrink-0 focus:outline-none cursor-pointer"
+                          ></select>
+                        </div>
+
+                        <input
+                          id="archive-search"
+                          oninput="renderArchives()"
+                          placeholder="搜索酒庄或笔记..."
+                          class="h-8 px-3 rounded-full bg-white border border-[#E6DFD5] text-xs text-[#1C1917] placeholder:text-[#6B635B] focus:outline-none focus:border-[#6E2634] w-40 shrink-0"
+                        />
+                      </div>
+                    </div>
+                  </div>
                 </div>
-                <div class="flex items-center gap-1">
-                  <button onclick="flipDeckLeft()" title="左翻回上一张" class="w-6 h-6 rounded-full inline-flex items-center justify-center text-[#6B635B] hover:text-[#1C1917] hover:bg-[#EAE2D6] transition-colors cursor-pointer">
-                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="m15 18-6-6 6-6"/></svg>
-                  </button>
-                  <button onclick="flipDeckRight()" title="右翻看下一张" class="w-6 h-6 rounded-full inline-flex items-center justify-center text-[#6B635B] hover:text-[#1C1917] hover:bg-[#EAE2D6] transition-colors cursor-pointer">
-                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="m9 18 6-6-6-6"/></svg>
-                  </button>
+
+                <!-- Scrollable Archive Records / Free Gate -->
+                <div id="archive-scroll-body" class="tab-scroll-body">
+                  <div class="mx-auto w-full max-w-4xl px-4 sm:px-5 pt-4 pb-8">
+                    <div id="archive-free-gate" class="hidden bos-card p-7 text-center space-y-3.5">
+                      <p class="editorial-label text-[#AE8B54]">Beta &amp; Pro Exclusive</p>
+                      <p class="text-sm text-[#6B635B] max-w-md mx-auto">
+                        一键拍酒标自动沉淀标准酒名、开瓶当日市价快照、精简酒评与生物动力日状态。
+                      </p>
+                      <div class="pt-1">
+                        <button onclick="setTier('beta')" class="btn-primary">切换至 Beta 视角体验</button>
+                      </div>
+                    </div>
+
+                    <div id="archive-content">
+                      <div id="archive-list" class="space-y-3.5"></div>
+                    </div>
+                  </div>
                 </div>
               </div>
-              <div id="recent-deck-stage" class="deck-stage"></div>
-            </section>
 
-            <!-- iPhone-Style Wine Brief Widget (Mobile Only; Tapping jumps to Journal Tab) -->
-            <section class="mobile-only-brief ios-widget p-4 space-y-2">
-              <div class="flex items-center justify-between gap-2">
-                <div class="flex items-center gap-2 shrink-0">
-                  <span class="w-1.5 h-1.5 rounded-full bg-[#AE8B54]"></span>
-                  <span class="editorial-label text-[#1C1917]">酒类简报</span>
+              <!-- ==================== TAB 4: PROFILE ==================== -->
+              <div id="tab-profile" class="tab-pane hidden animate-in">
+                <!-- Pinned Header: Unified 3-Line Title -->
+                <div class="tab-pinned-header">
+                  <div class="mx-auto w-full max-w-4xl px-4 sm:px-5 pt-3.5 pb-3">
+                    <div class="space-y-0.5">
+                      <p class="editorial-label">Account &amp; Preferences</p>
+                      <h1 class="font-editorial text-3xl sm:text-4xl font-medium text-[#1C1917]">
+                        <span class="block whitespace-nowrap">Member Profile</span>
+                        <span class="block text-2xl sm:text-3xl text-[#1C1917]/90 whitespace-nowrap mt-0.5">账户偏好与数据管理</span>
+                      </h1>
+                    </div>
+                  </div>
                 </div>
-                <button onclick="setTab('journal')" class="text-xs text-[#6B635B] hover:text-[#1C1917] inline-flex items-center gap-0.5 whitespace-nowrap cursor-pointer">
-                  <span>更多</span>
-                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="m9 18 6-6-6-6"/></svg>
+
+                <!-- Scrollable Settings Cards -->
+                <div id="profile-scroll-body" class="tab-scroll-body">
+                  <div class="mx-auto w-full max-w-4xl px-4 sm:px-5 pt-4 pb-8">
+                    <div class="bos-card divide-y divide-[#E6DFD5]">
+                      <div class="px-5 py-4 flex items-center justify-between gap-4">
+                        <div class="min-w-0">
+                          <p class="text-sm font-medium line-1">账号与会员层级</p>
+                          <p id="profile-tier-desc" class="text-xs text-[#6B635B] line-1 mt-0.5">Stage 1 Private Alpha · 个人免登录直用</p>
+                        </div>
+                        <span id="profile-tier-badge" class="editorial-label text-[#36634B] shrink-0">Beta</span>
+                      </div>
+
+                      <div class="px-5 py-4 flex items-center justify-between gap-4">
+                        <div class="min-w-0">
+                          <p class="text-sm font-medium line-1">显示货币</p>
+                          <p class="text-xs text-[#6B635B] line-1 mt-0.5">酒价核查按实时汇率统一折算</p>
+                        </div>
+                        <select id="currency-select" onchange="onCurrencyChange(this.value)" class="bos-select h-8 pl-3 rounded-full bg-[#F1ECE4]/80 border border-[#E6DFD5] text-xs font-medium text-[#1C1917] tabular-nums shrink-0 focus:outline-none cursor-pointer">
+                          <option value="CNY">CNY · ¥</option>
+                          <option value="HKD">HKD · HK$</option>
+                          <option value="USD">USD · $</option>
+                          <option value="GBP">GBP · £</option>
+                          <option value="EUR">EUR · €</option>
+                          <option value="CHF">CHF</option>
+                          <option value="JPY">JPY · ¥</option>
+                          <option value="SGD">SGD · S$</option>
+                        </select>
+                      </div>
+
+                      <div class="px-5 py-4 flex items-center justify-between gap-4">
+                        <div class="min-w-0">
+                          <p class="text-sm font-medium line-1">当前所在地</p>
+                          <p id="profile-location-mode" class="text-xs text-[#6B635B] line-1 mt-0.5">手动指定 · 仅切换当地酒商与日历时区</p>
+                        </div>
+                        <div class="flex items-center gap-2 shrink-0">
+                          <span id="profile-country-display" class="text-sm font-medium tabular-nums">CN</span>
+                          <button onclick="autoDetectLocation()" class="btn-subtle">自动定位</button>
+                        </div>
+                      </div>
+
+                      <div class="px-5 py-4 space-y-2">
+                        <div class="flex items-center justify-between gap-2 text-sm">
+                          <span class="font-medium line-1">本月核查与复核额度</span>
+                          <span id="profile-quota-text" class="tabular-nums text-xs text-[#6B635B] whitespace-nowrap shrink-0">14 / 50 次</span>
+                        </div>
+                        <div class="w-full h-1.5 rounded-full bg-[#F1ECE4] overflow-hidden">
+                          <div id="profile-quota-bar" class="h-full bg-[#6E2634] rounded-full transition-all duration-300" style="width: 28%"></div>
+                        </div>
+                      </div>
+
+                      <div class="px-5 py-4 flex items-center justify-between gap-4">
+                        <div class="min-w-0">
+                          <p class="text-sm font-medium line-1">个人酒簿导出</p>
+                          <p class="text-xs text-[#6B635B] line-1 mt-0.5">备份品饮记录与生物动力日快照</p>
+                        </div>
+                        <div class="flex items-center gap-1.5 shrink-0">
+                          <button onclick="showToast('已生成 bottleos_archive.csv')" class="btn-subtle">CSV</button>
+                          <button onclick="showToast('已生成 bottleos_archive.json')" class="btn-subtle">JSON</button>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </main>
+
+            <!-- Mobile 4-Tab Bottom Bar + Authentic iOS Home Indicator -->
+            <nav id="mobile-bottom-nav" class="z-40 border-t border-[#E6DFD5] bg-[#F8F6F2]">
+              <div class="grid grid-cols-4 h-[58px]">
+                <button onclick="setTab('discover')" data-mtab="discover" class="mnav-tab flex flex-col items-center justify-center gap-1 text-xs text-[#6E2634] cursor-pointer">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="10"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/></svg>
+                  <span>核查</span>
+                </button>
+                <button onclick="setTab('journal')" data-mtab="journal" class="mnav-tab flex flex-col items-center justify-center gap-1 text-xs text-[#6B635B] cursor-pointer">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 22h16a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2H8a2 2 0 0 0-2 2v16a2 2 0 0 1-2 2Zm0 0a2 2 0 0 1-2-2v-9c0-1.1.9-2 2-2h2"/><path d="M18 14h-8"/><path d="M15 18h-5"/><path d="M10 6h8v4h-8V6Z"/></svg>
+                  <span>精选</span>
+                </button>
+                <button onclick="setTab('archive')" data-mtab="archive" class="mnav-tab flex flex-col items-center justify-center gap-1 text-xs text-[#6B635B] cursor-pointer">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/></svg>
+                  <span>酒簿</span>
+                </button>
+                <button onclick="setTab('profile')" data-mtab="profile" class="mnav-tab flex flex-col items-center justify-center gap-1 text-xs text-[#6B635B] cursor-pointer">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+                  <span>我的</span>
                 </button>
               </div>
-              <div id="brief-widget-list" class="divide-y divide-[#E6DFD5]/70"></div>
-            </section>
-          </div>
-        </div>
-
-        <!-- ========== WINE RESULTS VIEW (Single Portal: Click Card -> Detail) ========== -->
-        <section id="results-section" class="hidden space-y-4 animate-in">
-          <div class="space-y-2.5 pb-3 border-b border-[#E6DFD5]">
-            <div>
-              <button onclick="backToInput()" class="btn-back-mini">
-                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
-                <span>返回</span>
-              </button>
-            </div>
-
-            <div class="flex items-center justify-between gap-3">
-              <h2 id="results-title" class="font-editorial text-2xl sm:text-3xl font-medium line-1 min-w-0">核查结果</h2>
-              <select id="sort-select" onchange="renderWineCards()" class="bos-select bg-white border border-[#E6DFD5] rounded-full pl-3 py-1.5 text-xs text-[#1C1917] shrink-0 focus:outline-none cursor-pointer">
-                <option value="composite">综合推荐</option>
-                <option value="premium">溢价 低→高</option>
-                <option value="vintage">年份 新→旧</option>
-                <option value="price">酒单价 低→高</option>
-              </select>
-            </div>
-          </div>
-
-          <div id="wine-cards-container" class="space-y-3.5"></div>
-        </section>
-      </div>
-
-      <!-- ==================== TAB 2: JOURNAL ==================== -->
-      <div id="tab-journal" class="hidden space-y-5 animate-in">
-        <div class="space-y-1 border-b border-[#E6DFD5] pb-4">
-          <p class="editorial-label">Daily Curated Press</p>
-          <h1 class="font-editorial text-3xl sm:text-4xl font-medium text-[#1C1917]">
-            <span class="block whitespace-nowrap">Fine Wine Journal</span>
-            <span class="block text-2xl sm:text-3xl text-[#1C1917]/90 whitespace-nowrap mt-0.5">每日精选与权威酒评</span>
-          </h1>
-        </div>
-
-        <!-- Clean Single-Line Region Filter Row -->
-        <div class="flex items-center overflow-x-auto no-scrollbar pb-0.5">
-          <div class="flex items-center gap-1 bg-[#F1ECE4]/85 p-1 rounded-full shrink-0">
-            <button onclick="setFeedFilter('all')" data-feed="all" class="feed-pill pill-tab pill-tab-active">全部</button>
-            <button onclick="setFeedFilter('burgundy')" data-feed="burgundy" class="feed-pill pill-tab">勃艮第</button>
-            <button onclick="setFeedFilter('bordeaux')" data-feed="bordeaux" class="feed-pill pill-tab">波尔多</button>
-            <button onclick="setFeedFilter('champagne')" data-feed="champagne" class="feed-pill pill-tab">香槟</button>
-          </div>
-        </div>
-
-        <div id="editorial-feed-list" class="space-y-3.5"></div>
-      </div>
-
-      <!-- ==================== TAB 3: ARCHIVE ==================== -->
-      <div id="tab-archive" class="hidden space-y-5 animate-in">
-        <div class="space-y-1 border-b border-[#E6DFD5] pb-4">
-          <p class="editorial-label">Personal Tasting Cellar</p>
-          <h1 class="font-editorial text-3xl sm:text-4xl font-medium text-[#1C1917]">
-            <span class="block whitespace-nowrap">Private Wine Archive</span>
-            <span class="block text-2xl sm:text-3xl text-[#1C1917]/90 whitespace-nowrap mt-0.5">个人酒簿与品饮档案</span>
-          </h1>
-        </div>
-
-        <div id="archive-free-gate" class="hidden bos-card p-7 text-center space-y-3.5">
-          <p class="editorial-label text-[#AE8B54]">Beta &amp; Pro Exclusive</p>
-          <p class="text-sm text-[#6B635B] max-w-md mx-auto">
-            一键拍酒标自动沉淀标准酒名、开瓶当日市价快照、精简酒评与生物动力日状态。
-          </p>
-          <div class="pt-1">
-            <button onclick="setTier('beta')" class="btn-primary">切换至 Beta 视角体验</button>
-          </div>
-        </div>
-
-        <div id="archive-content" class="space-y-4">
-          <!-- Stats + Action Bar (Never Squeezes Header) -->
-          <div class="flex items-center justify-between gap-3">
-            <p id="archive-stats" class="text-xs text-[#6B635B] tabular-nums line-1"></p>
-            <button onclick="toggleArchiveModal(true)" class="btn-primary">
-              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 5v14M5 12h14"/></svg>
-              <span>记录一瓶</span>
-            </button>
-          </div>
-
-          <!-- Single-Line Horizontal Filter Strip -->
-          <div class="flex items-center justify-between gap-2 overflow-x-auto no-scrollbar pb-0.5">
-            <div class="flex items-center gap-1.5 shrink-0">
-              <div class="flex items-center gap-0.5 bg-[#F1ECE4]/85 p-1 rounded-full">
-                <button onclick="setArchiveRegion('all')" data-areg="all" class="areg-pill pill-tab pill-tab-active">全部</button>
-                <button onclick="setArchiveRegion('burgundy')" data-areg="burgundy" class="areg-pill pill-tab">勃艮第</button>
-                <button onclick="setArchiveRegion('bordeaux')" data-areg="bordeaux" class="areg-pill pill-tab">波尔多</button>
-                <button onclick="setArchiveRegion('champagne')" data-areg="champagne" class="areg-pill pill-tab">香槟</button>
+              <div id="ios-home-indicator" class="h-[24px] flex items-end justify-center pb-[8px] select-none" aria-hidden="true">
+                <div class="w-[134px] h-[5px] rounded-full bg-[#1C1917]/80"></div>
               </div>
-              <select
-                id="archive-vintage-filter"
-                onchange="setArchiveVintage(this.value)"
-                class="bos-select h-8 pl-3 rounded-full bg-white border border-[#E6DFD5] text-xs text-[#1C1917] tabular-nums shrink-0 focus:outline-none cursor-pointer"
-              ></select>
-            </div>
-
-            <input
-              id="archive-search"
-              oninput="renderArchives()"
-              placeholder="搜索酒庄或笔记..."
-              class="h-8 px-3 rounded-full bg-white border border-[#E6DFD5] text-xs text-[#1C1917] placeholder:text-[#6B635B] focus:outline-none focus:border-[#6E2634] w-40 shrink-0"
-            />
+            </nav>
           </div>
 
-          <div id="archive-list" class="space-y-3.5"></div>
+          <!-- Wine Detail Sheet (Contained Inside Phone Screen in Mobile Mode) -->
+          <div id="detail-modal" class="hidden bos-modal-backdrop" onclick="if(event.target===this) closeDetail()">
+            <div class="bos-modal-sheet animate-sheet">
+              <div class="ios-sheet-grabber"></div>
+              <div id="detail-content" class="space-y-5"></div>
+            </div>
+          </div>
+
+          <!-- Add Archive Modal (Contained Inside Phone Screen in Mobile Mode) -->
+          <div id="archive-modal" class="hidden bos-modal-backdrop" onclick="if(event.target===this) toggleArchiveModal(false)">
+            <div class="bos-modal-sheet bos-modal-sheet-sm space-y-4 animate-sheet">
+              <div class="ios-sheet-grabber"></div>
+              <div class="flex items-center justify-between border-b border-[#E6DFD5] pb-3">
+                <h3 class="font-editorial text-2xl font-medium whitespace-nowrap">记录一瓶进酒簿</h3>
+                <button onclick="toggleArchiveModal(false)" class="btn-text-muted">关闭</button>
+              </div>
+
+              <div class="space-y-3">
+                <button onclick="fillSampleLabel()" class="w-full py-2.5 px-3 rounded-xl border border-dashed border-[#CFC5B7] bg-[#F1ECE4]/80 text-xs text-[#1C1917] hover:border-[#6E2634] transition-colors cursor-pointer line-1">
+                  模拟一键拍酒标自动识别（Leflaive Pucelles 2019）
+                </button>
+                <input id="arc-name" placeholder="酒款名称与年份（无年份自动归为 NV）" class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-[#E6DFD5] text-sm focus:outline-none focus:border-[#6E2634]" />
+                <div class="grid grid-cols-2 gap-2.5">
+                  <input id="arc-date" type="datetime-local" value="2026-12-07T19:30" class="px-3 py-2 rounded-xl bg-white border border-[#E6DFD5] text-xs tabular-nums" />
+                  <input id="arc-price" type="number" placeholder="入手价（选填）" class="px-3 py-2 rounded-xl bg-white border border-[#E6DFD5] text-xs tabular-nums" />
+                </div>
+                <div class="grid grid-cols-2 gap-2.5">
+                  <input id="arc-rating" type="number" min="0" max="100" placeholder="个人评分 0-100" class="px-3 py-2 rounded-xl bg-white border border-[#E6DFD5] text-xs tabular-nums" />
+                  <select id="arc-region" class="bos-select px-3 py-2 rounded-xl bg-white border border-[#E6DFD5] text-xs">
+                    <option value="burgundy">勃艮第 Burgundy</option>
+                    <option value="bordeaux">波尔多 Bordeaux</option>
+                    <option value="champagne">香槟 Champagne</option>
+                  </select>
+                </div>
+                <textarea id="arc-notes" rows="2" placeholder="个人品饮笔记（选填）" class="w-full px-3.5 py-2 rounded-xl bg-white border border-[#E6DFD5] text-sm focus:outline-none"></textarea>
+              </div>
+
+              <div class="flex justify-end gap-2 pt-2">
+                <button onclick="toggleArchiveModal(false)" class="btn-subtle">取消</button>
+                <button onclick="saveNewArchive()" class="btn-primary">保存进酒簿</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Toast (Contained Inside Phone Screen in Mobile Mode) -->
+          <div id="toast" class="hidden fixed bottom-6 left-1/2 -translate-x-1/2 z-50 bg-[#1C1917] text-[#F8F6F2] px-4 py-2 rounded-full text-xs whitespace-nowrap shadow-lg animate-in"></div>
         </div>
-      </div>
-
-      <!-- ==================== TAB 4: PROFILE ==================== -->
-      <div id="tab-profile" class="hidden space-y-5 animate-in">
-        <div class="space-y-1 border-b border-[#E6DFD5] pb-4">
-          <p class="editorial-label">Account &amp; Preferences</p>
-          <h1 class="font-editorial text-3xl sm:text-4xl font-medium text-[#1C1917]">
-            <span class="block whitespace-nowrap">Member Profile</span>
-            <span class="block text-2xl sm:text-3xl text-[#1C1917]/90 whitespace-nowrap mt-0.5">账户偏好与数据管理</span>
-          </h1>
-        </div>
-
-        <div class="bos-card divide-y divide-[#E6DFD5]">
-          <div class="px-5 py-4 flex items-center justify-between gap-4">
-            <div class="min-w-0">
-              <p class="text-sm font-medium line-1">账号与会员层级</p>
-              <p id="profile-tier-desc" class="text-xs text-[#6B635B] line-1 mt-0.5">Stage 1 Private Alpha · 个人免登录直用</p>
-            </div>
-            <span id="profile-tier-badge" class="editorial-label text-[#36634B] shrink-0">Beta</span>
-          </div>
-
-          <div class="px-5 py-4 flex items-center justify-between gap-4">
-            <div class="min-w-0">
-              <p class="text-sm font-medium line-1">显示货币</p>
-              <p class="text-xs text-[#6B635B] line-1 mt-0.5">酒价核查按实时汇率统一折算</p>
-            </div>
-            <select id="currency-select" onchange="onCurrencyChange(this.value)" class="bos-select h-8 pl-3 rounded-full bg-[#F1ECE4]/80 border border-[#E6DFD5] text-xs font-medium text-[#1C1917] tabular-nums shrink-0 focus:outline-none cursor-pointer">
-              <option value="CNY">CNY · ¥</option>
-              <option value="HKD">HKD · HK$</option>
-              <option value="USD">USD · $</option>
-              <option value="GBP">GBP · £</option>
-              <option value="EUR">EUR · €</option>
-              <option value="CHF">CHF</option>
-              <option value="JPY">JPY · ¥</option>
-              <option value="SGD">SGD · S$</option>
-            </select>
-          </div>
-
-          <div class="px-5 py-4 flex items-center justify-between gap-4">
-            <div class="min-w-0">
-              <p class="text-sm font-medium line-1">当前所在地</p>
-              <p id="profile-location-mode" class="text-xs text-[#6B635B] line-1 mt-0.5">手动指定 · 仅切换当地酒商与日历时区</p>
-            </div>
-            <div class="flex items-center gap-2 shrink-0">
-              <span id="profile-country-display" class="text-sm font-medium tabular-nums">CN</span>
-              <button onclick="autoDetectLocation()" class="btn-subtle">自动定位</button>
-            </div>
-          </div>
-
-          <div class="px-5 py-4 space-y-2">
-            <div class="flex items-center justify-between gap-2 text-sm">
-              <span class="font-medium line-1">本月核查与复核额度</span>
-              <span id="profile-quota-text" class="tabular-nums text-xs text-[#6B635B] whitespace-nowrap shrink-0">14 / 50 次</span>
-            </div>
-            <div class="w-full h-1.5 rounded-full bg-[#F1ECE4] overflow-hidden">
-              <div id="profile-quota-bar" class="h-full bg-[#6E2634] rounded-full transition-all duration-300" style="width: 28%"></div>
-            </div>
-          </div>
-
-          <div class="px-5 py-4 flex items-center justify-between gap-4">
-            <div class="min-w-0">
-              <p class="text-sm font-medium line-1">个人酒簿导出</p>
-              <p class="text-xs text-[#6B635B] line-1 mt-0.5">备份品饮记录与生物动力日快照</p>
-            </div>
-            <div class="flex items-center gap-1.5 shrink-0">
-              <button onclick="showToast('已生成 bottleos_archive.csv')" class="btn-subtle">CSV</button>
-              <button onclick="showToast('已生成 bottleos_archive.json')" class="btn-subtle">JSON</button>
-            </div>
-          </div>
-        </div>
-      </div>
-    </main>
-
-    <!-- Mobile 4-Tab Bottom Bar -->
-    <nav id="mobile-bottom-nav" class="sm:hidden fixed bottom-0 inset-x-0 z-40 border-t border-[#E6DFD5] bg-[#F8F6F2]" style="padding-bottom: env(safe-area-inset-bottom);">
-      <div class="grid grid-cols-4 h-16">
-        <button onclick="setTab('discover')" data-mtab="discover" class="mnav-tab flex flex-col items-center justify-center gap-1 text-xs text-[#6E2634] cursor-pointer">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="10"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/></svg>
-          <span>核查</span>
-        </button>
-        <button onclick="setTab('journal')" data-mtab="journal" class="mnav-tab flex flex-col items-center justify-center gap-1 text-xs text-[#6B635B] cursor-pointer">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 22h16a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2H8a2 2 0 0 0-2 2v16a2 2 0 0 1-2 2Zm0 0a2 2 0 0 1-2-2v-9c0-1.1.9-2 2-2h2"/><path d="M18 14h-8"/><path d="M15 18h-5"/><path d="M10 6h8v4h-8V6Z"/></svg>
-          <span>精选</span>
-        </button>
-        <button onclick="setTab('archive')" data-mtab="archive" class="mnav-tab flex flex-col items-center justify-center gap-1 text-xs text-[#6B635B] cursor-pointer">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/></svg>
-          <span>酒簿</span>
-        </button>
-        <button onclick="setTab('profile')" data-mtab="profile" class="mnav-tab flex flex-col items-center justify-center gap-1 text-xs text-[#6B635B] cursor-pointer">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
-          <span>我的</span>
-        </button>
-      </div>
-    </nav>
-  </div>
-
-  <!-- Wine Detail Sheet (Single Portal from Card Click) -->
-  <div id="detail-modal" class="hidden fixed inset-0 z-50 bg-[#1C1917]/42 backdrop-blur-[4px] flex items-end sm:items-center justify-center p-0 sm:p-4" onclick="if(event.target===this) closeDetail()">
-    <div id="detail-content" class="bg-[#F8F6F2] w-full max-w-2xl max-h-[88vh] overflow-y-auto rounded-t-3xl sm:rounded-3xl border border-[#E6DFD5] p-6 space-y-5 shadow-2xl animate-sheet"></div>
-  </div>
-
-  <!-- Add Archive Modal -->
-  <div id="archive-modal" class="hidden fixed inset-0 z-50 bg-[#1C1917]/42 backdrop-blur-[4px] flex items-end sm:items-center justify-center p-0 sm:p-4" onclick="if(event.target===this) toggleArchiveModal(false)">
-    <div class="bg-[#F8F6F2] w-full max-w-lg rounded-t-3xl sm:rounded-3xl border border-[#E6DFD5] p-6 space-y-4 shadow-2xl animate-sheet">
-      <div class="flex items-center justify-between border-b border-[#E6DFD5] pb-3">
-        <h3 class="font-editorial text-2xl font-medium whitespace-nowrap">记录一瓶进酒簿</h3>
-        <button onclick="toggleArchiveModal(false)" class="btn-text-muted">关闭</button>
-      </div>
-
-      <div class="space-y-3">
-        <button onclick="fillSampleLabel()" class="w-full py-2.5 px-3 rounded-xl border border-dashed border-[#CFC5B7] bg-[#F1ECE4]/80 text-xs text-[#1C1917] hover:border-[#6E2634] transition-colors cursor-pointer line-1">
-          模拟一键拍酒标自动识别（Leflaive Pucelles 2019）
-        </button>
-        <input id="arc-name" placeholder="酒款名称与年份（无年份自动归为 NV）" class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-[#E6DFD5] text-sm focus:outline-none focus:border-[#6E2634]" />
-        <div class="grid grid-cols-2 gap-2.5">
-          <input id="arc-date" type="datetime-local" value="2026-12-07T19:30" class="px-3 py-2 rounded-xl bg-white border border-[#E6DFD5] text-xs tabular-nums" />
-          <input id="arc-price" type="number" placeholder="入手价（选填）" class="px-3 py-2 rounded-xl bg-white border border-[#E6DFD5] text-xs tabular-nums" />
-        </div>
-        <div class="grid grid-cols-2 gap-2.5">
-          <input id="arc-rating" type="number" min="0" max="100" placeholder="个人评分 0-100" class="px-3 py-2 rounded-xl bg-white border border-[#E6DFD5] text-xs tabular-nums" />
-          <select id="arc-region" class="px-3 py-2 rounded-xl bg-white border border-[#E6DFD5] text-xs">
-            <option value="burgundy">勃艮第 Burgundy</option>
-            <option value="bordeaux">波尔多 Bordeaux</option>
-            <option value="champagne">香槟 Champagne</option>
-          </select>
-        </div>
-        <textarea id="arc-notes" rows="2" placeholder="个人品饮笔记（选填）" class="w-full px-3.5 py-2 rounded-xl bg-white border border-[#E6DFD5] text-sm focus:outline-none"></textarea>
-      </div>
-
-      <div class="flex justify-end gap-2 pt-2">
-        <button onclick="toggleArchiveModal(false)" class="btn-subtle">取消</button>
-        <button onclick="saveNewArchive()" class="btn-primary">保存进酒簿</button>
       </div>
     </div>
   </div>
-
-  <!-- Toast -->
-  <div id="toast" class="hidden fixed bottom-6 left-1/2 -translate-x-1/2 z-50 bg-[#1C1917] text-[#F8F6F2] px-4 py-2 rounded-full text-xs whitespace-nowrap shadow-lg animate-in"></div>
 
   <script>
     
@@ -1113,8 +1466,17 @@
       SGD: { code: "SGD", sym: "S$", rate: 1.34 },
     };
 
+    const PHONE_DEVICES = {
+      "18pro": { name: "iPhone 18 Pro", inch: '6.3"', w: 402, h: 874, radius: 48, islandW: 118 },
+      "18promax": { name: "iPhone 18 Pro Max", inch: '6.9"', w: 440, h: 956, radius: 52, islandW: 124 },
+      "16std": { name: "iPhone 标准屏", inch: '6.1"', w: 393, h: 852, radius: 46, islandW: 114 },
+    };
+
     let state = {
-      viewport: "desktop",
+      viewport: "mobile",
+      phoneDevice: "18pro",
+      phoneZoom: "fit",
+      phoneScale: 1,
       tier: "beta",
       tab: "discover",
       country: "CN",
@@ -1208,11 +1570,98 @@
     }
 
     
+    function applyPhoneLayout() {
+      const stage = document.getElementById("device-stage");
+      const scaleBox = document.getElementById("phone-scale-box");
+      const bezel = document.getElementById("phone-bezel");
+      const shell = document.getElementById("app-shell");
+      const island = document.getElementById("ios-dynamic-island");
+      const specBadge = document.getElementById("device-spec-badge");
+      const zoomBtn = document.getElementById("btn-phone-zoom");
+      const dev = PHONE_DEVICES[state.phoneDevice] || PHONE_DEVICES["18pro"];
+
+      if (state.viewport !== "mobile") {
+        state.phoneScale = 1;
+        stage.className = "";
+        bezel.className = "";
+        bezel.style.transform = "";
+        scaleBox.style.width = "";
+        scaleBox.style.height = "";
+        shell.style.removeProperty("--phone-w");
+        shell.style.removeProperty("--phone-h");
+        shell.style.removeProperty("--phone-r");
+        if (specBadge) specBadge.textContent = "Web 宽屏 · 桌面产品外壳";
+        return;
+      }
+
+      stage.className = "stage-mobile";
+      bezel.className = "phone-bezel";
+      shell.style.setProperty("--phone-w", `${dev.w}px`);
+      shell.style.setProperty("--phone-h", `${dev.h}px`);
+      shell.style.setProperty("--phone-r", `${dev.radius}px`);
+      bezel.style.borderRadius = `${dev.radius + 10}px`;
+      if (island) island.style.width = `${dev.islandW}px`;
+
+      const barH = (document.getElementById("review-bar")?.offsetHeight || 46);
+      const outerW = dev.w + 20;
+      const outerH = dev.h + 20;
+      let scale = 1;
+      if (state.phoneZoom === "fit") {
+        const availH = Math.max(420, window.innerHeight - barH - 34);
+        const availW = Math.max(320, window.innerWidth - 32);
+        scale = Math.min(1, availH / outerH, availW / outerW);
+        scale = Math.max(0.48, Math.round(scale * 1000) / 1000);
+      }
+      state.phoneScale = scale;
+
+      if (scale < 0.999) {
+        bezel.style.transform = `scale(${scale})`;
+        bezel.style.transformOrigin = "top center";
+        scaleBox.style.width = `${Math.ceil(outerW * scale)}px`;
+        scaleBox.style.height = `${Math.ceil(outerH * scale)}px`;
+        scaleBox.style.alignItems = "flex-start";
+      } else {
+        bezel.style.transform = "";
+        scaleBox.style.width = "";
+        scaleBox.style.height = "";
+        scaleBox.style.alignItems = "center";
+      }
+
+      const pct = Math.round(scale * 100);
+      if (zoomBtn) zoomBtn.textContent = state.phoneZoom === "fit" ? `自适应 ${pct}%` : "1:1 真实";
+      if (specBadge) specBadge.textContent = `${dev.name} · ${dev.inch} · ${dev.w}×${dev.h} pt`;
+    }
+
+    function setPhoneDevice(devId) {
+      if (!PHONE_DEVICES[devId]) return;
+      state.phoneDevice = devId;
+      Object.keys(PHONE_DEVICES).forEach((k) => {
+        const b = document.getElementById(`btn-dev-${k}`);
+        if (!b) return;
+        b.className =
+          k === devId
+            ? "px-2 py-1 rounded-md text-[11px] font-medium bg-[#3D3631] text-[#F8F6F2] whitespace-nowrap cursor-pointer"
+            : "px-2 py-1 rounded-md text-[11px] text-[#C7BEB4] hover:text-white whitespace-nowrap cursor-pointer";
+      });
+      if (state.viewport !== "mobile") {
+        setViewport("mobile");
+      } else {
+        applyPhoneLayout();
+      }
+    }
+
+    function togglePhoneZoom() {
+      state.phoneZoom = state.phoneZoom === "fit" ? "actual" : "fit";
+      applyPhoneLayout();
+    }
+
     function setViewport(vp) {
       state.viewport = vp;
       const shell = document.getElementById("app-shell");
       const desktopNav = document.getElementById("desktop-nav");
       const mobileNav = document.getElementById("mobile-bottom-nav");
+      const statusBar = document.getElementById("ios-status-bar");
+      const phoneControls = document.getElementById("phone-controls");
       const btnD = document.getElementById("btn-vp-desktop");
       const btnM = document.getElementById("btn-vp-mobile");
 
@@ -1221,6 +1670,8 @@
         shell.classList.add("viewport-mobile");
         desktopNav.classList.add("hidden");
         mobileNav.classList.remove("hidden");
+        statusBar.classList.remove("hidden");
+        phoneControls.classList.remove("hidden");
         btnM.className = "px-2.5 py-1 rounded-md text-xs font-medium bg-[#F8F6F2] text-[#1C1917] whitespace-nowrap cursor-pointer";
         btnD.className = "px-2.5 py-1 rounded-md text-xs text-[#C7BEB4] hover:text-white whitespace-nowrap cursor-pointer";
       } else {
@@ -1228,10 +1679,17 @@
         shell.classList.add("viewport-desktop");
         desktopNav.classList.remove("hidden");
         mobileNav.classList.add("hidden");
+        statusBar.classList.add("hidden");
+        phoneControls.classList.add("hidden");
         btnD.className = "px-2.5 py-1 rounded-md text-xs font-medium bg-[#F8F6F2] text-[#1C1917] whitespace-nowrap cursor-pointer";
         btnM.className = "px-2.5 py-1 rounded-md text-xs text-[#C7BEB4] hover:text-white whitespace-nowrap cursor-pointer";
       }
+      applyPhoneLayout();
     }
+
+    window.addEventListener("resize", () => {
+      if (state.viewport === "mobile") applyPhoneLayout();
+    });
 
     function setTier(tier) {
       state.tier = tier;
@@ -1257,12 +1715,21 @@
 
       document.getElementById("archive-free-gate").classList.toggle("hidden", tier !== "free");
       document.getElementById("archive-content").classList.toggle("hidden", tier === "free");
+      document.getElementById("archive-pinned-controls").classList.toggle("hidden", tier === "free");
       document.getElementById("free-char-counter").classList.toggle("hidden", tier !== "free");
       onOmniInput();
     }
 
+    function resetTabScroll(tab) {
+      const scroller = document.getElementById(`${tab}-scroll-body`);
+      const header = document.querySelector(`#tab-${tab} .tab-pinned-header`);
+      if (scroller) scroller.scrollTop = 0;
+      if (header) header.classList.remove("is-scrolled");
+    }
+
     function setTab(tab) {
       state.tab = tab;
+      if (state.bioOpen) toggleBiodynamic();
       ["discover", "journal", "archive", "profile"].forEach((t) => {
         document.getElementById(`tab-${t}`).classList.toggle("hidden", t !== tab);
       });
@@ -1278,6 +1745,7 @@
           ? "mnav-tab flex flex-col items-center justify-center gap-1 text-xs text-[#6E2634] cursor-pointer"
           : "mnav-tab flex flex-col items-center justify-center gap-1 text-xs text-[#6B635B] cursor-pointer";
       });
+      resetTabScroll(tab);
     }
 
     function updateAnchorNote() {
@@ -1335,22 +1803,30 @@
 
     let bioOpenScrollY = 0;
 
+    function getActiveScrollTop() {
+      return document.getElementById(`${state.tab}-scroll-body`)?.scrollTop || 0;
+    }
+
     function toggleBiodynamic() {
       state.bioOpen = !state.bioOpen;
-      if (state.bioOpen) bioOpenScrollY = window.scrollY;
+      if (state.bioOpen) bioOpenScrollY = getActiveScrollTop();
       document.getElementById("biodynamic-panel").classList.toggle("hidden", !state.bioOpen);
       document.getElementById("bio-chevron").style.transform = state.bioOpen ? "rotate(180deg)" : "rotate(0deg)";
     }
 
-    window.addEventListener(
-      "scroll",
-      () => {
-        if (state.bioOpen && Math.abs(window.scrollY - bioOpenScrollY) > 18) {
-          toggleBiodynamic();
-        }
-      },
-      { passive: true }
-    );
+    document.querySelectorAll(".tab-scroll-body").forEach((scroller) => {
+      scroller.addEventListener(
+        "scroll",
+        () => {
+          const header = scroller.closest(".tab-pane")?.querySelector(".tab-pinned-header");
+          if (header) header.classList.toggle("is-scrolled", scroller.scrollTop > 4);
+          if (state.bioOpen && Math.abs(scroller.scrollTop - bioOpenScrollY) > 18) {
+            toggleBiodynamic();
+          }
+        },
+        { passive: true }
+      );
+    });
 
     let selectedBioIndex = 0;
 
@@ -1483,7 +1959,8 @@
       };
       const onMove = (x) => {
         if (!dragging) return;
-        dx = x - startX;
+        const scale = state.viewport === "mobile" ? (state.phoneScale || 1) : 1;
+        dx = (x - startX) / scale;
         const rot = Math.max(-8, Math.min(8, dx * 0.04));
         const op = Math.max(0.45, 1 - Math.abs(dx) / 360);
         topCard.style.transform = `translate3d(${dx}px, ${Math.abs(dx) * 0.04}px, 0) rotate(${rot}deg)`;
@@ -1544,16 +2021,23 @@
 
     function showResultsView() {
       if (state.bioOpen) toggleBiodynamic();
+      document.getElementById("discover-head-input").classList.add("hidden");
+      document.getElementById("discover-head-results").classList.remove("hidden");
       document.getElementById("discover-input-view").classList.add("hidden");
       document.getElementById("results-section").classList.remove("hidden");
       document.getElementById("results-title").textContent = state.activeTitle;
       renderWineCards();
+      resetTabScroll("discover");
     }
 
     function backToInput() {
+      if (state.bioOpen) toggleBiodynamic();
+      document.getElementById("discover-head-results").classList.add("hidden");
+      document.getElementById("discover-head-input").classList.remove("hidden");
       document.getElementById("results-section").classList.add("hidden");
       document.getElementById("discover-input-view").classList.remove("hidden");
       renderRecentHistory();
+      resetTabScroll("discover");
     }
 
     function validateFreeText(txt) {
@@ -1737,7 +2221,7 @@
       if (!w) return;
       const c = COUNTRIES[state.country];
       const prem = calcPremium(w.menu_usd, w.market_usd);
-      document.getElementById("app-shell").classList.add("shell-receded");
+      document.getElementById("app-surface").classList.add("shell-receded");
       document.getElementById("detail-content").innerHTML = `
         <div class="space-y-2.5 border-b border-[#E6DFD5] pb-4">
           <div>
@@ -1805,7 +2289,7 @@
 
     function closeDetail() {
       document.getElementById("detail-modal").classList.add("hidden");
-      document.getElementById("app-shell").classList.remove("shell-receded");
+      document.getElementById("app-surface").classList.remove("shell-receded");
     }
 
     function simulateDoubleCheck(id) {
@@ -1904,7 +2388,7 @@
     function openArticle(id) {
       const f = EDITORIAL_FEED.find((x) => x.id === id);
       if (!f) return;
-      document.getElementById("app-shell").classList.add("shell-receded");
+      document.getElementById("app-surface").classList.add("shell-receded");
       document.getElementById("detail-content").innerHTML = `
         <div class="space-y-2.5 border-b border-[#E6DFD5] pb-4">
           <div>
@@ -2017,7 +2501,7 @@
 
     function toggleArchiveModal(open) {
       document.getElementById("archive-modal").classList.toggle("hidden", !open);
-      document.getElementById("app-shell").classList.toggle("shell-receded", open);
+      document.getElementById("app-surface").classList.toggle("shell-receded", open);
     }
 
     function fillSampleLabel() {
@@ -2062,12 +2546,14 @@
     });
 
     // Init
-        renderBiodynamic();
+    renderBiodynamic();
     renderRecentHistory();
     renderBriefWidget();
     renderFeed();
     renderArchives();
     setTier("beta");
+    setViewport(window.innerWidth < 768 ? "mobile" : "desktop");
+    window.addEventListener("resize", () => setViewport(window.innerWidth < 768 ? "mobile" : "desktop"));
   </script>
 </body>
 </html>

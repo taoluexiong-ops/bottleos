@@ -115,19 +115,57 @@
       transform-origin: top center;
     }
 
-    /* Progressive Top-to-Bottom Frosted Glass: Home Copilot Stage over Journal */
+    /* Seamless Editorial Copilot Stage (No Double-Border Box-in-Box) */
     .glass-copilot-stage {
-      background: linear-gradient(
-        180deg,
-        rgba(248, 246, 242, 0.96) 0%,
-        rgba(248, 246, 242, 0.86) 62%,
-        rgba(248, 246, 242, 0.62) 100%
-      );
-      backdrop-filter: blur(18px) saturate(130%);
-      -webkit-backdrop-filter: blur(18px) saturate(130%);
-      border: 1px solid rgba(230, 223, 213, 0.78);
-      border-radius: 22px;
-      box-shadow: 0 18px 40px -20px rgba(28, 25, 23, 0.13), inset 0 1px 0 rgba(255, 255, 255, 0.8);
+      background: transparent;
+      border: none;
+      border-radius: 0;
+      box-shadow: none;
+    }
+
+    /* Bespoke Select (Replaces clunky OS double-arrows) */
+    .bos-select {
+      appearance: none;
+      -webkit-appearance: none;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%236B635B' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 8px center;
+      padding-right: 24px !important;
+    }
+    .bos-select-compact {
+      appearance: none;
+      -webkit-appearance: none;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='11' height='11' viewBox='0 0 24 24' fill='none' stroke='%236B635B' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 2px center;
+      padding-right: 16px !important;
+    }
+
+    .nav-tab {
+      position: relative;
+      padding: 4px 0;
+    }
+    .nav-tab-active::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: -15px;
+      height: 1.5px;
+      background: var(--bos-burgundy);
+      border-radius: 9999px;
+    }
+
+    .bio-row-selectable {
+      cursor: pointer;
+      transition: background 150ms var(--bos-ease);
+    }
+    .bio-row-selectable:hover {
+      background: rgba(28, 25, 23, 0.035);
+    }
+    .bio-row-selected {
+      background: rgba(174, 139, 84, 0.14);
+      box-shadow: inset 3px 0 0 #AE8B54;
     }
 
     /* iPhone-style Brief Widget (Mobile Only) */
@@ -416,12 +454,12 @@
     <header class="sticky top-0 z-30 border-b border-[#E6DFD5]/90 bg-[#F8F6F2]/92 backdrop-blur-md">
       <div class="mx-auto max-w-4xl px-5 h-14 flex items-center justify-between gap-4">
         <button onclick="setTab('discover')" class="inline-flex items-center gap-1.5 shrink-0 cursor-pointer">
-          <img id="brand-logo-img" src="data:image/png;base64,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" alt="BottleOS" width="38" height="38" class="w-[38px] h-[38px] object-contain shrink-0 mix-blend-multiply" />
+          <img id="brand-logo-img" src="data:image/png;base64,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" alt="BottleOS" width="38" height="38" class="w-[38px] h-[38px] object-contain shrink-0" />
           <span class="font-editorial text-2xl font-medium text-[#1C1917] whitespace-nowrap">BottleOS</span>
         </button>
 
         <nav id="desktop-nav" class="hidden sm:flex items-center gap-7 shrink-0" aria-label="Primary navigation">
-          <button onclick="setTab('discover')" data-tab="discover" class="nav-tab text-sm font-medium text-[#6E2634] whitespace-nowrap cursor-pointer">Discover</button>
+          <button onclick="setTab('discover')" data-tab="discover" class="nav-tab nav-tab-active text-sm font-medium text-[#6E2634] whitespace-nowrap cursor-pointer">Discover</button>
           <button onclick="setTab('journal')" data-tab="journal" class="nav-tab text-sm text-[#6B635B] hover:text-[#1C1917] whitespace-nowrap cursor-pointer">Journal</button>
           <button onclick="setTab('archive')" data-tab="archive" class="nav-tab text-sm text-[#6B635B] hover:text-[#1C1917] whitespace-nowrap cursor-pointer">Archive</button>
           <button onclick="setTab('profile')" data-tab="profile" class="nav-tab text-sm text-[#6B635B] hover:text-[#1C1917] whitespace-nowrap cursor-pointer">Profile</button>
@@ -435,14 +473,24 @@
     <main class="flex-1 mx-auto w-full max-w-4xl px-4 sm:px-5 pt-5 pb-28">
       <!-- ==================== TAB 1: DISCOVER / SEARCH ==================== -->
       <div id="tab-discover" class="relative space-y-5">
-        <!-- Single-Line Horizontal Utility Strip (Location + Auto-Locate | Biodynamic) -->
+        <!-- Single-Line Horizontal Utility Strip (Biodynamic Left | Compact Location Right Corner) -->
         <div class="relative z-30">
-          <section class="flex items-center justify-between gap-2 px-3.5 py-2 rounded-full bg-[#F1ECE4]/92 border border-[#E6DFD5]">
-            <div class="flex items-center gap-1.5 shrink-0">
-              <button onclick="autoDetectLocation()" title="根据定位自动识别所在地" class="inline-flex items-center justify-center w-6 h-6 rounded-full text-[#6B635B] hover:text-[#6E2634] hover:bg-[#E6DFD5]/60 transition-colors cursor-pointer">
+          <section class="flex items-center justify-between gap-2.5 px-3.5 py-2 rounded-full bg-[#F1ECE4]/92 border border-[#E6DFD5]">
+            <!-- Primary Left: Biodynamic Calendar Trigger -->
+            <button onclick="toggleBiodynamic()" class="flex items-center gap-1.5 min-w-0 flex-1 text-left text-xs sm:text-sm text-[#1C1917] hover:opacity-75 transition-opacity cursor-pointer">
+              <span id="bio-top-icon" class="shrink-0"></span>
+              <span id="bio-top-text" class="tabular-nums line-1">果日 · 至 21:30 转叶日</span>
+              <svg id="bio-chevron" class="shrink-0" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#6B635B" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" style="transition:transform 200ms var(--bos-spring)"><path d="m6 9 6 6 6-6"/></svg>
+            </button>
+
+            <div class="h-3.5 w-px bg-[#D7CEC2] shrink-0"></div>
+
+            <!-- Compact Right Corner: Auto-Locate Pin + Location Code -->
+            <div class="flex items-center gap-1 shrink-0 pl-0.5">
+              <button onclick="autoDetectLocation()" title="点击自动定位" class="inline-flex items-center justify-center w-6 h-6 rounded-full text-[#6B635B] hover:text-[#6E2634] hover:bg-[#E6DFD5]/65 transition-colors cursor-pointer">
                 <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>
               </button>
-              <select id="country-select" onchange="onCountryChange(this.value, 'manual')" class="bg-transparent text-xs sm:text-sm font-medium text-[#1C1917] tabular-nums focus:outline-none cursor-pointer">
+              <select id="country-select" onchange="onCountryChange(this.value, 'manual')" class="bos-select-compact bg-transparent text-xs sm:text-sm font-medium text-[#1C1917] tabular-nums focus:outline-none cursor-pointer">
                 <option value="CN">CN</option>
                 <option value="HK">HK</option>
                 <option value="US">US</option>
@@ -454,29 +502,26 @@
                 <option value="SG">SG</option>
               </select>
             </div>
-
-            <div class="h-3.5 w-px bg-[#D7CEC2] shrink-0"></div>
-
-            <button onclick="toggleBiodynamic()" class="flex items-center gap-1.5 min-w-0 text-xs sm:text-sm text-[#1C1917] hover:opacity-75 transition-opacity cursor-pointer">
-              <span id="bio-top-icon" class="shrink-0"></span>
-              <span id="bio-top-text" class="tabular-nums line-1">果日 · 至 21:30 转叶日</span>
-              <svg id="bio-chevron" class="shrink-0" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#6B635B" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" style="transition:transform 200ms var(--bos-spring)"><path d="m6 9 6 6 6-6"/></svg>
-            </button>
           </section>
 
-          <!-- Floating Progressive Frosted-Glass 7-Day Biodynamic Overlay -->
-          <section id="biodynamic-panel" class="hidden absolute left-0 right-0 top-[calc(100%+8px)] z-40 glass-dropdown p-3.5 space-y-1.5 animate-drop">
-            <div class="px-3 pb-2 border-b border-[#E6DFD5]/80 flex items-center justify-between gap-2">
+          <!-- Floating Progressive Frosted-Glass Biodynamic Overlay (With Wine 宜/忌 Guidance) -->
+          <section id="biodynamic-panel" class="hidden absolute left-0 right-0 top-[calc(100%+8px)] z-40 glass-dropdown p-4 space-y-3 animate-drop">
+            <div class="px-2 pb-2 border-b border-[#E6DFD5]/85 flex items-center justify-between gap-2">
               <span class="text-xs font-medium text-[#1C1917] whitespace-nowrap">未来 7 日生物动力日历</span>
               <span id="bio-tz" class="text-[11px] tabular-nums text-[#6B635B] whitespace-nowrap">Asia/Shanghai</span>
             </div>
+
+            <!-- Interactive Wine Tasting 宜 / 忌 Guidance for Selected Day -->
+            <div id="bio-tasting-guide" class="px-3 py-2.5 rounded-xl bg-[#F8F6F2]/75 border border-[#E6DFD5]/80 space-y-1.5 text-xs"></div>
+
+            <!-- Uniform-Height 7-Day Schedule Rows (Click any day to inspect its 宜/忌) -->
             <div id="bio-slots-list" class="space-y-0.5"></div>
           </section>
         </div>
 
-        <!-- ========== HOME INPUT STAGE ========== -->
+        <!-- ========== HOME INPUT STAGE (Borderless Seamless Canvas) ========== -->
         <div id="discover-input-view" class="relative">
-          <div class="relative z-10 glass-copilot-stage p-5 sm:p-6 space-y-5">
+          <div class="relative z-10 glass-copilot-stage px-1 sm:px-0 py-1 space-y-5">
             <!-- Hero Title -->
             <div class="space-y-1">
               <p class="editorial-label">Burgundy · Bordeaux · Champagne</p>
@@ -585,7 +630,7 @@
 
             <div class="flex items-center justify-between gap-3">
               <h2 id="results-title" class="font-editorial text-2xl sm:text-3xl font-medium line-1 min-w-0">核查结果</h2>
-              <select id="sort-select" onchange="renderWineCards()" class="bg-white border border-[#E6DFD5] rounded-full px-3 py-1.5 text-xs text-[#1C1917] shrink-0 focus:outline-none cursor-pointer">
+              <select id="sort-select" onchange="renderWineCards()" class="bos-select bg-white border border-[#E6DFD5] rounded-full pl-3 py-1.5 text-xs text-[#1C1917] shrink-0 focus:outline-none cursor-pointer">
                 <option value="composite">综合推荐</option>
                 <option value="premium">溢价 低→高</option>
                 <option value="vintage">年份 新→旧</option>
@@ -663,7 +708,7 @@
               <select
                 id="archive-vintage-filter"
                 onchange="setArchiveVintage(this.value)"
-                class="h-8 px-3 rounded-full bg-white border border-[#E6DFD5] text-xs text-[#1C1917] tabular-nums shrink-0 focus:outline-none cursor-pointer"
+                class="bos-select h-8 pl-3 rounded-full bg-white border border-[#E6DFD5] text-xs text-[#1C1917] tabular-nums shrink-0 focus:outline-none cursor-pointer"
               ></select>
             </div>
 
@@ -703,7 +748,7 @@
               <p class="text-sm font-medium line-1">显示货币</p>
               <p class="text-xs text-[#6B635B] line-1 mt-0.5">酒价核查按实时汇率统一折算</p>
             </div>
-            <select id="currency-select" onchange="onCurrencyChange(this.value)" class="h-8 px-3 rounded-full bg-[#F1ECE4]/80 border border-[#E6DFD5] text-xs font-medium text-[#1C1917] tabular-nums shrink-0 focus:outline-none cursor-pointer">
+            <select id="currency-select" onchange="onCurrencyChange(this.value)" class="bos-select h-8 pl-3 rounded-full bg-[#F1ECE4]/80 border border-[#E6DFD5] text-xs font-medium text-[#1C1917] tabular-nums shrink-0 focus:outline-none cursor-pointer">
               <option value="CNY">CNY · ¥</option>
               <option value="HKD">HKD · HK$</option>
               <option value="USD">USD · $</option>
@@ -831,13 +876,69 @@
     };
 
     const BIO_7_DAYS = [
-      { date: "12/07 今天", today: true,  type: "fruit",  schedule: "果日（至 21:30）→ 叶日", hint: "果香与结构感最佳" },
-      { date: "12/08 周二", today: false, type: "leaf",   schedule: "叶日 · 全天",             hint: "建议适当延长醒酒" },
-      { date: "12/09 周三", today: false, type: "flower", schedule: "叶日（至 06:15）→ 花日", hint: "白勃艮第与香槟绽放" },
-      { date: "12/10 周四", today: false, type: "flower", schedule: "花日 · 全天",             hint: "芳香型酒款高表现期" },
-      { date: "12/11 周五", today: false, type: "root",   schedule: "花日（至 10:40）→ 根日", hint: "酒体略紧，提前透气" },
-      { date: "12/12 周六", today: false, type: "root",   schedule: "根日 · 全天",             hint: "优先选择成熟年份" },
-      { date: "12/13 周日", today: false, type: "fruit",  schedule: "根日（至 14:20）→ 果日", hint: "下一次黄金果日窗口" },
+      {
+        date: "12/07 今天",
+        today: true,
+        type: "fruit",
+        schedule: "果日（至 21:30）→ 叶日",
+        hint: "果香与结构感最佳",
+        yi: "开启勃艮第夜丘、波尔多大年及年份香槟，果香与单宁最为舒展。",
+        ji: "21:30 转叶日后草本与矿物感增强，忌仓促直饮年轻紧闭款，建议多醒 20–30 分钟。",
+      },
+      {
+        date: "12/08 周二",
+        today: false,
+        type: "leaf",
+        schedule: "叶日 · 全天",
+        hint: "矿物与草本偏显",
+        yi: "饮用高酸清脆型干白（如夏布利村级）或已进入成熟期的柔顺酒款。",
+        ji: "忌不经醒酒直接开启高单宁年轻波尔多或顶级特级园，易显生青微苦。",
+      },
+      {
+        date: "12/09 周三",
+        today: false,
+        type: "flower",
+        schedule: "叶日（至 06:15）→ 花日",
+        hint: "白勃艮第与香槟绽放",
+        yi: "开启白中白香槟、Puligny / Meursault 一级园与芳香优雅型黑皮诺。",
+        ji: "忌过低侍酒温度（< 8°C）压抑花香层次，建议略微回温至 11–13°C。",
+      },
+      {
+        date: "12/10 周四",
+        today: false,
+        type: "flower",
+        schedule: "花日 · 全天",
+        hint: "芳香型酒款高表现期",
+        yi: "白花与柑橘调性极度通透，适合白勃艮第、桃红香槟与精细老酒。",
+        ji: "忌过度剧烈换瓶摇晃，避免精致花香与细腻气泡过快散失。",
+      },
+      {
+        date: "12/11 周五",
+        today: false,
+        type: "root",
+        schedule: "花日（至 10:40）→ 根日",
+        hint: "酒体略紧，提前透气",
+        yi: "饮用陈年充分的成熟老年份，或提前 1–2 小时瓶醒以唤醒果味。",
+        ji: "忌于今晚开启珍藏级封闭期年轻名庄（如 2020/2022 顶级大年）。",
+      },
+      {
+        date: "12/12 周六",
+        today: false,
+        type: "root",
+        schedule: "根日 · 全天",
+        hint: "优先选择成熟年份",
+        yi: "搭配风味浓郁的红肉或菌菇料理，以餐酒互动柔和根日的紧实单宁。",
+        ji: "忌匆忙开瓶即饮或临时拆开未充分透气的老年份波尔多。",
+      },
+      {
+        date: "12/13 周日",
+        today: false,
+        type: "fruit",
+        schedule: "根日（至 14:20）→ 果日",
+        hint: "下一次黄金果日窗口",
+        yi: "14:20 转入果日后极适合晚宴开启重磅名庄、大瓶装与收藏级香槟。",
+        ji: "14:20 之前仍处根日余韵，午间品饮建议以轻松易饮款为主。",
+      },
     ];
 
     const SAMPLE_WINES = [
@@ -1168,7 +1269,7 @@
       document.querySelectorAll(".nav-tab").forEach((el) => {
         const active = el.dataset.tab === tab;
         el.className = active
-          ? "nav-tab text-sm font-medium text-[#6E2634] whitespace-nowrap cursor-pointer"
+          ? "nav-tab nav-tab-active text-sm font-medium text-[#6E2634] whitespace-nowrap cursor-pointer"
           : "nav-tab text-sm text-[#6B635B] hover:text-[#1C1917] whitespace-nowrap cursor-pointer";
       });
       document.querySelectorAll(".mnav-tab").forEach((el) => {
@@ -1238,15 +1339,44 @@
       document.getElementById("bio-chevron").style.transform = state.bioOpen ? "rotate(180deg)" : "rotate(0deg)";
     }
 
+    let selectedBioIndex = 0;
+
+    function selectBioDay(idx) {
+      selectedBioIndex = idx;
+      renderBiodynamic();
+    }
+
     function renderBiodynamic() {
       document.getElementById("bio-top-icon").innerHTML = bioSvg("fruit");
+      const activeDay = BIO_7_DAYS[selectedBioIndex] || BIO_7_DAYS[0];
+      const guideEl = document.getElementById("bio-tasting-guide");
+      if (guideEl) {
+        guideEl.innerHTML = `
+          <div class="flex items-center justify-between gap-2 pb-1">
+            <span class="font-medium text-[#1C1917] inline-flex items-center gap-1.5">
+              ${bioSvg(activeDay.type)}
+              <span>${activeDay.date} · 品饮宜忌</span>
+            </span>
+            <span class="text-[11px] text-[#6B635B]">点击下方日期切换</span>
+          </div>
+          <div class="flex items-start gap-2">
+            <span class="shrink-0 inline-flex items-center justify-center w-5 h-5 rounded-full bg-[#36634B]/12 text-[#36634B] font-semibold text-[11px] mt-0.5">宜</span>
+            <p class="text-[#1C1917] leading-relaxed">${activeDay.yi}</p>
+          </div>
+          <div class="flex items-start gap-2">
+            <span class="shrink-0 inline-flex items-center justify-center w-5 h-5 rounded-full bg-[#A6543E]/12 text-[#A6543E] font-semibold text-[11px] mt-0.5">忌</span>
+            <p class="text-[#6B635B] leading-relaxed">${activeDay.ji}</p>
+          </div>
+        `;
+      }
+
       document.getElementById("bio-slots-list").innerHTML = BIO_7_DAYS.map(
-        (d) => `
-        <div class="bio-row ${d.today ? "bio-row-today" : ""} text-xs">
+        (d, idx) => `
+        <div onclick="selectBioDay(${idx})" class="bio-row bio-row-selectable ${idx === selectedBioIndex ? "bio-row-selected" : ""} text-xs">
           <span class="tabular-nums line-1 ${d.today ? "font-semibold text-[#1C1917]" : "font-medium text-[#6B635B]"}">${d.date}</span>
           <div class="inline-flex items-center gap-1.5 min-w-0">
             <span class="shrink-0">${bioSvg(d.type)}</span>
-            <span class="tabular-nums line-1 ${d.today ? "font-semibold text-[#1C1917]" : "text-[#1C1917]"}">${d.schedule}</span>
+            <span class="tabular-nums line-1 ${idx === selectedBioIndex ? "font-semibold text-[#1C1917]" : "text-[#1C1917]"}">${d.schedule}</span>
           </div>
           <span class="bio-hint-col text-[#6B635B] text-right line-1">${d.hint}</span>
         </div>`

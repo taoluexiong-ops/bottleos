@@ -22,11 +22,11 @@ export function AppShell({ children }: { children: ReactNode }) {
         <div className="mx-auto max-w-4xl px-5 h-14 flex items-center justify-between">
           <Link href="/" className="inline-flex items-center gap-1.5">
             <img
-              src="/app-icon.png"
+              src="/brand-mark.png"
               alt="BottleOS"
               width={38}
               height={38}
-              className="w-[38px] h-[38px] object-contain shrink-0 mix-blend-multiply"
+              className="w-[38px] h-[38px] object-contain shrink-0"
             />
             <span className="font-editorial text-2xl font-medium tracking-tight text-[var(--text-primary)]">
               BottleOS

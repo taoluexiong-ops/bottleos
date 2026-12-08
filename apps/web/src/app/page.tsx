@@ -226,10 +226,22 @@ export default function DiscoverPage() {
 
   return (
     <div className="space-y-10">
-      {/* Top Bar: Country Selector | Biodynamic Day */}
-      <section className="flex flex-wrap items-center justify-between gap-3 px-4 py-2.5 rounded-[var(--radius-md)] bg-[var(--bg-elevated)] border border-[var(--border-hairline)]">
-        <div className="flex items-center gap-2.5">
-          <span className="editorial-label">Market</span>
+      {/* Top Bar: Biodynamic Left | Compact Location Right Corner */}
+      <section className="flex items-center justify-between gap-3 px-4 py-2.5 rounded-full bg-[var(--bg-elevated)] border border-[var(--border-hairline)]">
+        <button
+          type="button"
+          onClick={() => setShowCalendar((v) => !v)}
+          className="flex items-center gap-2 min-w-0 flex-1 text-left text-sm text-[var(--text-primary)] hover:opacity-80 transition-opacity cursor-pointer"
+        >
+          <BiodynamicIcon type={currentType} />
+          <span className="tabular-nums truncate">
+            {biodynamic?.summary_banner || `${bioInfo.cn} · 生物动力日历`}
+          </span>
+        </button>
+
+        <div className="h-3.5 w-px bg-[var(--border-hairline)] shrink-0" />
+
+        <div className="flex items-center gap-1.5 shrink-0">
           <select
             aria-label="选择所在地"
             value={country}
@@ -243,17 +255,6 @@ export default function DiscoverPage() {
             ))}
           </select>
         </div>
-
-        <button
-          type="button"
-          onClick={() => setShowCalendar((v) => !v)}
-          className="flex items-center gap-2 text-sm text-[var(--text-primary)] hover:opacity-80 transition-opacity cursor-pointer"
-        >
-          <BiodynamicIcon type={currentType} />
-          <span className="tabular-nums">
-            {biodynamic?.summary_banner || `${bioInfo.cn} · 生物动力日历`}
-          </span>
-        </button>
       </section>
 
       {showCalendar && biodynamic && (

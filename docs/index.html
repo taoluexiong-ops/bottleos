@@ -2459,6 +2459,7 @@
       const header = document.querySelector(`#tab-${tab} .tab-pinned-header`);
       if (scroller) scroller.scrollTop = 0;
       if (header) header.classList.remove("is-scrolled");
+      document.getElementById("bos-float-thumb")?.classList.remove("is-visible");
     }
 
     function setTab(tab) {

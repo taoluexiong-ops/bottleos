@@ -548,16 +548,14 @@
     .menu-overlay-panel {
       position: absolute;
       inset: 0;
-      z-index: 25;
+      z-index: 40;
       display: flex;
       flex-direction: column;
       overflow: hidden;
-      background: rgba(255, 255, 255, 0.97);
-      backdrop-filter: blur(18px) saturate(140%);
-      -webkit-backdrop-filter: blur(18px) saturate(140%);
+      background: #FFFFFF;
       border: 1px solid #D6CCC0;
       border-radius: 18px;
-      box-shadow: 0 20px 44px -16px rgba(28, 25, 23, 0.24), inset 0 1px 0 rgba(255, 255, 255, 0.92);
+      box-shadow: 0 20px 44px -16px rgba(28, 25, 23, 0.22);
       touch-action: pan-y;
     }
     .menu-overlay-panel.hidden {
@@ -702,9 +700,11 @@
       height: 44px;
     }
 
-    /* Stacked Card Deck for Recent Searches */
+    /* Stacked Card Deck for Recent Searches (Isolated Stacking Context) */
     .deck-stage {
       position: relative;
+      z-index: 1;
+      isolation: isolate;
       height: 92px;
       touch-action: pan-y;
       user-select: none;
@@ -724,13 +724,13 @@
     }
     .deck-card:active { cursor: grabbing; }
     .deck-card-dragging { transition: none !important; }
-    .deck-pos-0 { z-index: 30; transform: translate3d(0, 0, 0) scale(1); opacity: 1; }
-    .deck-pos-1 { z-index: 20; transform: translate3d(0, 8px, 0) scale(0.965); opacity: 0.84; pointer-events: none; }
-    .deck-pos-2 { z-index: 10; transform: translate3d(0, 16px, 0) scale(0.93); opacity: 0.62; pointer-events: none; }
+    .deck-pos-0 { z-index: 3; transform: translate3d(0, 0, 0) scale(1); opacity: 1; }
+    .deck-pos-1 { z-index: 2; transform: translate3d(0, 8px, 0) scale(0.965); opacity: 0.84; pointer-events: none; }
+    .deck-pos-2 { z-index: 1; transform: translate3d(0, 16px, 0) scale(0.93); opacity: 0.62; pointer-events: none; }
     .deck-fly-right {
       transform: translate3d(115%, 6px, 0) rotate(6deg) scale(0.95) !important;
       opacity: 0 !important;
-      z-index: 40 !important;
+      z-index: 4 !important;
     }
 
     /* Motion Keyframes */

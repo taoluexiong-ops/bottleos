@@ -2,14 +2,9 @@
 <html lang="zh-CN">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <meta name="theme-color" content="#F3F1EC" />
-  <link rel="icon" type="image/png" href="./app-icon.png" />
-  <link rel="apple-touch-icon" href="./app-icon.png" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>BottleOS — 产品外壳交互原型 V4</title>
-  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
   <style>
     :root {
       --bos-canvas: #F8F6F2;
@@ -388,14 +383,17 @@
       flex-shrink: 0;
     }
     .viewport-mobile #app-header-inner {
-      height: 50px;
-      padding-left: 16px;
-      padding-right: 16px;
+      height: var(--home-topbar-h, 50px);
+      padding-left: var(--home-px, 16px);
+      padding-right: var(--home-px, 16px);
     }
     .viewport-mobile #mobile-bottom-nav {
       position: relative;
       bottom: auto;
       flex-shrink: 0;
+    }
+    .viewport-mobile #mobile-bottom-nav > div:first-child {
+      height: var(--home-nav-h, 58px);
     }
 
     /* Desktop viewport: same pinned header + scrollable body architecture across full width */
@@ -1128,6 +1126,8 @@
     #app-shell[data-theme="dark"] .border-\[\#E6DFD5\]\/80,
     #app-shell[data-theme="dark"] .border-\[\#E6DFD5\]\/70,
     #app-shell[data-theme="dark"] .border-\[\#CFC5B7\] { border-color: rgba(216, 184, 132, 0.16) !important; }
+    #app-shell[data-theme="dark"] .divide-\[\#E6DFD5\] > *,
+    #app-shell[data-theme="dark"] .divide-\[\#E6DFD5\]\/70 > *,
     #app-shell[data-theme="dark"] .divide-\[\#E6DFD5\] > :not([hidden]) ~ :not([hidden]),
     #app-shell[data-theme="dark"] .divide-\[\#E6DFD5\]\/70 > :not([hidden]) ~ :not([hidden]) { border-color: rgba(216, 184, 132, 0.14) !important; }
 
@@ -1159,41 +1159,15 @@
       border-radius: 0 !important;
       overflow: hidden !important;
     }
-    #app-surface { height: 100% !important; overflow: hidden !important; }
-    #app-header { padding-top: env(safe-area-inset-top); }
-    #mobile-bottom-nav { padding-bottom: env(safe-area-inset-bottom); }
-    @media (min-width: 768px) {
-      #desktop-nav { display: flex !important; }
-      #mobile-bottom-nav { display: none !important; }
-      .mobile-only-brief { display: none !important; }
+    #app-header {
+      padding-top: env(safe-area-inset-top, 0px);
     }
-    @media (max-width: 767px) {
-      #desktop-nav { display: none !important; }
-      #mobile-bottom-nav { display: block !important; }
-      .mobile-only-brief { display: flex !important; }
-      .bos-modal-backdrop { position: fixed; inset: 0; align-items: flex-end; padding: 0; }
-      .bos-modal-sheet {
-        max-width: 100%;
-        max-height: 86dvh;
-        border-radius: 28px 28px 0 0;
-        border-left: none;
-        border-right: none;
-        border-bottom: none;
-        padding: 12px 18px calc(24px + env(safe-area-inset-bottom));
-      }
-      .ios-sheet-grabber {
-        display: block;
-        width: 38px;
-        height: 4px;
-        border-radius: 9999px;
-        background: #CFC5B7;
-        margin: 0 auto 12px;
-      }
-      #toast { bottom: calc(76px + env(safe-area-inset-bottom)); }
+    #mobile-bottom-nav {
+      padding-bottom: env(safe-area-inset-bottom, 0px);
     }
   </style>
 </head>
-<body data-standalone="1">
+<body>
   <!-- External Design Review Console -->
   <div id="review-bar" class="sticky top-0 z-50 bg-[#1C1917] text-[#F8F6F2] px-4 py-2 text-xs flex flex-wrap items-center justify-between gap-2 border-b border-[#332E2A]">
     <div class="flex items-center gap-2 min-w-0">
@@ -2197,10 +2171,14 @@
       if (state.viewport !== "mobile") {
         state.phoneScale = 1;
         stage.className = "";
+        scaleBox.className = "";
         bezel.className = "";
         bezel.style.transform = "";
-        scaleBox.style.width = "";
+        bezel.style.width = "100%";
+        bezel.style.borderRadius = "";
+        scaleBox.style.width = "100%";
         scaleBox.style.height = "";
+        scaleBox.style.alignItems = "";
         shell.style.removeProperty("--phone-w");
         shell.style.removeProperty("--phone-h");
         shell.style.removeProperty("--phone-r");
@@ -2209,12 +2187,22 @@
       }
 
       stage.className = "stage-mobile";
+      scaleBox.className = "phone-scale-box";
       bezel.className = "phone-bezel";
+      bezel.style.width = "";
       shell.style.setProperty("--phone-w", `${dev.w}px`);
       shell.style.setProperty("--phone-h", `${dev.h}px`);
       shell.style.setProperty("--phone-r", `${dev.radius}px`);
       bezel.style.borderRadius = `${dev.radius + 10}px`;
-      if (island) island.style.width = `${dev.islandW}px`;
+      const statusBarEl = document.getElementById("ios-status-bar");
+      const homeIndEl = document.getElementById("ios-home-indicator");
+      const isCompactSim = dev.h < 720;
+      if (statusBarEl) statusBarEl.style.height = isCompactSim ? "34px" : "54px";
+      if (homeIndEl) homeIndEl.style.height = isCompactSim ? "12px" : "24px";
+      if (island) {
+        island.style.display = isCompactSim ? "none" : "flex";
+        island.style.width = `${dev.islandW}px`;
+      }
 
       const barH = (document.getElementById("review-bar")?.offsetHeight || 46);
       const outerW = dev.w + 20;
@@ -2245,10 +2233,19 @@
       if (zoomBtn) zoomBtn.textContent = state.phoneZoom === "fit" ? `自适应 ${pct}%` : "1:1 真实";
       if (specBadge) specBadge.textContent = `${dev.name} · ${dev.inch} · ${dev.w}×${dev.h} pt`;
       adaptMobileHomeLayout();
+      clearTimeout(window._bosAdaptTimer);
+      window._bosAdaptTimer = setTimeout(adaptMobileHomeLayout, 290);
     }
 
     function clamp01(v) { return Math.max(0, Math.min(1, v)); }
     function lerp(a, b, t) { return a + (b - a) * clamp01(t); }
+
+    function getLiveShellScale() {
+      const shell = document.getElementById("app-shell");
+      if (!shell || !shell.offsetWidth) return 1;
+      const ratio = shell.getBoundingClientRect().width / shell.offsetWidth;
+      return ratio > 0.2 ? ratio : 1;
+    }
 
     function adaptMobileHomeLayout() {
       const shell = document.getElementById("app-shell");
@@ -2259,23 +2256,25 @@
       const h = shell.clientHeight || window.innerHeight;
       const w = shell.clientWidth || window.innerWidth;
 
-      // Continuous fluid interpolation across ANY real screen size (from 360x620 compact/Safari-bar to 440x956 Pro Max)
-      const tH = clamp01((h - 620) / (956 - 620));
-      const tW = clamp01((w - 355) / (440 - 355));
+      // Continuous fluid interpolation across ANY real screen size (from 340x560 compact/Safari-bar to 440x956 Pro Max)
+      const tH = clamp01((h - 560) / (956 - 560));
+      const tW = clamp01((w - 340) / (440 - 340));
       const tType = Math.min(tW, tH);
 
+      shell.style.setProperty("--home-topbar-h", `${Math.round(lerp(44, 52, tH))}px`);
+      shell.style.setProperty("--home-nav-h", `${Math.round(lerp(52, 58, tH))}px`);
       shell.style.setProperty("--home-px", `${Math.round(lerp(12, 18, tW))}px`);
       shell.style.setProperty("--home-gap", `${Math.round(lerp(6, 15, tH))}px`);
       shell.style.setProperty("--home-head-py", `${Math.round(lerp(6, 12, tH))}px`);
       shell.style.setProperty("--home-head-gap", `${Math.round(lerp(5, 10, tH))}px`);
       shell.style.setProperty("--home-card-py", `${Math.round(lerp(8, 13, tH))}px`);
       shell.style.setProperty("--home-card-px", `${Math.round(lerp(11, 15, tW))}px`);
-      shell.style.setProperty("--home-ta-h", `${Math.round(lerp(44, 82, tH))}px`);
-      shell.style.setProperty("--home-deck-h", `${Math.round(lerp(68, 90, tH))}px`);
-      shell.style.setProperty("--home-deck-card-h", `${Math.round(lerp(56, 72, tH))}px`);
+      shell.style.setProperty("--home-ta-h", `${Math.round(lerp(42, 82, tH))}px`);
+      shell.style.setProperty("--home-deck-h", `${Math.round(lerp(64, 90, tH))}px`);
+      shell.style.setProperty("--home-deck-card-h", `${Math.round(lerp(54, 72, tH))}px`);
       shell.style.setProperty("--home-brief-py", `${Math.round(lerp(7, 13, tH))}px`);
-      shell.style.setProperty("--home-title-en", `${lerp(1.42, 2.02, tType).toFixed(2)}rem`);
-      shell.style.setProperty("--home-title-cn", `${lerp(1.12, 1.52, tType).toFixed(2)}rem`);
+      shell.style.setProperty("--home-title-en", `${lerp(1.38, 2.02, tType).toFixed(2)}rem`);
+      shell.style.setProperty("--home-title-cn", `${lerp(1.08, 1.52, tType).toFixed(2)}rem`);
 
       requestAnimationFrame(() => {
         const listEl = document.getElementById("brief-widget-list");
@@ -2286,7 +2285,7 @@
           return;
         }
         // Fit exact whole headline rows without ever clipping a row vertically
-        const rowUnit = availH < 100 ? 32 : 38;
+        const rowUnit = availH < 96 ? 30 : 36;
         const maxItems = Math.max(1, Math.min(4, Math.floor(availH / rowUnit)));
         renderBriefWidget(maxItems);
       });
@@ -2308,7 +2307,7 @@
 
       const rect = scroller.getBoundingClientRect();
       const pad = 6;
-      const scale = state.viewport === "mobile" ? (state.phoneScale || 1) : 1;
+      const scale = state.viewport === "mobile" ? getLiveShellScale() : 1;
 
       if (state.viewport === "mobile") {
         const shellRect = shell.getBoundingClientRect();
@@ -2696,7 +2695,7 @@
       };
       const onMove = (x) => {
         if (!dragging) return;
-        const scale = state.viewport === "mobile" ? (state.phoneScale || 1) : 1;
+        const scale = state.viewport === "mobile" ? getLiveShellScale() : 1;
         dx = (x - startX) / scale;
         const rot = Math.max(-8, Math.min(8, dx * 0.04));
         const op = Math.max(0.45, 1 - Math.abs(dx) / 360);
@@ -2852,7 +2851,7 @@
         name: w.official_name_fr,
         vintage: w.vintage,
         core: !w.is_second_wine,
-        checked: true,
+        checked: !w.is_second_wine,
       }));
       const fileList = [
         ...photoList,

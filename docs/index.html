@@ -457,23 +457,73 @@
       overscroll-behavior-y: contain;
       position: relative;
       z-index: 10;
+      scrollbar-width: none;
+      -ms-overflow-style: none;
     }
-    .viewport-mobile .tab-scroll-body::-webkit-scrollbar { display: none; }
-    .viewport-mobile .tab-scroll-body { scrollbar-width: none; }
+    .tab-scroll-body::-webkit-scrollbar,
+    .menu-overlay-list::-webkit-scrollbar,
+    .bos-modal-sheet::-webkit-scrollbar {
+      display: none;
+      width: 0;
+      height: 0;
+    }
+    .menu-overlay-list,
+    .bos-modal-sheet {
+      scrollbar-width: none;
+      -ms-overflow-style: none;
+    }
 
-    /* ==================== APP MOBILE LOCKED SINGLE-SCREEN HOME ==================== */
+    /* Progressive Auto-Fade Floating Scroll Thumb (Zero Track; Appears ONLY While Actively Scrolling on Both Web & Mobile) */
+    .bos-float-thumb {
+      position: fixed;
+      width: 3.5px;
+      border-radius: 9999px;
+      pointer-events: none;
+      z-index: 60;
+      opacity: 0;
+      transition: opacity 380ms cubic-bezier(0.22, 1, 0.36, 1);
+      will-change: transform, opacity;
+      background: rgba(94, 88, 80, 0.44);
+    }
+    .bos-float-thumb.is-visible {
+      opacity: 1;
+      transition: opacity 110ms ease-out;
+    }
+    #app-shell[data-theme="dark"] .bos-float-thumb {
+      background: rgba(216, 184, 132, 0.46);
+    }
+    .viewport-mobile .bos-float-thumb {
+      position: absolute;
+      z-index: 46;
+    }
+
+    /* Select-All / Deselect-All Toggle Button Active State */
+    .btn-toggle-active {
+      border-color: rgba(176, 141, 80, 0.55) !important;
+      color: var(--bos-burgundy) !important;
+      background: rgba(176, 141, 80, 0.12) !important;
+    }
+    #app-shell[data-theme="dark"] .btn-toggle-active {
+      border-color: rgba(216, 184, 132, 0.52) !important;
+      color: #E8CA94 !important;
+      background: rgba(216, 184, 132, 0.16) !important;
+    }
+
+    /* ==================== FLUID ADAPTIVE SINGLE-SCREEN MOBILE HOME ==================== */
     .viewport-mobile #tab-discover.discover-home-locked .tab-pinned-header > div {
       padding-top: var(--home-head-py, 10px);
       padding-bottom: var(--home-head-py, 10px);
-      gap: 8px;
+      padding-left: var(--home-px, 16px);
+      padding-right: var(--home-px, 16px);
+      gap: var(--home-head-gap, 8px);
     }
     .viewport-mobile #tab-discover.discover-home-locked #discover-head-input h1 > span:first-child {
       font-size: var(--home-title-en, 1.82rem) !important;
-      line-height: 1.15 !important;
+      line-height: 1.14 !important;
     }
     .viewport-mobile #tab-discover.discover-home-locked #discover-head-input h1 > span:last-child {
-      font-size: var(--home-title-cn, 1.4rem) !important;
-      line-height: 1.2 !important;
+      font-size: var(--home-title-cn, 1.38rem) !important;
+      line-height: 1.18 !important;
     }
     .viewport-mobile #tab-discover.discover-home-locked #discover-scroll-body {
       overflow: hidden !important;
@@ -485,6 +535,8 @@
       flex-direction: column;
       padding-top: var(--home-gap, 12px);
       padding-bottom: var(--home-gap, 12px);
+      padding-left: var(--home-px, 16px);
+      padding-right: var(--home-px, 16px);
     }
     .viewport-mobile #tab-discover.discover-home-locked #discover-input-view {
       flex: 1 1 0%;
@@ -495,14 +547,14 @@
     }
     .viewport-mobile #tab-discover.discover-home-locked #omni-card {
       flex-shrink: 0;
-      padding: 12px 14px;
+      padding: var(--home-card-py, 11px) var(--home-card-px, 13px);
     }
     .viewport-mobile #tab-discover.discover-home-locked #omni-textarea {
-      height: var(--home-ta-h, 68px);
-      min-height: 48px;
-      padding: 8px 12px;
+      height: var(--home-ta-h, 66px);
+      min-height: 44px;
+      padding: 8px 11px;
       font-size: 13px;
-      line-height: 1.42;
+      line-height: 1.4;
     }
     .viewport-mobile #tab-discover.discover-home-locked #discover-lower-stage {
       position: relative;
@@ -517,12 +569,12 @@
       padding-top: 0;
     }
     .viewport-mobile #tab-discover.discover-home-locked .deck-stage {
-      height: var(--home-deck-h, 86px);
+      height: var(--home-deck-h, 84px);
       touch-action: pan-x;
     }
     .viewport-mobile #tab-discover.discover-home-locked .deck-card {
-      height: var(--home-deck-card-h, 68px);
-      padding: 10px 14px;
+      height: var(--home-deck-card-h, 66px);
+      padding: 9px 13px;
     }
     .viewport-mobile #tab-discover.discover-home-locked .mobile-only-brief {
       flex: 1 1 0%;
@@ -530,7 +582,7 @@
       display: flex !important;
       flex-direction: column;
       overflow: hidden;
-      padding: 11px 14px;
+      padding: var(--home-brief-py, 10px) var(--home-card-px, 13px);
     }
     .viewport-mobile #tab-discover.discover-home-locked #brief-widget-list {
       flex: 1 1 0%;
@@ -539,6 +591,11 @@
       flex-direction: column;
       justify-content: space-evenly;
       overflow: hidden;
+    }
+
+    /* Fluid Desktop Container Scaling (Smoothly Adapts Across Laptop, Ultrawide, Tablet) */
+    .viewport-desktop .max-w-4xl {
+      max-width: min(920px, 92vw);
     }
 
     /* Overlay Box Covering Lower Home Stage (Photo/File Wine Checklist — Vertically Scrollable Inside Box) */
@@ -564,7 +621,7 @@
     .viewport-desktop .menu-overlay-panel {
       position: relative;
       inset: auto;
-      max-height: 340px;
+      max-height: min(360px, 44vh);
       margin-bottom: 16px;
     }
     .menu-overlay-list {
@@ -1074,7 +1131,7 @@
     #app-shell[data-theme="dark"] .divide-\[\#E6DFD5\] > :not([hidden]) ~ :not([hidden]),
     #app-shell[data-theme="dark"] .divide-\[\#E6DFD5\]\/70 > :not([hidden]) ~ :not([hidden]) { border-color: rgba(216, 184, 132, 0.14) !important; }
 
-    /* Standalone Real-Device PWA Shell (100dvh locked viewport; Light B + Dark C) */
+    /* Standalone Real-Device PWA Shell (100dvh locked viewport; Fluid Any-Screen Adaptive) */
     html, body {
       height: 100%;
       height: 100dvh;
@@ -1154,9 +1211,10 @@
       <!-- Real Phone Device Model + Zoom Controls (Mobile Mode Only) -->
       <div id="phone-controls" class="flex items-center gap-1.5">
         <div class="flex items-center gap-0.5 bg-[#2A2522] p-0.5 rounded-lg">
-          <button id="btn-dev-18pro" onclick="setPhoneDevice('18pro')" class="px-2 py-1 rounded-md text-[11px] font-medium bg-[#3D3631] text-[#F8F6F2] whitespace-nowrap cursor-pointer">18 Pro</button>
-          <button id="btn-dev-18promax" onclick="setPhoneDevice('18promax')" class="px-2 py-1 rounded-md text-[11px] text-[#C7BEB4] hover:text-white whitespace-nowrap cursor-pointer">18 Pro Max</button>
+          <button id="btn-dev-compact" onclick="setPhoneDevice('compact')" class="px-2 py-1 rounded-md text-[11px] text-[#C7BEB4] hover:text-white whitespace-nowrap cursor-pointer">小屏</button>
           <button id="btn-dev-16std" onclick="setPhoneDevice('16std')" class="px-2 py-1 rounded-md text-[11px] text-[#C7BEB4] hover:text-white whitespace-nowrap cursor-pointer">6.1"</button>
+          <button id="btn-dev-18pro" onclick="setPhoneDevice('18pro')" class="px-2 py-1 rounded-md text-[11px] font-medium bg-[#3D3631] text-[#F8F6F2] whitespace-nowrap cursor-pointer">18 Pro</button>
+          <button id="btn-dev-18promax" onclick="setPhoneDevice('18promax')" class="px-2 py-1 rounded-md text-[11px] text-[#C7BEB4] hover:text-white whitespace-nowrap cursor-pointer">Pro Max</button>
         </div>
         <button id="btn-phone-zoom" onclick="togglePhoneZoom()" title="切换自适应缩放 / 1:1 真实像素" class="px-2 py-1 rounded-lg bg-[#2A2522] text-[11px] text-[#C7BEB4] hover:text-white tabular-nums whitespace-nowrap cursor-pointer">自适应</button>
       </div>
@@ -1352,14 +1410,28 @@
                       <div id="discover-lower-stage" class="flex flex-col gap-4">
                         <!-- Overlay Box Covering Lower Home Space (Internally Vertically Scrollable Wine Checklist) -->
                         <section id="large-menu-panel" class="hidden menu-overlay-panel p-3.5 animate-drop">
-                          <div class="shrink-0 flex items-center justify-between gap-2 border-b border-[#E6DFD5] pb-2.5">
-                            <span id="preview-title-label" class="editorial-label text-[#AE8B54] whitespace-nowrap">已识别 5 款</span>
-                            <div class="flex items-center gap-1.5 shrink-0">
-                              <button onclick="selectCoreOnly()" class="btn-subtle">仅选名庄</button>
-                              <button onclick="confirmLargeMenu()" class="btn-primary">开始核查</button>
-                              <button onclick="closeMenuPreview()" title="收起识别列表" aria-label="收起识别列表" class="w-7 h-7 rounded-full inline-flex items-center justify-center text-[#6B635B] hover:text-[#1C1917] hover:bg-[#F1ECE4] transition-colors cursor-pointer shrink-0">
+                          <div class="shrink-0 border-b border-[#E6DFD5] pb-2.5 space-y-2">
+                            <!-- Row 1: Recognition Summary + Live Selected Count + Close -->
+                            <div class="flex items-center justify-between gap-2">
+                              <div class="flex items-center gap-2 min-w-0">
+                                <span id="preview-title-label" class="editorial-label text-[#AE8B54] whitespace-nowrap">已识别 5 款</span>
+                                <span id="preview-selected-count" class="text-[11px] tabular-nums text-[#6B635B] whitespace-nowrap">已选 5 款</span>
+                              </div>
+                              <button onclick="closeMenuPreview()" title="收起识别列表" aria-label="收起识别列表" class="w-6 h-6 rounded-full inline-flex items-center justify-center text-[#6B635B] hover:text-[#1C1917] hover:bg-[#F1ECE4] transition-colors cursor-pointer shrink-0">
                                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
                               </button>
+                            </div>
+
+                            <!-- Row 2: Selection Controls (Select All/None + Core Only) | Primary Audit CTA -->
+                            <div class="flex items-center justify-between gap-2">
+                              <div class="flex items-center gap-1.5 min-w-0">
+                                <button id="btn-toggle-select-all" onclick="toggleSelectAllWines()" class="btn-subtle">
+                                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+                                  <span id="btn-toggle-select-all-label">全不选</span>
+                                </button>
+                                <button onclick="selectCoreOnly()" class="btn-subtle">仅选名庄</button>
+                              </div>
+                              <button id="btn-confirm-menu" onclick="confirmLargeMenu()" class="btn-primary">开始核查</button>
                             </div>
                           </div>
                           <div id="large-menu-list" class="menu-overlay-list divide-y divide-[#E6DFD5] pt-0.5 no-scrollbar"></div>
@@ -1677,6 +1749,9 @@
 
           <!-- Toast (Contained Inside Phone Screen in Mobile Mode) -->
           <div id="toast" class="hidden fixed bottom-6 left-1/2 -translate-x-1/2 z-50 bg-[#1C1917] text-[#F8F6F2] px-4 py-2 rounded-full text-xs whitespace-nowrap shadow-lg animate-in"></div>
+
+          <!-- Progressive Auto-Fade Floating Scroll Thumb (Zero Track; Appears ONLY During Active Scroll) -->
+          <div id="bos-float-thumb" class="bos-float-thumb" aria-hidden="true"></div>
         </div>
       </div>
     </div>
@@ -1935,9 +2010,10 @@
     };
 
     const PHONE_DEVICES = {
+      compact: { name: "小屏手机", inch: '4.7–5.4"', w: 375, h: 667, radius: 34, islandW: 100 },
+      "16std": { name: "iPhone 标准屏", inch: '6.1"', w: 393, h: 852, radius: 46, islandW: 114 },
       "18pro": { name: "iPhone 18 Pro", inch: '6.3"', w: 402, h: 874, radius: 48, islandW: 118 },
       "18promax": { name: "iPhone 18 Pro Max", inch: '6.9"', w: 440, h: 956, radius: 52, islandW: 124 },
-      "16std": { name: "iPhone 标准屏", inch: '6.1"', w: 393, h: 852, radius: 46, islandW: 114 },
     };
 
     let state = {
@@ -2171,6 +2247,9 @@
       adaptMobileHomeLayout();
     }
 
+    function clamp01(v) { return Math.max(0, Math.min(1, v)); }
+    function lerp(a, b, t) { return a + (b - a) * clamp01(t); }
+
     function adaptMobileHomeLayout() {
       const shell = document.getElementById("app-shell");
       if (!shell || state.viewport !== "mobile") {
@@ -2180,32 +2259,113 @@
       const h = shell.clientHeight || window.innerHeight;
       const w = shell.clientWidth || window.innerWidth;
 
-      // Adapt vertical density across compact (<760px, e.g. Safari URL bar open), 6.1" (852px), 18 Pro (874px), and 18 Pro Max (956px)
-      const isCompact = h < 760;
-      const isStd = h >= 760 && h < 865;
-      const isTall = h >= 910;
+      // Continuous fluid interpolation across ANY real screen size (from 360x620 compact/Safari-bar to 440x956 Pro Max)
+      const tH = clamp01((h - 620) / (956 - 620));
+      const tW = clamp01((w - 355) / (440 - 355));
+      const tType = Math.min(tW, tH);
 
-      shell.style.setProperty("--home-gap", isCompact ? "8px" : isStd ? "10px" : isTall ? "15px" : "12px");
-      shell.style.setProperty("--home-ta-h", isCompact ? "52px" : isStd ? "62px" : isTall ? "82px" : "68px");
-      shell.style.setProperty("--home-deck-h", isCompact ? "76px" : isStd ? "82px" : isTall ? "90px" : "86px");
-      shell.style.setProperty("--home-deck-card-h", isCompact ? "62px" : isStd ? "66px" : isTall ? "72px" : "68px");
-      shell.style.setProperty("--home-head-py", isCompact ? "8px" : isTall ? "12px" : "10px");
-      shell.style.setProperty("--home-title-en", w < 385 || isCompact ? "1.62rem" : isTall ? "2.02rem" : "1.82rem");
-      shell.style.setProperty("--home-title-cn", w < 385 || isCompact ? "1.22rem" : isTall ? "1.52rem" : "1.38rem");
+      shell.style.setProperty("--home-px", `${Math.round(lerp(12, 18, tW))}px`);
+      shell.style.setProperty("--home-gap", `${Math.round(lerp(6, 15, tH))}px`);
+      shell.style.setProperty("--home-head-py", `${Math.round(lerp(6, 12, tH))}px`);
+      shell.style.setProperty("--home-head-gap", `${Math.round(lerp(5, 10, tH))}px`);
+      shell.style.setProperty("--home-card-py", `${Math.round(lerp(8, 13, tH))}px`);
+      shell.style.setProperty("--home-card-px", `${Math.round(lerp(11, 15, tW))}px`);
+      shell.style.setProperty("--home-ta-h", `${Math.round(lerp(44, 82, tH))}px`);
+      shell.style.setProperty("--home-deck-h", `${Math.round(lerp(68, 90, tH))}px`);
+      shell.style.setProperty("--home-deck-card-h", `${Math.round(lerp(56, 72, tH))}px`);
+      shell.style.setProperty("--home-brief-py", `${Math.round(lerp(7, 13, tH))}px`);
+      shell.style.setProperty("--home-title-en", `${lerp(1.42, 2.02, tType).toFixed(2)}rem`);
+      shell.style.setProperty("--home-title-cn", `${lerp(1.12, 1.52, tType).toFixed(2)}rem`);
 
       requestAnimationFrame(() => {
         const listEl = document.getElementById("brief-widget-list");
         if (!listEl) return;
         const availH = listEl.clientHeight;
         if (availH <= 0) {
-          renderBriefWidget(isCompact ? 2 : isTall ? 4 : 3);
+          renderBriefWidget(tH < 0.25 ? 2 : tH > 0.8 ? 4 : 3);
           return;
         }
-        // Each brief row comfortably takes ~42px; fit exact whole rows with zero clipping
-        const maxItems = Math.max(2, Math.min(4, Math.floor(availH / 42)));
+        // Fit exact whole headline rows without ever clipping a row vertically
+        const rowUnit = availH < 100 ? 32 : 38;
+        const maxItems = Math.max(1, Math.min(4, Math.floor(availH / rowUnit)));
         renderBriefWidget(maxItems);
       });
     }
+
+    // Progressive Auto-Fade Overlay Scrollbar Thumb (No Track; Fades In on Scroll, Fades Out on Idle)
+    let _thumbFadeTimer = null;
+    function showProgressiveScrollThumb(scroller) {
+      const thumb = document.getElementById("bos-float-thumb");
+      const shell = document.getElementById("app-shell");
+      if (!thumb || !shell || !scroller) return;
+
+      const scrollH = scroller.scrollHeight;
+      const clientH = scroller.clientHeight;
+      if (scrollH <= clientH + 2) {
+        thumb.classList.remove("is-visible");
+        return;
+      }
+
+      const rect = scroller.getBoundingClientRect();
+      const pad = 6;
+      const scale = state.viewport === "mobile" ? (state.phoneScale || 1) : 1;
+
+      if (state.viewport === "mobile") {
+        const shellRect = shell.getBoundingClientRect();
+        const localTop = (rect.top - shellRect.top) / scale;
+        const localLeft = (rect.right - shellRect.left) / scale - 6.5;
+        const localH = rect.height / scale;
+        const trackH = Math.max(24, localH - pad * 2);
+        const thumbH = Math.max(26, Math.round((clientH / scrollH) * trackH));
+        const maxTravel = Math.max(0, trackH - thumbH);
+        const ratio = scroller.scrollTop / Math.max(1, scrollH - clientH);
+
+        thumb.style.top = `${Math.round(localTop + pad + ratio * maxTravel)}px`;
+        thumb.style.left = `${Math.round(localLeft)}px`;
+        thumb.style.right = "auto";
+        thumb.style.height = `${thumbH}px`;
+      } else {
+        const trackH = Math.max(24, rect.height - pad * 2);
+        const thumbH = Math.max(30, Math.round((clientH / scrollH) * trackH));
+        const maxTravel = Math.max(0, trackH - thumbH);
+        const ratio = scroller.scrollTop / Math.max(1, scrollH - clientH);
+
+        thumb.style.top = `${Math.round(rect.top + pad + ratio * maxTravel)}px`;
+        thumb.style.left = `${Math.round(rect.right - 7)}px`;
+        thumb.style.right = "auto";
+        thumb.style.height = `${thumbH}px`;
+      }
+
+      thumb.classList.add("is-visible");
+      clearTimeout(_thumbFadeTimer);
+      _thumbFadeTimer = setTimeout(() => {
+        thumb.classList.remove("is-visible");
+      }, 650);
+    }
+
+    function bindProgressiveScrollbars() {
+      document.querySelectorAll(".tab-scroll-body, .menu-overlay-list, .bos-modal-sheet").forEach((el) => {
+        if (el.dataset.bosScrollBound === "1") return;
+        el.dataset.bosScrollBound = "1";
+        el.addEventListener("scroll", () => showProgressiveScrollThumb(el), { passive: true });
+      });
+    }
+
+    // Live adaptation on real-device ResizeObserver & iOS visualViewport changes
+    try {
+      if (window.ResizeObserver) {
+        const ro = new ResizeObserver(() => {
+          if (state.viewport === "mobile" && state.tab === "discover") adaptMobileHomeLayout();
+        });
+        const shellEl = document.getElementById("app-shell");
+        if (shellEl) ro.observe(shellEl);
+      }
+      if (window.visualViewport) {
+        window.visualViewport.addEventListener("resize", () => {
+          if (state.viewport === "mobile") adaptMobileHomeLayout();
+        });
+      }
+    } catch (_) {}
 
     function setPhoneDevice(devId) {
       if (!PHONE_DEVICES[devId]) return;
@@ -2710,7 +2870,7 @@
         .map(
           (it) => `
           <label class="preview-row text-sm cursor-pointer">
-            <input type="checkbox" class="lm-chk accent-[#6E2634]" data-id="${it.id}" data-core="${it.core ? "1" : "0"}" ${it.checked ? "checked" : ""} />
+            <input type="checkbox" onchange="syncMenuSelectionUI()" class="lm-chk accent-[#6E2634]" data-id="${it.id}" data-core="${it.core ? "1" : "0"}" ${it.checked ? "checked" : ""} />
             <span class="font-editorial text-base line-1" title="${it.name}">${it.name}</span>
             <span class="tabular-nums text-xs text-[#6B635B] text-right whitespace-nowrap">${it.vintage}</span>
             <span class="text-[11px] text-right whitespace-nowrap ${it.core ? "text-[#AE8B54]" : "text-[#6B635B]"}">${it.core ? "精品名庄" : "基础款"}</span>
@@ -2718,10 +2878,40 @@
         )
         .join("");
       listEl.scrollTop = 0;
+      syncMenuSelectionUI();
+    }
+
+    function syncMenuSelectionUI() {
+      const boxes = Array.from(document.querySelectorAll(".lm-chk"));
+      const total = boxes.length;
+      const checked = boxes.filter((el) => el.checked).length;
+      const allSelected = total > 0 && checked === total;
+
+      const countEl = document.getElementById("preview-selected-count");
+      if (countEl) countEl.textContent = `已选 ${checked} 款`;
+
+      const toggleBtn = document.getElementById("btn-toggle-select-all");
+      const toggleLabel = document.getElementById("btn-toggle-select-all-label");
+      if (toggleLabel) toggleLabel.textContent = allSelected ? "全不选" : "全选";
+      if (toggleBtn) toggleBtn.classList.toggle("btn-toggle-active", allSelected);
+
+      const confirmBtn = document.getElementById("btn-confirm-menu");
+      if (confirmBtn) confirmBtn.disabled = checked === 0;
+    }
+
+    function toggleSelectAllWines() {
+      const boxes = Array.from(document.querySelectorAll(".lm-chk"));
+      if (!boxes.length) return;
+      const allSelected = boxes.every((el) => el.checked);
+      const nextState = !allSelected;
+      boxes.forEach((el) => { el.checked = nextState; });
+      syncMenuSelectionUI();
+      showToast(nextState ? `已全选 ${boxes.length} 款` : "已取消全选");
     }
 
     function selectCoreOnly() {
       document.querySelectorAll(".lm-chk").forEach((el) => { el.checked = el.dataset.core === "1"; });
+      syncMenuSelectionUI();
       showToast("已仅勾选精品名庄");
     }
 
@@ -2729,6 +2919,10 @@
       const checkedIds = new Set(
         Array.from(document.querySelectorAll(".lm-chk:checked")).map((el) => el.dataset.id)
       );
+      if (!checkedIds.size) {
+        showToast("请至少勾选 1 款酒");
+        return;
+      }
       const selectedWines = SAMPLE_WINES.filter((w) => checkedIds.has(w.id));
       closeMenuPreview();
       runOmniCheck(selectedWines.length ? selectedWines : SAMPLE_WINES, state.previewSourceLabel);
@@ -2927,11 +3121,11 @@
     }
 
     function renderBriefWidget(maxItems = 3) {
-      const count = Math.max(2, Math.min(EDITORIAL_FEED.length, maxItems));
+      const count = Math.max(1, Math.min(EDITORIAL_FEED.length, maxItems));
       document.getElementById("brief-widget-list").innerHTML = EDITORIAL_FEED.slice(0, count)
         .map(
           (f) => `
-        <button onclick="openArticleFromHome('${f.id}')" class="w-full py-1.5 flex items-center justify-between gap-2.5 text-left group cursor-pointer min-h-[34px]">
+        <button onclick="openArticleFromHome('${f.id}')" class="w-full py-1 flex items-center justify-between gap-2.5 text-left group cursor-pointer min-h-[28px]">
           <div class="flex items-center gap-2 min-w-0">
             <span class="text-[11px] font-medium text-[#AE8B54] whitespace-nowrap shrink-0">${f.shortTag}</span>
             <span class="text-xs text-[#1C1917] group-hover:text-[#6E2634] line-1 transition-colors">${f.title}</span>
@@ -3153,6 +3347,7 @@
       adaptMobileHomeLayout();
     });
     setTheme((() => { try { return localStorage.getItem("bottleos_theme") || "light"; } catch (_) { return "light"; } })(), true);
+    bindProgressiveScrollbars();
   </script>
 </body>
 </html>

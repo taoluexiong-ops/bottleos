@@ -1057,6 +1057,9 @@
     #app-shell[data-theme="dark"] .text-\[\#A6543E\] { color: #E2836B !important; }
     #app-shell[data-theme="dark"] .bg-white,
     #app-shell[data-theme="dark"] .bg-\[\#F8F6F2\] { background-color: #2B211B !important; }
+    #app-shell[data-theme="dark"] #ios-status-bar { background-color: rgba(26, 20, 17, 0.95) !important; }
+    #app-shell[data-theme="dark"] #app-header { background-color: rgba(26, 20, 17, 0.90) !important; }
+    #app-shell[data-theme="dark"] #mobile-bottom-nav { background-color: rgba(24, 18, 15, 0.92) !important; }
     #app-shell[data-theme="dark"] .bg-\[\#F1ECE4\],
     #app-shell[data-theme="dark"] .bg-\[\#F1ECE4\]\/85,
     #app-shell[data-theme="dark"] .bg-\[\#F1ECE4\]\/80 { background-color: rgba(48, 37, 30, 0.85) !important; }
@@ -2094,12 +2097,16 @@
         showToast(resolved === "dark" ? "已切换至深色 · 波尔多暗夜酒窖" : "已切换至浅色 · 香槟白垩");
       }
     }
+    window.setTheme = setTheme;
 
-    if (window.matchMedia) {
-      window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => {
-        if (state.themeMode === "system") setTheme("system", true);
-      });
-    }
+    try {
+      if (window.matchMedia) {
+        const mq = window.matchMedia("(prefers-color-scheme: dark)");
+        const onChange = () => { if (state.themeMode === "system") setTheme("system", true); };
+        if (mq.addEventListener) mq.addEventListener("change", onChange);
+        else if (mq.addListener) mq.addListener(onChange);
+      }
+    } catch (_) {}
 
     function applyPhoneLayout() {
       const stage = document.getElementById("device-stage");

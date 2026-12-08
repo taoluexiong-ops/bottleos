@@ -1541,6 +1541,17 @@
 
                       <div class="px-5 py-4 flex items-center justify-between gap-4">
                         <div class="min-w-0">
+                          <p class="text-sm font-medium line-1">当前所在地</p>
+                          <p id="profile-location-mode" class="text-xs text-[#6B635B] line-1 mt-0.5">手动指定 · 仅切换当地酒商与日历时区</p>
+                        </div>
+                        <div class="flex items-center gap-2 shrink-0">
+                          <span id="profile-country-display" class="text-sm font-medium tabular-nums">CN</span>
+                          <button onclick="autoDetectLocation()" class="btn-subtle">自动定位</button>
+                        </div>
+                      </div>
+
+                      <div class="px-5 py-4 flex items-center justify-between gap-4">
+                        <div class="min-w-0">
                           <p class="text-sm font-medium line-1">显示货币</p>
                           <p class="text-xs text-[#6B635B] line-1 mt-0.5">酒价核查按实时汇率统一折算</p>
                         </div>
@@ -1566,17 +1577,6 @@
                           <option value="dark">深色 · 暗夜酒窖</option>
                           <option value="system">跟随系统</option>
                         </select>
-                      </div>
-
-                      <div class="px-5 py-4 flex items-center justify-between gap-4">
-                        <div class="min-w-0">
-                          <p class="text-sm font-medium line-1">当前所在地</p>
-                          <p id="profile-location-mode" class="text-xs text-[#6B635B] line-1 mt-0.5">手动指定 · 仅切换当地酒商与日历时区</p>
-                        </div>
-                        <div class="flex items-center gap-2 shrink-0">
-                          <span id="profile-country-display" class="text-sm font-medium tabular-nums">CN</span>
-                          <button onclick="autoDetectLocation()" class="btn-subtle">自动定位</button>
-                        </div>
                       </div>
 
                       <div class="px-5 py-4 space-y-2">

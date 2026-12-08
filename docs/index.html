@@ -450,8 +450,8 @@
 
   <!-- BottleOS Application Shell -->
   <div id="app-shell" class="viewport-shell viewport-desktop flex flex-col">
-    <!-- Top Editorial Header (Single-line Horizontal) -->
-    <header class="sticky top-0 z-30 border-b border-[#E6DFD5]/90 bg-[#F8F6F2]/92 backdrop-blur-md">
+    <!-- Top Editorial Header (z-40 Opaque Canvas + iOS Safe Area) -->
+    <header class="fixed top-0 inset-x-0 z-40 border-b border-[#E6DFD5] bg-[#F8F6F2]" style="padding-top: env(safe-area-inset-top);">
       <div class="mx-auto max-w-4xl px-5 h-14 flex items-center justify-between gap-4">
         <button onclick="setTab('discover')" class="inline-flex items-center gap-1.5 shrink-0 cursor-pointer">
           <img id="brand-logo-img" src="data:image/png;base64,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" alt="BottleOS" width="38" height="38" class="w-[38px] h-[38px] object-contain shrink-0" />
@@ -470,12 +470,12 @@
     </header>
 
     <!-- Main Body -->
-    <main class="flex-1 mx-auto w-full max-w-4xl px-4 sm:px-5 pt-5 pb-28">
+    <main class="flex-1 mx-auto w-full max-w-4xl px-4 sm:px-5 pb-28" style="padding-top: calc(56px + env(safe-area-inset-top) + 18px);">
       <!-- ==================== TAB 1: DISCOVER / SEARCH ==================== -->
       <div id="tab-discover" class="relative space-y-5">
-        <!-- Single-Line Horizontal Utility Strip (Biodynamic Left | Compact Location Right Corner) -->
-        <div class="relative z-30">
-          <section class="flex items-center justify-between gap-2.5 px-3.5 py-2 rounded-full bg-[#F1ECE4]/92 border border-[#E6DFD5]">
+        <!-- Single-Line Horizontal Utility Strip (z-20: Scrolls Cleanly Behind Header z-40) -->
+        <div class="relative z-20">
+          <section class="flex items-center justify-between gap-2.5 px-3.5 py-2 rounded-full bg-[#F1ECE4] border border-[#E6DFD5]">
             <!-- Primary Left: Biodynamic Calendar Trigger -->
             <button onclick="toggleBiodynamic()" class="flex items-center gap-1.5 min-w-0 flex-1 text-left text-xs sm:text-sm text-[#1C1917] hover:opacity-75 transition-opacity cursor-pointer">
               <span id="bio-top-icon" class="shrink-0"></span>
@@ -504,8 +504,8 @@
             </div>
           </section>
 
-          <!-- Floating Progressive Frosted-Glass Biodynamic Overlay (With Wine 宜/忌 Guidance) -->
-          <section id="biodynamic-panel" class="hidden absolute left-0 right-0 top-[calc(100%+8px)] z-40 glass-dropdown p-4 space-y-3 animate-drop">
+          <!-- Floating Progressive Frosted-Glass Biodynamic Overlay (z-20: Above Content z-10, Below Header z-40) -->
+          <section id="biodynamic-panel" class="hidden absolute left-0 right-0 top-[calc(100%+8px)] z-20 glass-dropdown p-4 space-y-3 animate-drop">
             <div class="px-2 pb-2 border-b border-[#E6DFD5]/85 flex items-center justify-between gap-2">
               <span class="text-xs font-medium text-[#1C1917] whitespace-nowrap">未来 7 日生物动力日历</span>
               <span id="bio-tz" class="text-[11px] tabular-nums text-[#6B635B] whitespace-nowrap">Asia/Shanghai</span>
@@ -796,7 +796,7 @@
     </main>
 
     <!-- Mobile 4-Tab Bottom Bar -->
-    <nav id="mobile-bottom-nav" class="sm:hidden fixed bottom-0 inset-x-0 z-30 border-t border-[#E6DFD5] bg-[#F8F6F2]/94 backdrop-blur-md">
+    <nav id="mobile-bottom-nav" class="sm:hidden fixed bottom-0 inset-x-0 z-40 border-t border-[#E6DFD5] bg-[#F8F6F2]" style="padding-bottom: env(safe-area-inset-bottom);">
       <div class="grid grid-cols-4 h-16">
         <button onclick="setTab('discover')" data-mtab="discover" class="mnav-tab flex flex-col items-center justify-center gap-1 text-xs text-[#6E2634] cursor-pointer">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="10"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/></svg>
@@ -1333,11 +1333,24 @@
       showToast(`已定位至 ${detected}（显示货币保持 ${state.currency}）`);
     }
 
+    let bioOpenScrollY = 0;
+
     function toggleBiodynamic() {
       state.bioOpen = !state.bioOpen;
+      if (state.bioOpen) bioOpenScrollY = window.scrollY;
       document.getElementById("biodynamic-panel").classList.toggle("hidden", !state.bioOpen);
       document.getElementById("bio-chevron").style.transform = state.bioOpen ? "rotate(180deg)" : "rotate(0deg)";
     }
+
+    window.addEventListener(
+      "scroll",
+      () => {
+        if (state.bioOpen && Math.abs(window.scrollY - bioOpenScrollY) > 18) {
+          toggleBiodynamic();
+        }
+      },
+      { passive: true }
+    );
 
     let selectedBioIndex = 0;
 

@@ -18,7 +18,10 @@ export function AppShell({ children }: { children: ReactNode }) {
   return (
     <div className="min-h-screen flex flex-col bg-[var(--bg-canvas)] text-[var(--text-primary)]">
       {/* Desktop / Top Editorial Header */}
-      <header className="sticky top-0 z-20 border-b border-[var(--border-hairline)] bg-[var(--bg-canvas)]/95 backdrop-blur-sm">
+      <header
+        className="sticky top-0 z-40 border-b border-[var(--border-hairline)] bg-[var(--bg-canvas)]"
+        style={{ paddingTop: "env(safe-area-inset-top)" }}
+      >
         <div className="mx-auto max-w-4xl px-5 h-14 flex items-center justify-between">
           <Link href="/" className="inline-flex items-center gap-1.5">
             <img
@@ -59,9 +62,10 @@ export function AppShell({ children }: { children: ReactNode }) {
         {children}
       </main>
 
-      {/* Mobile 3-Tab Bottom Bar */}
+      {/* Mobile 4-Tab Bottom Bar */}
       <nav
-        className="sm:hidden fixed bottom-0 inset-x-0 z-20 border-t border-[var(--border-hairline)] bg-[var(--bg-canvas)]/95 backdrop-blur-sm"
+        className="sm:hidden fixed bottom-0 inset-x-0 z-40 border-t border-[var(--border-hairline)] bg-[var(--bg-canvas)]"
+        style={{ paddingBottom: "env(safe-area-inset-bottom)" }}
         aria-label="Mobile navigation"
       >
         <div className="grid grid-cols-4 h-16">

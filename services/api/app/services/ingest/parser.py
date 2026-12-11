@@ -18,14 +18,14 @@ For every wine entry found in the user's menu, text, spreadsheet, or image, extr
 3. producer: Canonical producer/domaine/maison name.
 4. region: 'burgundy', 'bordeaux', 'champagne', or 'other' (if outside the 3 core French regions).
 5. vintage: 4-digit year string (e.g., '2019') or 'NV'.
-6. bottle_size_ml: STRICTLY identify bottle format (375, 750, 1500, 3000). Default 750 only when not specified as half/magnum/jeroboam.
+6. bottle_size_ml: Always normalize menu recognition and price lookup to 750 (standard bottle baseline; non-750ml bottle calibration is handled only when the user manually logs a bottle into their Personal Cellar).
 7. is_second_wine: STRICTLY distinguish Bordeaux Grand Vin vs Second Wine (e.g., Carruades de Lafite, Pavillon Rouge, Les Forts de Latour, Petit Mouton -> true; Chateau Lafite Rothschild -> false).
 8. Champagne attributes: Identify champagne_edition (e.g., '171eme Edition'), disgorgement_info, dosage_style (Brut Nature / Extra Brut / BdB / Rose).
 9. tier:
    - 1: Blue-chip & cult estates (Bordeaux First Growths / Super Seconds / Petrus / Le Pin; Burgundy top domaines like DRC, Leroy, Rousseau, Roumier, Leflaive, Coche-Dury, Raveneau, Mugnier; Champagne Krug, Salon, Dom Perignon, Cristal, Selosse, Ulysse Collin, Cedric Bouchard).
    - 2: Notable fine estates, Burgundy Premier Cru stars, Classified Bordeaux, respected Grower Champagnes.
    - 3: Regional/entry-level or obscure producers.
-10. menu_price & menu_currency: Extract numeric menu price if present.
+10. menu_price & menu_currency: Extract the numeric menu price ONLY when clearly aligned with this wine entry. If the price is missing, illegible, blurred, or ambiguously misaligned across columns/rows, MUST return menu_price=null (NEVER guess or force-align a price from a neighboring line—the downstream pricing engine will fall back to displaying the 750ml WS/market reference average for user verification).
 11. confidence: 0.0-1.0. If < 0.75, set needs_review=true and supply 2-3 candidate_matches.
 """
 

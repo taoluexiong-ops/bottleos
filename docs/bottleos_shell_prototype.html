@@ -3715,6 +3715,101 @@
       bottom: calc(var(--home-nav-h, 52px) + max(18px, env(safe-area-inset-bottom, 12px)) + 10px);
     }
   </style>
+<style>
+    /* BottleOS · Dec 13 · wine identity and cellar controls */
+    #app-shell #archive-sheet [hidden],#app-shell #archive-pinned-controls [hidden]{display:none!important}
+    #app-shell .wine-heading {white-space:normal;overflow-wrap:anywhere;line-height:1.12}
+    .estate-main,.estate-place{display:block}
+    .estate-place{font-size:.83em;line-height:1.18;font-weight:400;letter-spacing:-.008em;margin-top:4px;color:var(--bos-ink);opacity:.87}
+    #btn-confirm-menu:disabled,#btn-submit-search:disabled{opacity:.44;cursor:default}
+    #arc-tools,.arc-row,.arc-meta,.arc-search-box,.price-line,#arc-save-row,.record-pair,#arc-filter-body{display:flex;align-items:center;gap:9px;min-width:0}
+    #arc-tools,.arc-row{justify-content:space-between}
+    #arc-tools .arc-search-box{flex:1;height:36px;background:var(--bos-surface);border:1px solid var(--bos-border);border-radius:30px;padding:0 12px;gap:8px;color:var(--bos-muted)}
+    #arc-tools .arc-search-box:focus-within{border-color:var(--bos-burgundy)}
+    #app-shell #arc-tools #archive-search{flex:1;width:0;min-width:0;border:0!important;background:transparent!important;outline:none;font-size:12px;color:var(--bos-ink);padding:0;height:32px;box-shadow:none}
+    #archive-search::placeholder{color:var(--bos-muted);opacity:.97}
+    #arc-tools button{cursor:pointer;white-space:nowrap;flex:none}
+    #arc-query-clear{font-size:18px;line-height:1;width:24px;height:30px}
+    #arc-filters-btn{height:36px;gap:6px;font-size:12px;padding-inline:14px;color:var(--bos-ink)}
+    #arc-filters-btn[aria-expanded=true],#arc-filters-btn.has-filters{border-color:var(--bos-burgundy);color:var(--bos-burgundy);background:var(--bos-elevated)}
+    #arc-filter-body{display:grid;grid-template-columns:repeat(3,minmax(0,1fr)) auto;gap:6px}
+    #arc-filter-body.only-two{grid-template-columns:repeat(2,minmax(0,1fr)) auto}
+    #arc-filter-body select{height:34px;width:100%;font-size:11.5px}
+    #arc-filter-clear{font-size:11px;white-space:nowrap;min-height:32px;padding:0 2px}
+    #record-form select,#arc-filter-body select{padding:0 21px 0 9px;border-radius:12px;border:1px solid var(--bos-border);color:var(--bos-ink);background-color:var(--bos-surface);background-position:right 6px center;min-width:0;max-width:100%;text-overflow:ellipsis}
+    #arc-filter-body select{border-radius:20px}
+    .viewport-mobile #archive-pinned-controls>div:first-child{gap:4px}
+    .viewport-mobile #archive-pinned-controls>div:first-child button{font-size:12px;white-space:nowrap}
+    .viewport-mobile #archive-pinned-controls .bio-view-seg button{padding-inline:10px!important}
+    #archive-sightings-badge{font-size:10.5px;overflow:hidden;text-overflow:ellipsis}
+    .arc-card{padding:15px 16px 12px}
+    .arc-card .wine-heading{font-size:21px;color:var(--bos-ink);margin-top:8px}
+    .arc-card .estate-place{font-size:16px}
+    .arc-meta{font-size:11px;line-height:1.5;color:var(--bos-muted);gap:6px;flex-wrap:wrap}
+    .arc-open{margin-top:8px;font-variant-numeric:tabular-nums}
+    .arc-cn,.arc-text,.arc-amount{font-size:11.5px;line-height:1.5;color:var(--bos-muted);margin-top:5px;overflow-wrap:anywhere}
+    .arc-amount,.arc-text{color:var(--bos-ink);font-size:12px}
+    .arc-text{margin-top:9px;white-space:pre-line}
+    .arc-amount,.arc-amount+.arc-cn{margin-top:0;font-variant-numeric:tabular-nums}
+    .arc-bottom{border-top:1px solid var(--bos-border);margin-top:12px;padding-top:9px}
+    #app-shell .arc-edit{white-space:nowrap;font-size:11.5px;min-height:32px;flex:none}
+    .record-state{flex:none;border:1px solid var(--bos-border);background:var(--bos-elevated);color:var(--bos-muted);font-size:11px;font-weight:500;line-height:1.45;padding:3px 9px;border-radius:20px;white-space:nowrap}
+    .record-state.rs-owned{color:var(--bos-burgundy);background:color-mix(in srgb,var(--bos-burgundy) 8%,transparent)}
+    .record-state.rs-tasted{color:var(--bos-value);background:color-mix(in srgb,var(--bos-value) 9%,transparent)}
+    .edit-top{padding-bottom:11px;border-bottom:1px solid var(--bos-border)}
+    #record-form{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;font-size:12px}
+    #record-form label,#record-form label>span{display:block;min-width:0}
+    #record-form label>span{font-size:11.5px;margin:0 0 5px 2px;color:var(--bos-muted)}
+    .record-pair>*{flex:1;min-width:0}
+    #arc-tasting .record-pair{margin-bottom:10px}
+    #arc-tasting .record-pair label:first-child{flex:1.25}
+    #record-form input,#record-form select,#record-form textarea{display:block;height:38px;min-width:0;width:100%;background-color:var(--bos-surface);color:var(--bos-ink);border:1px solid var(--bos-border);border-radius:12px;font-size:12px;outline-offset:2px;outline-color:var(--bos-burgundy)}
+    #record-form input,#record-form textarea{padding:8px 11px}
+    #record-form input[type=datetime-local]{padding:6px;font-size:11px}
+    #record-form textarea{height:60px;min-height:48px;resize:vertical}
+    #record-form #arc-money{width:99px;flex:none}
+    #record-form #arc-apply-menu{margin-top:6px;font-size:11px}
+    #record-form button{cursor:pointer}
+    #arc-states{background:var(--bos-elevated);border:1px solid var(--bos-border);padding:3px;display:grid;grid-template-columns:repeat(3,1fr);border-radius:22px}
+    #arc-states button{border-radius:22px;font-size:13px;height:33px;color:var(--bos-muted);font-weight:500}
+    #app-shell #arc-states button[aria-pressed=true]{background:var(--bos-ink);color:var(--bos-canvas);box-shadow:var(--bos-shadow)}
+    #record-tip{color:var(--bos-muted);font-size:11.5px;line-height:1.55;margin:-4px 2px 0}
+    #arc-import{font-size:12px;color:var(--bos-burgundy);border:1px dashed var(--bos-border);background:var(--bos-elevated);border-radius:12px;padding:8px}
+    #arc-existing{font-size:20px;line-height:1.2;overflow-wrap:anywhere}
+    #arc-alert{font-size:12px;color:var(--bos-caution)}
+    #arc-save-row{justify-content:flex-end;border-top:1px solid var(--bos-border);padding-top:12px}
+    #arc-save-row button{min-height:36px}
+    #app-shell[data-theme=dark] input[type=datetime-local]{color-scheme:dark}
+    #archive-pinned-controls{container-type:inline-size}
+    @container (max-width:356px){
+      #arc-filter-body:not(.only-two) {grid-template-columns:repeat(2,minmax(0,1fr))}
+      #arc-filter-body:not(.only-two) #arc-filter-clear{justify-self:end}
+    }
+    @container (max-width:329px){
+      #archive-pinned-controls>div:first-child #archive-add-btn{padding-inline:9px;font-size:11px}
+      #archive-pinned-controls .bio-view-seg button{font-size:11px!important;padding-inline:7px!important}
+    }
+    #record-form {container-type:inline-size}
+    #app-shell .arc-card .arc-cn{line-height:1.5}
+    #app-shell .arc-card .arc-meta .editorial-label{font-size:10.5px}
+    #app-shell #arc-tasting .record-pair label:first-child{flex:1.55}
+    @container (max-width:355px) {
+      #arc-filter-body:not(.only-two){grid-template-columns:repeat(2,minmax(0,1fr))}
+    }
+    @container (max-width:325px) {
+      #record-form #arc-tasting .record-pair{display:grid;grid-template-columns:minmax(0,1fr)}
+    }
+    #archive-sheet{display:flex;flex-direction:column;overflow:hidden}
+    #archive-sheet>.sheet-drag-zone,#archive-sheet>.edit-top,#archive-sheet>#arc-save-row{flex-shrink:0}
+    #archive-sheet #record-form{min-height:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding:3px 2px 5px;scroll-padding:10px;scrollbar-width:none}
+    #archive-sheet #record-form::-webkit-scrollbar{display:none}
+    #archive-sheet #arc-save-row{margin-top:8px}
+    #archive-sheet #record-form input:focus-visible,#archive-sheet #record-form textarea:focus-visible{outline:1.5px solid var(--bos-burgundy);outline-offset:0}
+    #arc-alert{margin:0;padding:6px 10px;border-radius:8px;background:var(--bos-elevated)}
+    #arc-tasting input[type=datetime-local]{-webkit-appearance:none}
+
+
+</style>
 </head>
 <body>
   <!-- External Design Review Console -->
@@ -4167,32 +4262,31 @@
                         <span id="archive-sightings-badge" class="hidden text-[11px] tabular-nums text-[#6B635B] whitespace-nowrap shrink-0"></span>
                       </div>
 
-                      <!-- Single-Line Horizontal Filter Strip (Shared Across 个人酒簿 & 识别记录) -->
-                      <div class="flex items-center justify-between gap-2 overflow-x-auto no-scrollbar">
-                        <div class="flex items-center gap-1.5 shrink-0">
-                          <div class="flex items-center gap-0.5 bg-[#F1ECE4]/85 p-1 rounded-full">
-                            <button onclick="setArchiveRegion('all')" data-areg="all" data-i18n="reg_all" class="areg-pill pill-tab pill-tab-active">全部</button>
-                            <button onclick="setArchiveRegion('burgundy')" data-areg="burgundy" data-i18n="reg_burgundy" class="areg-pill pill-tab">勃艮第</button>
-                            <button onclick="setArchiveRegion('bordeaux')" data-areg="bordeaux" data-i18n="reg_bordeaux" class="areg-pill pill-tab">波尔多</button>
-                            <button onclick="setArchiveRegion('champagne')" data-areg="champagne" data-i18n="reg_champagne" class="areg-pill pill-tab">香槟</button>
-                          </div>
-                          <select
-                            id="archive-vintage-filter"
-                            onchange="setArchiveVintage(this.value)"
-                            class="bos-select h-8 pl-3 rounded-full bg-white border border-[#E6DFD5] text-xs text-[#1C1917] tabular-nums shrink-0 focus:outline-none cursor-pointer"
-                          ></select>
+                      <div id="arc-tools">
+                        <div class="arc-search-box">
+                          <svg width="15" height="15" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><circle cx="8" cy="8" r="6"></circle><path d="M13 13l5 5"></path></svg>
+                          <input id="archive-search" data-i18n-placeholder="arc_search_cellar" placeholder="搜索酒庄、地块或笔记..." oninput="setFilter('query',this.value)" />
+                          <button id="arc-query-clear" aria-label="清除搜索" onclick="elBy('archive-search').value='';setFilter('query','');elBy('archive-search').focus()" hidden>×</button>
                         </div>
-
-                        <input
-                          id="archive-search"
-                          oninput="renderArchives()"
-                          placeholder="搜索酒庄、地块或笔记..."
-                          class="h-8 px-3 rounded-full bg-white border border-[#E6DFD5] text-xs text-[#1C1917] placeholder:text-[#6B635B] focus:outline-none focus:border-[#6E2634] w-40 shrink-0"
-                        />
+                        <button id="arc-filters-btn" type="button" class="btn-subtle" aria-controls="arc-filter-body" aria-expanded="false" onclick="setFilter('expanded',!archiveFilter().expanded)">
+                          <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 20 20" stroke-linecap="round"><path d="M2 6h4m4 0h8M2 14h8m4 0h4"></path><circle cx="8" cy="6" r="2"></circle><circle cx="12" cy="14" r="2"></circle></svg><span id="arc-filter-caption">筛选</span>
+                        </button>
+                      </div>
+                      <div id="arc-filter-body" hidden>
+                        <select id="archive-region-filter" class="bos-select" aria-label="产区" onchange="setFilter('region',this.value)">
+                          <option id="arc-region-all" value="all">全部产区</option>
+                          <option value="burgundy" data-i18n="reg_burgundy">勃艮第</option>
+                          <option value="bordeaux" data-i18n="reg_bordeaux">波尔多</option>
+                          <option value="champagne" data-i18n="reg_champagne">香槟</option>
+                        </select>
+                        <select id="archive-vintage-filter" class="bos-select" aria-label="年份" onchange="setFilter('vintage',this.value)"></select>
+                        <div id="arc-status-filter-wrap"><select class="bos-select" aria-label="酒簿状态" id="archive-status-filter" onchange="setFilter('status',this.value)"></select></div>
+                        <button id="arc-filter-clear" class="btn-text-muted" onclick="clearFilters()">清空条件</button>
                       </div>
                     </div>
                   </div>
                 </div>
+
 
                 <!-- Scrollable Archive Records / Sightings / Free Gate -->
                 <div id="archive-scroll-body" class="tab-scroll-body">
@@ -4365,29 +4459,43 @@
               <div class="sheet-drag-zone" title="向下滑动关闭">
                 <div class="ios-sheet-grabber"></div>
               </div>
-              <div class="flex items-center justify-between border-b border-[#E6DFD5] pb-2.5">
-                <h3 class="font-editorial text-2xl font-medium whitespace-nowrap">记录一瓶进酒簿</h3>
-                <button onclick="toggleArchiveModal(false)" class="btn-text-muted">关闭</button>
+              <div class="arc-row edit-top">
+                <h3 id="record-title" class="font-editorial text-2xl font-medium"></h3>
+                <button type="button" onclick="toggleArchiveModal(false)" class="btn-text-muted" id="arc-close">关闭</button>
               </div>
-
-              <div class="space-y-2.5">
-                <button onclick="fillSampleLabel()" class="w-full py-2 px-3 rounded-xl border border-dashed border-[#CFC5B7] bg-[#F1ECE4]/80 text-xs text-[#1C1917] hover:border-[#6E2634] transition-colors cursor-pointer line-1">
-                  模拟一键拍酒标自动识别（Leflaive Pucelles 2019）
-                </button>
-
-                <label class="block space-y-1">
-                  <span class="text-[11px] font-medium text-[#6B635B] block px-0.5">酒款名称与年份 <span class="font-normal opacity-75">（无年份自动归为 NV）</span></span>
-                  <input id="arc-name" placeholder="输入法文或中文酒名与年份..." class="w-full h-9 px-3 rounded-xl bg-white border border-[#E6DFD5] text-xs sm:text-sm focus:outline-none focus:border-[#6E2634]" />
-                </label>
-
-                <div class="grid grid-cols-2 gap-2.5">
-                  <label class="block space-y-1 min-w-0">
-                    <span class="text-[11px] font-medium text-[#6B635B] block px-0.5">开瓶时间</span>
-                    <input id="arc-date" type="datetime-local" value="2026-12-07T19:30" class="w-full h-9 px-2.5 rounded-xl bg-white border border-[#E6DFD5] text-xs tabular-nums focus:outline-none focus:border-[#6E2634]" />
-                  </label>
-                  <label class="block space-y-1 min-w-0">
-                    <span class="text-[11px] font-medium text-[#6B635B] block px-0.5">开瓶地点（时区）</span>
-                    <select id="arc-country" class="bos-select w-full h-9 px-2.5 rounded-xl bg-white border border-[#E6DFD5] text-xs focus:outline-none focus:border-[#6E2634] cursor-pointer">
+              <form id="record-form" onsubmit="event.preventDefault();saveNewArchive()" autocomplete="off">
+                <div id="arc-states" role="group"></div>
+                <p id="record-tip" aria-live="polite"></p>
+                <p id="arc-alert" role="alert" hidden></p>
+                <button type="button" id="arc-import" onclick="fillSampleLabel()"></button>
+                <label id="arc-name-label"><span></span><input id="arc-name" required maxlength="200"></label>
+                <div id="arc-existing" class="font-editorial"></div>
+                <div class="record-pair" id="arc-type-row">
+                  <label><span></span><select id="arc-region" class="bos-select">
+                    <option value="burgundy" data-i18n="reg_burgundy">勃艮第</option>
+                    <option value="bordeaux" data-i18n="reg_bordeaux">波尔多</option>
+                    <option value="champagne" data-i18n="reg_champagne">香槟</option>
+                  </select></label>
+                  <label><span></span><select id="arc-size" class="bos-select">
+                      <option value="375">375ml · 半瓶</option>
+                      <option value="750" selected>750ml · 标准瓶</option>
+                      <option value="1500">1500ml · Magnum</option>
+                      <option value="3000">3000ml · Double Mag</option>
+                      <option value="6000">6000ml · Impériale</option>
+                    </select></label>
+                </div>
+                <div id="arc-purchase">
+                  <label><span></span></label>
+                  <div class="price-line">
+                    <select id="arc-money" class="bos-select"></select>
+                    <input id="arc-price" type="number" inputmode="decimal" step="0.01" min="0.01" max="999999999999">
+                  </div>
+                  <button type="button" id="arc-apply-menu" class="btn-text-accent" onclick="applyMenuPrice()"></button>
+                </div>
+                <div id="arc-tasting">
+                  <div class="record-pair">
+                    <label><span></span><input id="arc-date" type="datetime-local" min="1990-01-01T00:00" max="2035-12-31T23:59"></label>
+                    <label><span></span><select class="bos-select" id="arc-country">
                       <option value="CN">CN · 中国 (UTC+8)</option>
                       <option value="HK">HK · 中国香港 (UTC+8)</option>
                       <option value="US">US · 美国 (UTC-5)</option>
@@ -4397,54 +4505,19 @@
                       <option value="CH">CH · 瑞士 (UTC+1)</option>
                       <option value="JP">JP · 日本 (UTC+9)</option>
                       <option value="SG">SG · 新加坡 (UTC+8)</option>
-                    </select>
-                  </label>
+                    </select></label>
+                  </div>
+                  <label><span></span><input type="number" id="arc-rating" min="0" max="100" step="any" inputmode="decimal" placeholder="0 – 100"></label>
                 </div>
-
-                <div class="grid grid-cols-2 gap-2.5">
-                  <label class="block space-y-1 min-w-0">
-                    <span class="text-[11px] font-medium text-[#6B635B] block px-0.5">入手价（<span id="arc-price-unit">CNY ¥</span> · 选填）</span>
-                    <input id="arc-price" type="number" inputmode="decimal" placeholder="输入单瓶入手金额" class="w-full h-9 px-3 rounded-xl bg-white border border-[#E6DFD5] text-xs tabular-nums focus:outline-none focus:border-[#6E2634]" />
-                  </label>
-                  <label class="block space-y-1 min-w-0">
-                    <span class="text-[11px] font-medium text-[#6B635B] block px-0.5">酒瓶容量（校准）</span>
-                    <select id="arc-size" aria-label="酒瓶容量校准" class="bos-select w-full h-9 px-2.5 rounded-xl bg-white border border-[#E6DFD5] text-xs tabular-nums focus:outline-none focus:border-[#6E2634] cursor-pointer">
-                      <option value="375">375ml · 半瓶</option>
-                      <option value="750" selected>750ml · 标准瓶</option>
-                      <option value="1500">1500ml · Magnum</option>
-                      <option value="3000">3000ml · Double Mag</option>
-                      <option value="6000">6000ml · Impériale</option>
-                    </select>
-                  </label>
+                <label><span></span><textarea id="arc-notes" rows="2" maxlength="3000"></textarea></label>
+              </form>
+              <div id="arc-save-row">
+                  <button type="button" onclick="toggleArchiveModal(false)" id="arc-cancel" class="btn-subtle">取消</button>
+                  <button type="submit" form="record-form" id="arc-save" class="btn-primary">保存进酒簿</button>
                 </div>
-
-                <div class="grid grid-cols-2 gap-2.5">
-                  <label class="block space-y-1 min-w-0">
-                    <span class="text-[11px] font-medium text-[#6B635B] block px-0.5">个人评分（0–100）</span>
-                    <input id="arc-rating" type="number" inputmode="numeric" min="0" max="100" placeholder="如 95" class="w-full h-9 px-3 rounded-xl bg-white border border-[#E6DFD5] text-xs tabular-nums focus:outline-none focus:border-[#6E2634]" />
-                  </label>
-                  <label class="block space-y-1 min-w-0">
-                    <span class="text-[11px] font-medium text-[#6B635B] block px-0.5">所属产区</span>
-                    <select id="arc-region" class="bos-select w-full h-9 px-2.5 rounded-xl bg-white border border-[#E6DFD5] text-xs focus:outline-none focus:border-[#6E2634] cursor-pointer">
-                      <option value="burgundy">勃艮第</option>
-                      <option value="bordeaux">波尔多</option>
-                      <option value="champagne">香槟</option>
-                    </select>
-                  </label>
-                </div>
-
-                <label class="block space-y-1">
-                  <span class="text-[11px] font-medium text-[#6B635B] block px-0.5">个人品饮笔记（选填）</span>
-                  <textarea id="arc-notes" rows="2" placeholder="记录香气、口感、醒酒时长或配餐感受..." class="w-full px-3 py-2 rounded-xl bg-white border border-[#E6DFD5] text-xs sm:text-sm focus:outline-none focus:border-[#6E2634]"></textarea>
-                </label>
-              </div>
-
-              <div class="flex justify-end gap-2 pt-2 border-t border-[#E6DFD5]">
-                <button onclick="toggleArchiveModal(false)" class="btn-subtle">取消</button>
-                <button onclick="saveNewArchive()" class="btn-primary">保存进酒簿</button>
-              </div>
             </div>
           </div>
+
 
           <!-- Edit Archive Opening Time & Location Sheet (Country + Year/Month/Day/Hour/Minute + Live Biodynamic Preview) -->
           <div id="edit-opening-modal" class="hidden bos-modal-backdrop bos-modal-nested">
@@ -4851,6 +4924,34 @@
         anomaly: false,
       },
     ];
+
+
+    const ESTATES = ["Domaine Leflaive","Domaine de la Romanée-Conti","Domaine Georges Roumier",
+      "Domaine Armand Rousseau","Champagne Salon","Krug","Château Margaux","Château Haut-Brion",
+      "Domaine Roulot","Egly-Ouriet"];
+    function wineHeading(w) {
+      const full = w.official_name_fr;
+      const estate = ESTATES.find(name => full.startsWith(name + " "));
+      if (!estate) return safeText(full);
+      return `<span class="estate-main">${estate}</span> <span class="estate-place">${safeText(full.slice(estate.length+1))}</span>`;
+    }
+    const FILE_EXAMPLES = [
+      ["margaux-2016","Château Margaux Grand Vin","玛歌酒庄 正牌","bordeaux","red","2016",1020,720,89],
+      ["haut-brion-blanc-2019","Château Haut-Brion Blanc Pessac-Léognan","侯伯王白葡萄酒","bordeaux","white","2019",1460,1120,91],
+      ["roulot-2020","Domaine Roulot Meursault Les Meix Chavaux","鲁洛酒庄 默尔索","burgundy","white","2020",520,420,88],
+      ["egly-nv","Egly-Ouriet Grand Cru Brut","埃格利 特级园香槟","champagne","sparkling","NV",165,128,85],
+      ["bourg-2022","Bourgogne Pinot Noir","勃艮第大区 黑皮诺","burgundy","red","2022",66,45,77]
+    ].map(([id,official_name_fr,display_name_cn,region,wine_color,vintage,menu_usd,market_usd,composite])=>({
+      id,official_name_fr,display_name_cn,region,wine_color,vintage,bottle_size_ml:750,
+      is_second_wine:false,core:id!=="bourg-2022",market_usd,menu_usd,composite,critic_scores:[],
+      ws_usd:market_usd,retail_usd:Math.round(market_usd*1.04),auction_usd:Math.round(market_usd*.96),
+      drink_status:"示例酒款",insights:"本款为文件酒单的演示样例，价格仅供预览。",biodynamic:"示例酒单",pairing:"",anomaly:false
+    }));
+    const MENU_CATALOG = [...SAMPLE_WINES, ...FILE_EXAMPLES];
+    function menuCount(n,selected=false){
+      if (state.lang==="en") return selected ? n+" selected" : n+(n===1?" wine":" wines");
+      return (selected ? "已选 " : "已识别 ").replace("选",state.lang==="zh-TW"?"選":"选").replace("识别",state.lang==="zh-TW"?"識別":"识别")+n+" 款";
+    }
 
     // Reusable Canonical Wine Profile Dossiers (Estate & Terroir · Vintage & Style · Sommelier Tasting Notes · Daily Biodynamic Verdict)
     const WINE_PROFILES = {
@@ -5376,13 +5477,27 @@
       recentHistory: [
         { id: "h1", label: "外滩法餐酒单", sub: "6 款 · 勃艮第 / 香槟 / 波尔多", time: "12/06 20:18", wines: SAMPLE_WINES },
         { id: "h2", label: "Krug Grande Cuvée 171", sub: "单酒核查 · 溢价 +29%", time: "12/05 19:42", wines: [SAMPLE_WINES[0]] },
-        { id: "h3", label: "香港酒商报价表.xlsx", sub: "18 款 · 已精选名庄", time: "12/03 14:10", wines: SAMPLE_WINES.slice(0, 3) },
+        { id: "h3", label: "香港酒商报价表.xlsx", sub: "3 款 · 已精选名庄", time: "12/03 14:10", wines: SAMPLE_WINES.slice(0, 3) },
       ],
-      archivedIds: new Set(["krug-171"]),
       editingArchiveId: null,
       editingPriceArchiveId: null,
       editingReturnToDetail: false,
       archives: [
+        // Design examples for the two pre-tasting states. No inferred personal scores.
+        {
+          id:"arc-demo-pending", status:"pending",
+          official_name_fr:"Domaine Roulot Meursault Les Meix Chavaux",display_name_cn:"鲁洛酒庄 默尔索",
+          region:"burgundy",wine_color:"white",vintage:"2018",bottle_size_ml:750,
+          consumed_country:null,consumed_at:null,bio_type:null,paid_usd:null,paid_currency:null,
+          source_menu_usd:null,market_usd:410,rating:null,critic_scores:[],notes:""
+        },
+        {
+          id:"arc-demo-owned", status:"owned",
+          official_name_fr:"Château Margaux Grand Vin",display_name_cn:"玛歌酒庄 正牌",
+          region:"bordeaux",wine_color:"red",vintage:"2015",bottle_size_ml:750,
+          consumed_country:null,consumed_at:null,bio_type:null,paid_usd:680,paid_currency:"USD",
+          source_menu_usd:null,market_usd:760,rating:null,critic_scores:[],notes:""
+        },
         {
           id: "arc-1",
           official_name_fr: "Krug Grande Cuvée 171ème Édition",
@@ -5743,7 +5858,8 @@
       if (searchEl) {
         searchEl.placeholder = state.archiveView === "sightings" ? t("arc_search_sightings") : t("arc_search_cellar");
       }
-      if (typeof populateArchiveVintages === "function") populateArchiveVintages();
+      renderArchives();
+      if (!document.getElementById("large-menu-panel").classList.contains("hidden")) syncMenuSelectionUI();
       if (typeof updateAnchorNote === "function") updateAnchorNote();
 
       if (!silent) {
@@ -6097,6 +6213,7 @@
     });
 
     function setTier(tier) {
+      if(tier==="free") closeMenuPreview();
       state.tier = tier;
       ["free", "beta", "pro"].forEach((t) => {
         const b = document.getElementById(`btn-tier-${t}`);
@@ -6132,7 +6249,7 @@
     function setTab(tab) {
       state.tab = tab;
       if (state.bioOpen) toggleBiodynamic();
-      if (tab !== "discover") closeMenuPreview();
+      // Keep the current checklist when switching tabs.
       ["discover", "journal", "archive", "profile"].forEach((t) => {
         document.getElementById(`tab-${t}`).classList.toggle("hidden", t !== tab);
       });
@@ -6596,7 +6713,7 @@
           <div class="deck-card deck-pos-${pos}" data-deck-pos="${pos}" data-history-id="${item.id}">
             <div class="flex items-center justify-between gap-3 h-full">
               <div class="min-w-0 flex-1 space-y-0.5">
-                <p class="text-sm font-medium text-[#1C1917] line-1">${item.label}</p>
+                <p class="text-sm font-medium text-[#1C1917] line-1">${safeText(item.label)}</p>
                 <p class="text-xs text-[#6B635B] line-1">${item.sub || `${item.wines.length} 款酒`}</p>
               </div>
               <div class="text-right shrink-0 flex items-center gap-2">
@@ -6829,51 +6946,26 @@
         return;
       }
       if (state.bioOpen) toggleBiodynamic(false);
-      if (kind === "camera" || kind === "photo") {
-        state.previewSourceLabel = "相机拍摄酒单";
-        renderMenuPreview("photo");
-        showToast("相机已识别 5 款，可在下方方框内勾选并滑动");
-      } else if (kind === "upload") {
-        state.previewSourceLabel = "上传图片酒单";
-        renderMenuPreview("photo");
-        showToast("图片已识别 5 款，可在下方方框内勾选并滑动");
-      } else {
-        state.previewSourceLabel = "Cellar_List_2026.xlsx";
-        renderMenuPreview("excel");
-        showToast("已识别 11 款，可在下方方框内上下滑动勾选");
-      }
+      const isFile = kind !== "camera" && kind !== "photo" && kind !== "upload";
+      state.previewSourceLabel = isFile ? "Cellar_List_2026.xlsx" : kind === "upload" ? "上传图片酒单" : "相机拍摄酒单";
+      renderMenuPreview(isFile ? "excel" : "photo");
+      showToast(menuCount(state.previewWines.length) + " · " + menuCount(document.querySelectorAll(".lm-chk:checked").length, true));
     }
 
     function closeMenuPreview() {
-      const panel = document.getElementById("large-menu-panel");
-      if (panel) panel.classList.add("hidden");
+      document.getElementById("large-menu-panel").classList.add("hidden");
+      document.getElementById("btn-submit-search").disabled=false;
     }
 
     function renderMenuPreview(kind) {
       const panel = document.getElementById("large-menu-panel");
       const listEl = document.getElementById("large-menu-list");
       panel.classList.remove("hidden");
-
-      const photoList = SAMPLE_WINES.map((w) => ({
-        id: w.id,
-        name: w.official_name_fr,
-        region: w.region,
-        wine_color: w.wine_color || inferWineColor(w.region, w.official_name_fr),
-        vintage: w.vintage,
-        core: !w.is_second_wine,
-        checked: !w.is_second_wine,
-      }));
-      const fileList = [
-        ...photoList,
-        { id: "margaux-2016", name: "Château Margaux Grand Vin", region: "bordeaux", wine_color: "red", vintage: "2016", core: true, checked: true },
-        { id: "haut-brion-blanc-2019", name: "Château Haut-Brion Blanc Pessac-Léognan", region: "bordeaux", wine_color: "white", vintage: "2019", core: true, checked: true },
-        { id: "roulot-2020", name: "Domaine Roulot Meursault Les Meix Chavaux", region: "burgundy", wine_color: "white", vintage: "2020", core: true, checked: true },
-        { id: "egly-nv", name: "Egly-Ouriet Grand Cru Brut", region: "champagne", wine_color: "sparkling", vintage: "NV", core: true, checked: true },
-        { id: "bourg-2022", name: "Bourgogne Pinot Noir", region: "burgundy", wine_color: "red", vintage: "2022", core: false, checked: false },
-      ];
-
-      const list = kind === "photo" ? photoList : fileList;
-      document.getElementById("preview-title-label").textContent = `已识别 ${list.length} 款`;
+      state.previewWines = kind === "photo" ? SAMPLE_WINES : MENU_CATALOG;
+      const list = state.previewWines.map(w => {
+        const core = w.core ?? !w.is_second_wine;
+        return {...w, name:w.official_name_fr,core,checked:core};
+      });
       listEl.innerHTML = list
         .map(
           (it) => `
@@ -6897,7 +6989,9 @@
       const allSelected = total > 0 && checked === total;
 
       const countEl = document.getElementById("preview-selected-count");
-      if (countEl) countEl.textContent = `已选 ${checked} 款`;
+      document.getElementById("preview-title-label").textContent=menuCount(total);
+      if (countEl) countEl.textContent=menuCount(checked,true);
+      document.getElementById("btn-submit-search").disabled = checked === 0;
 
       const toggleBtn = document.getElementById("btn-toggle-select-all");
       const toggleIcon = document.getElementById("btn-toggle-select-all-icon");
@@ -6913,7 +7007,10 @@
       }
 
       const confirmBtn = document.getElementById("btn-confirm-menu");
-      if (confirmBtn) confirmBtn.disabled = checked === 0;
+      if (confirmBtn) {
+        confirmBtn.disabled = checked === 0;
+        confirmBtn.textContent=t("btn_start_check")+" ("+checked+")";
+      }
     }
 
     function toggleSelectAllWines() {
@@ -6923,13 +7020,13 @@
       const nextState = !allSelected;
       boxes.forEach((el) => { el.checked = nextState; });
       syncMenuSelectionUI();
-      showToast(nextState ? `已全选 ${boxes.length} 款` : "已取消全选");
+      showToast(nextState ? menuCount(boxes.length,true) : ax("已取消全选","已取消全選","Selection cleared"));
     }
 
     function selectCoreOnly() {
       document.querySelectorAll(".lm-chk").forEach((el) => { el.checked = el.dataset.core === "1"; });
       syncMenuSelectionUI();
-      showToast("已仅勾选精品名庄");
+      showToast(menuCount(document.querySelectorAll(".lm-chk:checked").length,true));
     }
 
     function confirmLargeMenu() {
@@ -6940,9 +7037,9 @@
         showToast("请至少勾选 1 款酒");
         return;
       }
-      const selectedWines = SAMPLE_WINES.filter((w) => checkedIds.has(w.id));
+      const selectedWines = state.previewWines.filter((w) => checkedIds.has(w.id));
       closeMenuPreview();
-      runOmniCheck(selectedWines.length ? selectedWines : SAMPLE_WINES, state.previewSourceLabel);
+      runOmniCheck(selectedWines, state.previewSourceLabel);
     }
 
     // Canonical Merge Key for 识别记录: Estate+Climat (official_name_fr) + Vintage (750ml standard price baseline)
@@ -7006,8 +7103,15 @@
     }
 
     function runOmniCheck(customList, customLabel) {
+      if (!customList && !document.getElementById("large-menu-panel").classList.contains("hidden")) {
+        return confirmLargeMenu();
+      }
       closeMenuPreview();
       const txt = document.getElementById("omni-textarea").value.trim();
+      if (!customList && !txt) {
+        showToast(ax("请先输入酒名或选择酒单","請先輸入酒名或選擇酒單","Enter a wine or select a menu"));
+        return;
+      }
       if (!customList && state.tier === "free") {
         const v = validateFreeText(txt);
         if (!v.ok) { onOmniInput(); return; }
@@ -7045,7 +7149,7 @@
         .map((w, idx) => {
           const hasMenuPrice = Number(w.menu_usd) > 0;
           const prem = hasMenuPrice ? calcPremium(w.menu_usd, w.market_usd) : null;
-          const isArchived = state.archivedIds.has(w.id);
+          const isArchived = state.archives.some(a=>sightingKey(a)===sightingKey(w));
           const wColor = w.wine_color || inferWineColor(w.region, w.official_name_fr);
 
           return `
@@ -7060,8 +7164,8 @@
                   ${criticChipHtml(w.critic_scores)}
                   ${w.is_second_wine ? `<span class="text-[11px] font-medium text-[#A6543E] shrink-0">· 副牌</span>` : ""}
                 </div>
-                <h3 class="font-editorial text-xl sm:text-2xl font-medium text-[#1C1917] line-1" title="${w.official_name_fr}">
-                  ${w.official_name_fr}
+                <h3 class="font-editorial text-xl sm:text-2xl font-medium text-[#1C1917] wine-heading" title="${w.official_name_fr}">
+                  ${wineHeading(w)}
                 </h3>
                 <p class="text-xs text-[#6B635B] line-1">${w.display_name_cn} · ${w.drink_status}</p>
               </div>
@@ -7370,6 +7474,7 @@
 
     function openWineProfile(w, opts = {}) {
       if (!w) return;
+      const prevScroll=opts.preserveScroll?elBy("detail-sheet").scrollTop:0;
       const mode = opts.mode || "menu"; // "menu" | "daily" | "archive"
       const archiveRec = opts.archive || null;
       const c = COUNTRIES[state.country];
@@ -7379,7 +7484,7 @@
         ? [...w.critic_scores].sort((a, b) => b.score - a.score || (CRITIC_TIE_ORDER[a.src] || 99) - (CRITIC_TIE_ORDER[b.src] || 99))
         : [];
       const todayBio = getBioDayInfo(BIO_TODAY_ISO);
-      const isArchived = state.archivedIds.has(w.id);
+      const isArchived = state.archives.some(a=>sightingKey(a)===sightingKey(w));
 
       const sheet = document.getElementById("detail-sheet");
       if (sheet) {
@@ -7485,30 +7590,31 @@
           <div class="grid grid-cols-3 gap-2.5">
             <div class="bos-card kpi-metric-cell">
               <p class="editorial-label kpi-metric-label">个人评分</p>
-              <p class="kpi-metric-value tabular-nums text-base sm:text-lg font-medium text-[#AE8B54]">${archiveRec.rating ? `${archiveRec.rating} pts` : "—"}</p>
+              <p class="kpi-metric-value tabular-nums text-base sm:text-lg font-medium text-[#AE8B54]">${archiveRec.rating != null ? `${archiveRec.rating} pts` : "—"}</p>
             </div>
-            <button type="button" onclick="openEditPriceModal('${archiveRec.id}', true)" class="bos-card bos-card-clickable kpi-metric-cell cursor-pointer" title="点击手动调整入手价">
+            <button type="button" onclick="${recState(archiveRec)==='pending'?`editRecord('${archiveRec.id}',true,'owned')`:`openEditPriceModal('${archiveRec.id}', true)`}" class="bos-card bos-card-clickable kpi-metric-cell cursor-pointer" title="点击手动调整入手价">
               <p class="editorial-label kpi-metric-label">
                 <span>入手价</span>
                 <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" opacity="0.72" class="shrink-0"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/></svg>
               </p>
               <p class="kpi-metric-value tabular-nums text-base sm:text-lg font-medium">${archiveRec.paid_usd ? fmtMoney(archiveRec.paid_usd) : "待填写"}</p>
             </button>
-            <button type="button" onclick="openMarketSourceTip()" class="bos-card bos-card-clickable kpi-metric-cell cursor-pointer" title="查看 750ml 均价数据来源">
+            <button type="button" ${archiveRec.market_usd?"":"disabled"} onclick="openMarketSourceTip()" class="bos-card bos-card-clickable kpi-metric-cell cursor-pointer" title="查看 750ml 均价数据来源">
               <p class="editorial-label kpi-metric-label"><span>750ml 均价</span>${infoTipSvg}</p>
-              <p class="kpi-metric-value tabular-nums text-base sm:text-lg font-medium">${fmtMoney(archiveRec.market_usd)}</p>
+              <p class="kpi-metric-value tabular-nums text-base sm:text-lg font-medium">${archiveRec.market_usd?fmtMoney(archiveRec.market_usd):"—"}</p>
             </button>
           </div>
 
           <div class="bos-card px-4 py-3.5 space-y-2.5 text-xs">
-            <div class="flex items-center justify-between gap-2">
+            ${recordHeader(archiveRec)}
+            ${recState(archiveRec)==="tasted" && archiveRec.consumed_at ? `<div class="flex items-center justify-between gap-2">
               <span class="inline-flex items-center gap-1.5 text-[#6B635B] tabular-nums min-w-0">
                 ${bioSvg(archiveRec.bio_type)}
                 <span class="text-[#1C1917] font-medium shrink-0">${bioCnMap[archiveRec.bio_type] || "果日"}</span>
                 <span class="line-1">· ${openCtry.code} ${openCtry.labelCn} · ${archiveRec.consumed_at}</span>
               </span>
               <button onclick="openEditOpeningModal('${archiveRec.id}', true)" class="btn-subtle !h-7 !px-2.5 !text-[11px] shrink-0">调整开瓶</button>
-            </div>
+            </div>` : ""}
             <div class="flex items-center justify-between gap-2 pt-2.5 border-t border-[#E6DFD5]/70">
               <span class="text-[#6B635B] whitespace-nowrap">酒瓶容量校准</span>
               <select
@@ -7533,7 +7639,7 @@
                   : `<p class="text-[11px] text-[#6B635B] pt-2.5 border-t border-[#E6DFD5]/70">已校准为 ${curSize}ml（${sizeFactor}×750ml），录入入手价后将自动按 750ml 等价单价核对均价。</p>`
                 : ""
             }
-            ${archiveRec.notes ? `<p class="text-[#1C1917]/90 leading-relaxed pt-2.5 border-t border-[#E6DFD5]/70">${archiveRec.notes}</p>` : ""}
+            ${archiveRec.notes ? `<p class="text-[#1C1917]/90 leading-relaxed pt-2.5 border-t border-[#E6DFD5]/70">${safeText(archiveRec.notes)}</p>` : ""}
           </div>
 
           ${sStats ? `
@@ -7549,7 +7655,7 @@
                   <div class="py-2 flex items-center justify-between gap-3">
                     <div class="min-w-0 flex items-center gap-2">
                       <span class="tabular-nums text-[11px] text-[#6B635B] shrink-0">${en.date}</span>
-                      <span class="line-1 text-[#1C1917]/90">${en.source} · ${en.country}</span>
+                      <span class="line-1 text-[#1C1917]/90">${safeText(en.source)} · ${en.country}</span>
                     </div>
                     <div class="shrink-0 flex items-center gap-2 tabular-nums whitespace-nowrap">
                       <span class="font-medium text-[#1C1917]">${fmtMoney(en.menu_usd)}</span>
@@ -7593,7 +7699,7 @@
                     <div class="py-2.5 flex items-center justify-between gap-3">
                       <div class="min-w-0 flex items-center gap-2">
                         <span class="tabular-nums text-[11px] text-[#6B635B] shrink-0">${en.date}</span>
-                        <span class="line-1 text-[#1C1917]/90">${en.source} · ${en.country}</span>
+                        <span class="line-1 text-[#1C1917]/90">${safeText(en.source)} · ${en.country}</span>
                       </div>
                       <div class="shrink-0 flex items-center gap-2 tabular-nums whitespace-nowrap">
                         <span class="font-medium text-[#1C1917]">${fmtMoney(en.menu_usd)}</span>
@@ -7606,7 +7712,7 @@
         }
       }
 
-      const alreadyInCellar = state.archivedIds.has(w.id) || state.archives.some((a) => sightingKey(a) === sightingKey(w));
+      const alreadyInCellar = state.archives.some((a) => sightingKey(a) === sightingKey(w));
       const modeBadgeHtml = mode === "daily"
         ? `<span class="editorial-label text-[#AE8B54]">今日宜饮 · DAILY POUR</span>`
         : mode === "sighting" && opts.sightingGroup
@@ -7633,8 +7739,8 @@
                 <p class="editorial-label">${w.region} · ${w.vintage} · ${headerSizeLabel}</p>
                 ${criticChipHtml(w.critic_scores)}
               </div>
-              <h2 class="font-editorial text-2xl sm:text-3xl font-medium leading-snug">${w.official_name_fr}</h2>
-              <p class="text-xs text-[#6B635B] line-1">${w.display_name_cn}</p>
+              <h2 class="font-editorial text-2xl sm:text-3xl font-medium leading-snug" style="overflow-wrap:anywhere">${safeText(w.official_name_fr)}</h2>
+              <p class="text-xs text-[#6B635B] line-1">${safeText(w.display_name_cn)}</p>
             </div>
           </div>
         </div>
@@ -7657,7 +7763,7 @@
         <div class="bos-card p-4 space-y-2.5">
           <p class="editorial-label">酒庄与地块风土</p>
           ${renderTerroirMap(w, wColor)}
-          <p class="text-xs sm:text-sm leading-relaxed text-[#1C1917]/90">${prof.estate_terroir}</p>
+          <p class="text-xs sm:text-sm leading-relaxed text-[#1C1917]/90">${safeText(prof.estate_terroir)}</p>
         </div>
 
         <!-- Reusable Wine Profile Section 2: Vintage, Flavor & Style -->
@@ -7702,7 +7808,7 @@
           </button>
         </div>` : ""}
       `;
-      const prevScroll = opts.preserveScroll && sheet ? sheet.scrollTop : 0;
+      
       document.getElementById("detail-modal").classList.remove("hidden");
       if (sheet) {
         sheet.classList.remove("is-sheet-receded");
@@ -7711,7 +7817,7 @@
     }
 
     function openDetail(id) {
-      const w = SAMPLE_WINES.find((x) => x.id === id);
+      const w = state.activeWines.find(x=>x.id===id) || MENU_CATALOG.find(x=>x.id===id);
       if (!w) return;
       openWineProfile(w, { mode: "menu" });
     }
@@ -7723,8 +7829,8 @@
     function openArchiveDetail(arcId, opts = {}) {
       const a = state.archives.find((x) => x.id === arcId);
       if (!a) return;
-      const matched = [DAILY_PICK_WINE, ...SAMPLE_WINES].find(
-        (w) => w.official_name_fr.toLowerCase() === a.official_name_fr.toLowerCase()
+      const matched = [DAILY_PICK_WINE, ...MENU_CATALOG].find(
+        (w) => sightingKey(w) === sightingKey(a)
       );
       const merged = matched
         ? { ...matched, vintage: a.vintage, bottle_size_ml: a.bottle_size_ml || 750, critic_scores: a.critic_scores?.length ? a.critic_scores : matched.critic_scores }
@@ -7747,7 +7853,7 @@
       const rawKey = (() => { try { return decodeURIComponent(key); } catch (_) { return key; } })();
       const grp = state.wineSightings.find((g) => sightingKey(g) === rawKey || sightingKey(g) === key);
       if (!grp) return;
-      const matched = [DAILY_PICK_WINE, ...SAMPLE_WINES].find(
+      const matched = [DAILY_PICK_WINE, ...MENU_CATALOG].find(
         (w) => w.id === grp.wine_id || w.official_name_fr.toLowerCase() === grp.official_name_fr.toLowerCase()
       );
       const stats = getSightingStats(grp);
@@ -7867,7 +7973,7 @@
           critic_scores: grp.critic_scores || [],
         };
       } else {
-        w = [DAILY_PICK_WINE, ...SAMPLE_WINES].find((x) => x.id === rawId);
+        w = [DAILY_PICK_WINE, ...MENU_CATALOG].find((x) => x.id === rawId);
         if (!w && grp) {
           const st = getSightingStats(grp);
           w = {
@@ -7885,33 +7991,23 @@
         }
       }
       if (!w) return;
-      const already = state.archivedIds.has(w.id) || state.archives.some((a) => sightingKey(a) === sightingKey(w));
+      const already = state.archives.some((a) => sightingKey(a) === sightingKey(w));
       if (already) {
         showToast("该酒款已在你的个人酒簿中");
         return;
       }
-      state.archivedIds.add(w.id);
       state.archives.unshift({
-        id: "arc-" + Date.now(),
-        official_name_fr: w.official_name_fr,
-        display_name_cn: w.display_name_cn,
-        region: w.region,
-        wine_color: w.wine_color || inferWineColor(w.region, w.official_name_fr),
-        vintage: /^\d{4}$/.test(w.vintage) ? w.vintage : "NV",
-        bottle_size_ml: Number(w.bottle_size_ml) || 750,
-        consumed_country: state.country,
-        consumed_at: "2026-12-10 20:00",
-        bio_type: computeBioForOpening(state.country, 2026, 12, 10, 20, 0).type,
-        paid_usd: Number(w.menu_usd) > 0 ? w.menu_usd : 0,
-        paid_currency: state.currency,
-        market_usd: w.market_usd,
-        rating: 95,
-        critic_scores: w.critic_scores ? [...w.critic_scores] : [],
-        notes: rawId === DAILY_PICK_WINE.id ? "从「今日宜饮」精选一键收录进酒簿。" : "从酒单识别记录一键收录进酒簿。",
+        id:"arc-"+Date.now(),status:"pending",
+        official_name_fr:w.official_name_fr,display_name_cn:w.display_name_cn,region:w.region,
+        wine_color:w.wine_color || inferWineColor(w.region,w.official_name_fr),vintage:w.vintage||"NV",
+        bottle_size_ml:Number(w.bottle_size_ml)||750,
+        consumed_country:null,consumed_at:null,bio_type:null,paid_usd:null,paid_currency:null,
+        source_menu_usd:w.id===DAILY_PICK_WINE.id?null:(w.menu_usd||null),
+        market_usd:w.market_usd,rating:null,critic_scores:w.critic_scores||[],notes:""
       });
       renderWineCards();
       renderArchives();
-      showToast(`已收录《${w.display_name_cn}》进酒簿`);
+      showToast(ax("已收录进酒簿 · 待补充","已收錄進酒簿 · 待補充","Added to cellar · Pending"));
     }
 
     function renderBriefWidget(maxItems = 3) {
@@ -8176,48 +8272,111 @@
       if (sheet) sheet.scrollTop = 0;
     }
 
+    // The two archive views share controls, but retain their own searches and filters.
+    const elBy = id => document.getElementById(id);
+    const safeText = text => String(text ?? "").replace(/[&<>"']/g, c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+    const ax = (cn,tw,en) => state.lang==="en" ? en : state.lang==="zh-TW" ? tw : cn;
+    const statusKeys=["pending","owned","tasted"];
+    const statusName = key => ({
+      pending:ax("待补充","待補充","Pending"),owned:ax("已入手","已入手","Owned"),tasted:ax("已品饮","已品飲","Tasted")
+    })[key];
+    const recState = a => a.status || (a.consumed_at ? "tasted" : a.paid_usd ? "owned" : "pending");
+    function statusPill(a){return `<span class="record-state rs-${recState(a)}">${statusName(recState(a))}</span>`}
+    const filterBlank = () => ({region:"all",vintage:"all",status:"all",query:"",expanded:false});
+    const archiveFilters={cellar:filterBlank(),sightings:filterBlank()};
+    const archiveFilter=()=>archiveFilters[state.archiveView];
     function setArchiveView(view) {
       state.archiveView = view === "sightings" ? "sightings" : "cellar";
-      const segCellar = document.getElementById("arc-seg-cellar");
-      const segSightings = document.getElementById("arc-seg-sightings");
-      const addBtn = document.getElementById("archive-add-btn");
-      const badge = document.getElementById("archive-sightings-badge");
-      const searchEl = document.getElementById("archive-search");
-
-      const isSightings = state.archiveView === "sightings";
-      if (segCellar) {
-        segCellar.classList.toggle("is-active", !isSightings);
-        segCellar.setAttribute("aria-selected", !isSightings ? "true" : "false");
-      }
-      if (segSightings) {
-        segSightings.classList.toggle("is-active", isSightings);
-        segSightings.setAttribute("aria-selected", isSightings ? "true" : "false");
-      }
-      if (addBtn) addBtn.classList.toggle("hidden", isSightings);
-      if (badge) badge.classList.toggle("hidden", !isSightings);
-      if (searchEl) {
-        searchEl.placeholder = isSightings ? t("arc_search_sightings") : t("arc_search_cellar");
-      }
-
-      const scroller = document.getElementById("archive-scroll-body");
-      const header = document.querySelector("#tab-archive .tab-pinned-header");
-      if (scroller) scroller.scrollTop = 0;
-      if (header) header.classList.remove("is-scrolled");
+      const search=elBy("archive-search");
+      search.value=archiveFilter().query;
+      search.placeholder=t(state.archiveView==="cellar" ? "arc_search_cellar":"arc_search_sightings");
       renderArchives();
+      resetTabScroll("archive");
+    }
+    function setFilter(key,value) {
+      archiveFilter()[key]=value;
+      renderArchives();
+      if(key!=="expanded")resetTabScroll("archive");
+    }
+    function clearFilters(){
+      const showing=archiveFilter().expanded;
+      Object.assign(archiveFilter(),filterBlank(),{expanded:showing});
+      elBy("archive-search").value="";
+      renderArchives();
+      resetTabScroll("archive");
+    }
+    function syncArchiveFilters(){
+      const f=archiveFilter(), isCellar=state.archiveView==="cellar";
+      elBy("archive-region-filter").ariaLabel=ax("产区","產區","Region");
+      elBy("archive-vintage-filter").ariaLabel=ax("年份","年份","Vintage");
+      elBy("archive-status-filter").ariaLabel=ax("酒簿状态","酒簿狀態","Bottle status");
+      const count=[f.region,f.vintage,f.status].filter(x=>x!=="all").length;
+      const btn=elBy("arc-filters-btn");
+      btn.setAttribute("aria-expanded",String(f.expanded));
+      btn.classList.toggle("has-filters",count>0);
+      elBy("arc-filter-caption").textContent=ax("筛选","篩選","Filter")+(count?" · "+count:"");
+      elBy("arc-filter-body").hidden=!f.expanded;
+      elBy("arc-status-filter-wrap").hidden=!isCellar;
+      elBy("archive-status-filter").innerHTML=`<option value="all">${ax("全部状态","全部狀態","All states")}</option>`+
+        statusKeys.map(k=>`<option value="${k}">${statusName(k)}</option>`).join("");
+      elBy("archive-status-filter").value=f.status;
+      elBy("archive-region-filter").value=f.region;
+      elBy("arc-filter-clear").textContent=ax("清空条件","清空條件","Reset");
+      elBy("archive-search").setAttribute("aria-label",elBy("archive-search").placeholder);
+      elBy("arc-query-clear").hidden=!f.query;
+      elBy("arc-query-clear").ariaLabel=ax("清除搜索","清除搜尋","Clear search");
+      elBy("arc-region-all").textContent=ax("全部产区","全部產區","All regions");
+      elBy("arc-filter-body").classList.toggle("only-two",!isCellar);
+    }
+    function archiveEmpty(){
+      return `<div class="bos-card p-5 text-center text-sm text-[#6B635B]">${ax("没有符合条件的记录","沒有符合條件的記錄","No matching records")}<br><button class="btn-text-accent" style="margin-top:12px" onclick="clearFilters()">${ax("清空条件","清空條件","Reset")}</button></div>`;
+    }
+    function personalCard(a) {
+      const pending=recState(a)==="pending", tasted=recState(a)==="tasted";
+      const status=recState(a);
+      const action= pending ? ax("补充记录","補充記錄","Complete") : tasted ? ax("编辑记录","編輯記錄","Edit") : ax("记录品饮","記錄品飲","Log tasting");
+      const size=Number(a.bottle_size_ml)||750;
+      const footer = pending
+        ? (a.source_menu_usd ? ax("来源酒单价 ","來源酒單價 ","Menu ")+fmtMoney(a.source_menu_usd) : ax("尚未填写入手信息","尚未填寫入手資訊","No purchase details"))
+        : [a.paid_usd?ax("入手 ","入手 ","Paid ")+fmtMoney(a.paid_usd):ax("入手价待填写","入手價待填寫","Price not set"),
+            tasted ? (a.rating!=null?a.rating+" pts":ax("未评分","未評分","Unrated")) : size+"ml"].join(" · ");
+      const hist=getSightingStats(getSightingGroup(a));
+      const amounts= a.market_usd ? ["750ml "+ax("均价 ","均價 ","avg ")+fmtMoney(a.market_usd),
+        size!==750 && a.paid_usd ? ax("折750ml ","折750ml ","per 750ml ")+fmtMoney(a.paid_usd*750/size) :
+        hist ? ax("酒单均 ","酒單均 ","menu avg ")+fmtMoney(hist.avgUsd) : ""].filter(Boolean).join(" · ") : "";
+      return `<article class="bos-card bos-card-clickable arc-card" data-record="${a.id}" data-state="${status}" onclick="openArchiveDetail('${a.id}')">
+        <div class="arc-row">
+          <div class="arc-meta">${bottleSvg(a.region,a.wine_color,17)}<span class="editorial-label">${safeText(a.region)} · ${a.vintage}</span>${criticChipHtml(a.critic_scores)}</div>
+          ${statusPill(a)}
+        </div>
+        <h2 class="font-editorial wine-heading">${wineHeading(a)}</h2>
+        ${a.display_name_cn!==a.official_name_fr?`<p class="arc-cn">${safeText(a.display_name_cn)}</p>`:""}
+        ${tasted && a.consumed_at ? `<div class="arc-meta arc-open">${bioSvg(a.bio_type)} ${({fruit:"果日",flower:"花日",leaf:"叶日",root:"根日"})[a.bio_type]||""} · ${a.consumed_country} · ${a.consumed_at} · ${size}ml</div>` : ""}
+        ${a.notes?`<p class="arc-text line-2">${safeText(a.notes)}</p>`:""}
+        <div class="arc-row arc-bottom">
+          <div><p class="arc-amount">${footer}</p>${amounts ? `<p class="arc-cn">${amounts}</p>`:""}</div>
+          <button type="button" class="btn-text-accent arc-edit" onclick="event.stopPropagation(); editRecord('${a.id}',false,${status==="owned"?"'tasted'":"null"})">${action}　›</button>
+        </div>
+      </article>`;
+    }
+    function recordHeader(a){
+      return `<div class="arc-row">${statusPill(a)}
+         <button class="btn-text-accent arc-edit" id="arc-record-edit" onclick="editRecord('${a.id}',true)">${recState(a)==="pending"?ax("补充记录","補充記錄","Complete"):ax("编辑记录","編輯記錄","Edit")}　›</button></div>
+         ${a.source_menu_usd ? `<p class="arc-cn">${ax("来源酒单价","來源酒單價","Menu price")} ${fmtMoney(a.source_menu_usd)}</p>` : ""}`;
+    }
+    function saveArchiveSession(){
+      try{sessionStorage.setItem("bottleos_shell_1213",JSON.stringify({archives:state.archives,history:state.wineSightings}))}catch(_){}
+    }
+    function restoreArchiveSession(){
+      try{
+        const data=JSON.parse(sessionStorage.getItem("bottleos_shell_1213")||"null");
+        if(Array.isArray(data?.archives)&&Array.isArray(data?.history)){
+          state.archives=data.archives;
+          state.wineSightings=data.history;
+        }
+      }catch(_){}
     }
 
-    function setArchiveRegion(r) {
-      state.archiveRegion = r;
-      document.querySelectorAll(".areg-pill").forEach((el) => {
-        el.className = el.dataset.areg === r ? "areg-pill pill-tab pill-tab-active" : "areg-pill pill-tab";
-      });
-      renderArchives();
-    }
-
-    function setArchiveVintage(v) {
-      state.archiveVintage = v;
-      renderArchives();
-    }
 
     function populateArchiveVintages() {
       const sel = document.getElementById("archive-vintage-filter");
@@ -8234,8 +8393,15 @@
     }
 
     function renderArchives() {
+      const f=archiveFilter();
+      state.archiveRegion=f.region;
+      state.archiveVintage=f.vintage;
       populateArchiveVintages();
-      const q = (document.getElementById("archive-search")?.value || "").trim().toLowerCase();
+      f.vintage=state.archiveVintage;
+      syncArchiveFilters();
+      saveArchiveSession();
+      const normalizeSearch = value=>String(value||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase();
+      const q = normalizeSearch(f.query.trim());
       const isSightings = state.archiveView === "sightings";
       const totalSightingEntries = state.wineSightings.reduce((s, g) => s + (g.entries?.length || 0), 0);
 
@@ -8254,7 +8420,7 @@
       if (addBtn) addBtn.classList.toggle("hidden", isSightings);
       if (badge) {
         badge.classList.toggle("hidden", !isSightings);
-        badge.textContent = `${state.wineSightings.length} 款 · ${totalSightingEntries} 次`;
+        badge.textContent = state.lang==="en"?`${state.wineSightings.length} wines · ${totalSightingEntries} views`:`${state.wineSightings.length} 款 · ${totalSightingEntries} 次`;
       }
 
       const listEl = document.getElementById("archive-list");
@@ -8269,9 +8435,9 @@
             if (state.archiveRegion !== "all" && g.region !== state.archiveRegion) return false;
             if (state.archiveVintage !== "all" && normV !== state.archiveVintage) return false;
             if (q) {
-              const hitName = g.official_name_fr.toLowerCase().includes(q) || g.display_name_cn.toLowerCase().includes(q);
-              const hitSrc = (g.entries || []).some((e) => (e.source || "").toLowerCase().includes(q) || (e.country || "").toLowerCase().includes(q));
-              if (!hitName && !hitSrc) return false;
+              const hitName = normalizeSearch(g.official_name_fr).includes(q) || normalizeSearch(g.display_name_cn).includes(q);
+              const hitSrc = (g.entries || []).some((e) => normalizeSearch((e.source || "")).includes(q) || (e.country || "").toLowerCase().includes(q));
+              if (!hitName && !hitSrc && !normV.toLowerCase().includes(q)) return false;
             }
             return true;
           })
@@ -8279,6 +8445,8 @@
           .filter((item) => !!item.st)
           .sort((a, b) => String(b.st.latestDate).localeCompare(String(a.st.latestDate)));
 
+        const matches=filtered.reduce((n,it)=>n+it.st.count,0);
+        statsEl.textContent=state.lang==="en"?`${filtered.length} wines · ${matches} sightings`:`${filtered.length} 款 · ${matches} 次${ax("识别","識別","")} · 750ml 参考`;
         listEl.innerHTML = filtered.length
           ? filtered
               .map(({ g, st }, idx) => {
@@ -8286,7 +8454,7 @@
                 const encKey = encodeURIComponent(key);
                 const avgPrem = calcPremium(st.avgUsd, g.market_usd);
                 const wColor = g.wine_color || inferWineColor(g.region, g.official_name_fr);
-                const inCellar = state.archivedIds.has(g.wine_id) || state.archives.some((a) => sightingKey(a) === key);
+                const inCellar = state.archives.some((a) => sightingKey(a) === key);
 
                 return `
                   <article onclick="openSightingDetail('${encKey}')" class="bos-card bos-card-clickable p-4 sm:p-5 space-y-2.5 animate-in" style="animation-delay:${idx * 35}ms">
@@ -8326,7 +8494,7 @@
                   </article>`;
               })
               .join("")
-          : `<div class="bos-card p-8 text-center text-sm text-[#6B635B]">当前筛选条件下暂无识别记录</div>`;
+          : archiveEmpty();
         return;
       }
 
@@ -8335,71 +8503,17 @@
         const normV = /^\d{4}$/.test(String(a.vintage || "")) ? String(a.vintage) : "NV";
         if (state.archiveRegion !== "all" && a.region !== state.archiveRegion) return false;
         if (state.archiveVintage !== "all" && normV !== state.archiveVintage) return false;
-        if (q && !a.official_name_fr.toLowerCase().includes(q) && !a.display_name_cn.toLowerCase().includes(q) && !(a.notes || "").toLowerCase().includes(q)) return false;
+        if (f.status!=="all" && recState(a)!==f.status) return false;
+        if (q && !String(a.vintage).toLowerCase().includes(q) && !normalizeSearch(a.official_name_fr).includes(q) && !normalizeSearch(a.display_name_cn).includes(q) && !normalizeSearch((a.notes || "")).includes(q)) return false;
         return true;
       });
-      const avg = state.archives.length
-        ? (state.archives.reduce((s, a) => s + (a.rating || 0), 0) / state.archives.length).toFixed(1)
-        : "—";
-      statsEl.textContent = `已收录 ${state.archives.length} 瓶 · 均分 ${avg} pts`;
-
-      const bioCn = { fruit: "果日", flower: "花日", leaf: "叶日", root: "根日" };
-      listEl.innerHTML = filtered.length
-        ? filtered
-            .map((a) => {
-              const sStats = getSightingStats(getSightingGroup(a));
-              const sizeMl = Number(a.bottle_size_ml) || 750;
-              const sizeFactor = sizeMl / 750;
-              const paidPer750 = a.paid_usd ? a.paid_usd / sizeFactor : 0;
-              const shortDate = String(a.consumed_at || "").slice(5, 10);
-              return `
-              <article onclick="openArchiveDetail('${a.id}')" class="bos-card bos-card-clickable p-4 sm:p-5 space-y-2.5">
-                <div class="flex items-start justify-between gap-3">
-                  <div class="min-w-0 flex-1 space-y-1">
-                    <div class="flex items-center gap-1.5 overflow-hidden">
-                      ${bottleSvg(a.region, a.wine_color || inferWineColor(a.region, a.official_name_fr), 17)}
-                      <span class="editorial-label shrink-0">${a.region}</span>
-                      ${criticChipHtml(a.critic_scores)}
-                      ${sizeMl !== 750 ? `<span class="text-[11px] font-medium text-[#A6543E] shrink-0">· ${sizeMl}ml</span>` : ""}
-                      <span class="inline-flex items-center gap-1 text-xs text-[#6B635B] whitespace-nowrap shrink-0">${bioSvg(a.bio_type)} ${bioCn[a.bio_type] || "果日"}</span>
-                      <span class="tabular-nums text-[11px] text-[#6B635B] whitespace-nowrap shrink-0">· ${a.consumed_country || "CN"} ${shortDate}</span>
-                    </div>
-                    <h2 class="font-editorial text-xl sm:text-2xl font-medium line-1" title="${a.official_name_fr}">${a.official_name_fr}</h2>
-                    <p class="text-xs text-[#6B635B] line-1">${a.display_name_cn} · ${a.vintage}</p>
-                  </div>
-
-                  <div class="text-right shrink-0 pl-2 border-l border-[#E6DFD5]/70 space-y-0.5">
-                    ${a.rating ? `<p class="tabular-nums text-base sm:text-lg font-medium text-[#AE8B54] whitespace-nowrap">${a.rating} pts</p>` : ""}
-                    <p class="tabular-nums text-[11px] ${a.paid_usd ? "text-[#1C1917] font-medium" : "text-[#6B635B]"} whitespace-nowrap">
-                      ${a.paid_usd ? `入手 ${fmtMoney(a.paid_usd)}` : "入手 待填写"}
-                    </p>
-                  </div>
-                </div>
-
-                ${a.notes ? `<p class="text-xs sm:text-sm text-[#1C1917]/90 line-2 pt-2 border-t border-[#E6DFD5]/80">${a.notes}</p>` : ""}
-
-                <div class="flex items-center justify-between gap-2 pt-0.5 text-xs">
-                  <span class="tabular-nums text-[11px] text-[#6B635B] line-1 min-w-0">
-                    ${
-                      sizeMl !== 750 && paidPer750 > 0
-                        ? `750ml 均价 ${fmtMoney(a.market_usd)} · 折750ml入手 ${fmtMoney(paidPer750)}`
-                        : `750ml 均价 ${fmtMoney(a.market_usd)}${sStats ? ` · 酒单均 ${fmtMoney(sStats.avgUsd)}` : ""}`
-                    }
-                  </span>
-                  <div class="flex items-center gap-1.5 shrink-0">
-                    <button onclick="event.stopPropagation(); openEditPriceModal('${a.id}')" class="btn-text-accent !text-[11px]">改入手价</button>
-                    <span class="text-[#C7BEB4] text-[10px] select-none">·</span>
-                    <button onclick="event.stopPropagation(); openEditOpeningModal('${a.id}')" class="btn-text-muted !text-[11px]">调整开瓶</button>
-                    <svg class="card-chevron text-[#6B635B]" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>
-                  </div>
-                </div>
-              </article>`;
-            })
-            .join("")
-        : `<div class="bos-card p-8 text-center text-sm text-[#6B635B]">当前筛选条件下暂无酒簿记录</div>`;
+      const scored=filtered.filter(a=>recState(a)==="tasted"&&Number.isFinite(a.rating));
+      const avg=scored.length?(scored.reduce((v,a)=>v+a.rating,0)/scored.length).toFixed(1)+" pts":"—";
+      const n=filtered.length;
+      statsEl.textContent=ax(`共 ${n} 瓶 · 已评分 ${scored.length} 瓶 · 均分 ${avg}`,`共 ${n} 瓶 · 已評分 ${scored.length} 瓶 · 均分 ${avg}`,`${n} bottles · ${scored.length} rated · Avg ${avg}`);
+      listEl.innerHTML=filtered.length ? filtered.map(personalCard).join("") : archiveEmpty();
     }
 
-    // Timezone-Aware Biodynamic Calculation (Exact Local Wall Time + Country UTC Offset -> UTC Astronomical Window)
     function computeBioForOpening(countryCode, year, month, day, hour, minute) {
       const ctry = COUNTRIES[countryCode] || COUNTRIES.CN;
       const offsetH = typeof ctry.tzOffset === "number" ? ctry.tzOffset : 8;
@@ -8643,7 +8757,7 @@
           <div class="py-2 flex items-center justify-between gap-3">
             <span class="text-[#6B635B]">当前市场均价（750ml）</span>
             <span class="tabular-nums whitespace-nowrap flex items-center gap-2">
-              <span class="font-medium text-[#1C1917]">${fmtMoney(item.market_usd)}</span>
+              <span class="font-medium text-[#1C1917]">${item.market_usd ? fmtMoney(item.market_usd):"—"}</span>
               ${mktDiff ? `<span class="text-[11px] font-semibold ${mktDiff.color}">${isNonStd ? "折750ml " : ""}较市价 ${mktDiff.text}</span>` : ""}
             </span>
           </div>
@@ -8727,77 +8841,154 @@
       showToast(ml === 750 ? "已校准容量为 750ml 标准瓶" : `已校准为 ${ml}ml（比价将按 ${ml / 750}×750ml 自动折算）`);
     }
 
+    // A draft is separate from the saved bottle until the user confirms.
+    let draft=null;
     function toggleArchiveModal(open) {
-      const modal = document.getElementById("archive-modal");
-      const sheet = document.getElementById("archive-sheet");
-      if (open) {
-        const cSel = document.getElementById("arc-country");
-        if (cSel) cSel.value = state.country || "CN";
-        const sSel = document.getElementById("arc-size");
-        if (sSel) sSel.value = "750";
-        const cur = CURRENCIES[state.currency] || CURRENCIES.CNY;
-        const unitEl = document.getElementById("arc-price-unit");
-        if (unitEl) unitEl.textContent = `${cur.code} ${cur.sym.trim()}`;
-      }
-      if (sheet) {
-        sheet.classList.remove("is-sheet-dragging");
-        sheet.style.transform = "";
-        sheet.style.opacity = "";
-      }
-      if (modal) {
-        modal.style.background = "";
-        modal.classList.toggle("hidden", !open);
-      }
-      if (open && sheet) sheet.scrollTop = 0;
-      document.getElementById("app-surface").classList.toggle("shell-receded", open);
+      if (open) return editRecord(null);
+      const fromDetail=draft?.nested;
+      const modal=elBy("archive-modal"), sheet=elBy("archive-sheet");
+      modal.classList.add("hidden");
+      modal.classList.remove("is-nested-backdrop");
+      modal.style.background="";
+      sheet.classList.remove("is-sheet-dragging");
+      sheet.style.transform=sheet.style.opacity="";
+      elBy("detail-sheet").classList.remove("is-sheet-receded");
+      if (!fromDetail) elBy("app-surface").classList.remove("shell-receded");
+      elBy("record-form").reset();
+      draft=null;
     }
-
-    function fillSampleLabel() {
-      document.getElementById("arc-name").value = "Domaine Leflaive Puligny-Montrachet 1er Cru Les Pucelles 2019";
-      document.getElementById("arc-price").value = "4800";
-      const sSel = document.getElementById("arc-size");
-      if (sSel) sSel.value = "750";
-      document.getElementById("arc-rating").value = "95";
-      document.getElementById("arc-region").value = "burgundy";
-      document.getElementById("arc-notes").value = "白桃、燧石矿物感与极佳酸度张力，余韵悠长。";
-      showToast("已自动补全酒款信息与 750ml 当日市价（可手动校准容量）");
-    }
-
-    function saveNewArchive() {
-      const name = document.getElementById("arc-name").value.trim();
-      if (!name) return;
-      const cur = CURRENCIES[state.currency] || CURRENCIES.CNY;
-      const rawPrice = Number(document.getElementById("arc-price").value || 0);
-      const sizeMl = Number(document.getElementById("arc-size")?.value || 750) || 750;
-      const yrMatch = name.match(/\b(19|20)\d{2}\b/);
-      const regionVal = document.getElementById("arc-region").value;
-      const openCountry = document.getElementById("arc-country")?.value || state.country || "CN";
-      const openDateStr = (document.getElementById("arc-date").value || "2026-12-07T19:30").replace("T", " ");
-      const parts = parseArchiveDateParts(openDateStr);
-      const bioRes = computeBioForOpening(openCountry, parts.y, parts.m, parts.d, parts.hh, parts.mm);
-      const matched = SAMPLE_WINES.find((w) => name.toLowerCase().includes(w.official_name_fr.toLowerCase().slice(0, 16)));
-      state.archives.unshift({
-        id: "arc-" + Date.now(),
-        official_name_fr: name,
-        display_name_cn: name,
-        region: regionVal,
-        wine_color: inferWineColor(regionVal, name),
-        vintage: yrMatch ? yrMatch[0] : "NV",
-        bottle_size_ml: sizeMl,
-        consumed_country: openCountry,
-        consumed_at: bioRes.localStr,
-        bio_type: bioRes.type,
-        paid_usd: rawPrice ? rawPrice / cur.rate : 0,
-        paid_currency: rawPrice ? cur.code : null,
-        market_usd: matched?.market_usd || (rawPrice ? (rawPrice / cur.rate) * 0.92 : 320),
-        rating: Number(document.getElementById("arc-rating").value || 0) || null,
-        critic_scores: matched?.critic_scores ? [...matched.critic_scores] : [],
-        notes: document.getElementById("arc-notes").value.trim(),
+    function editRecord(id, nested=false, target=null) {
+      const a=state.archives.find(a=>a.id===id);
+      if (id&&!a) return;
+      draft={item:a,nested,status:target || (a ? recState(a):"pending")};
+      const e=elBy;
+      e("record-form").reset();
+      e("record-title").textContent=a?ax("编辑记录","編輯記錄","Edit bottle"):t("arc_add_bottle");
+      e("arc-close").textContent=ax("关闭","關閉","Close");
+      e("arc-cancel").textContent=ax("取消","取消","Cancel");
+      e("arc-save").textContent=a?ax("保存修改","儲存修改","Save changes"):ax("保存进酒簿","存入酒簿","Save bottle");
+      e("arc-states").ariaLabel=ax("酒簿状态","酒簿狀態","Bottle status");
+      e("arc-states").innerHTML=statusKeys.map(k=>`<button type="button" data-status="${k}" onclick="recordStep('${k}')">${statusName(k)}</button>`).join("");
+      e("arc-import").hidden=e("arc-name-label").hidden=!!a;
+      e("arc-import").textContent=ax("拍酒标填入酒款 · 演示","拍酒標填入酒款 · 示範","Fill from label · Demo");
+      e("arc-existing").hidden=!a;
+      e("arc-existing").textContent=a?a.official_name_fr+" · "+a.vintage:"";
+      e("arc-name").disabled=!!a;
+      e("arc-name").value="";
+      e("arc-name").placeholder="Domaine Leflaive … 2019";
+      e("arc-price").placeholder=ax("选填","選填","Optional");
+      e("arc-date").value=a?.consumed_at?.replace(" ","T") || "";
+      e("arc-country").value=a?.consumed_country || state.country;
+      e("arc-size").value=String(a?.bottle_size_ml||750);
+      e("arc-region").value=a?.region||"burgundy";
+      e("arc-rating").value=a?.rating??"";
+      e("arc-notes").value=a?.notes||"";
+      const cur=a?.paid_currency||state.currency;
+      e("arc-money").innerHTML=Object.values(CURRENCIES).map(c=>`<option value="${c.code}">${c.code} ${c.sym}</option>`).join("");
+      e("arc-money").value=cur;
+      e("arc-money").setAttribute("aria-label",ax("入手币种","入手幣別","Paid currency"));
+      e("arc-price").value=a?.paid_usd ? String(+(a.paid_usd*CURRENCIES[cur].rate).toFixed(2)) : "";
+      draft.initialPrice=e("arc-price").value;
+      draft.initialCurrency=cur;
+      e("arc-apply-menu").hidden=!a?.source_menu_usd;
+      e("arc-apply-menu").textContent=ax("沿用酒单价 ","沿用酒單價 ","Use menu price ")+fmtMoney(a?.source_menu_usd||0);
+      const labels={
+        "arc-name":ax("酒名与年份","酒名與年份","Wine & vintage"),
+        "arc-region":ax("所属产区","所屬產區","Region"),
+        "arc-size":ax("容量","容量","Bottle size"),
+        "arc-date":ax("开瓶时间 · 选填","開瓶時間 · 選填","Opened · optional"),
+        "arc-country":ax("开瓶地点","開瓶地點","Opening location"),
+        "arc-rating":ax("个人评分 · 选填","個人評分 · 選填","My rating · optional"),
+        "arc-notes":ax("笔记 · 选填","筆記 · 選填","Notes · optional")
+      };
+      for(const [field,text] of Object.entries(labels)) e(field).closest("label").firstElementChild.textContent=text;
+      e("arc-purchase").querySelector("span").textContent=ax("入手价 · 选填","入手價 · 選填","Paid · optional");
+      e("arc-purchase").querySelector("label").htmlFor="arc-price";
+      const countryNames=["China","Hong Kong","United States","UK","France","Germany","Switzerland","Japan","Singapore"];
+      Array.from(e("arc-country").options).forEach((opt,i)=>{
+        if(!opt.dataset.original)opt.dataset.original=opt.text;
+        opt.text=state.lang==="en" ? opt.value+" · "+countryNames[i] : opt.dataset.original;
       });
+      Array.from(e("arc-size").options).forEach((opt,i)=>{
+        if(!opt.dataset.original)opt.dataset.original=opt.text;
+        opt.text=state.lang==="en" ? ["375ml · Half","750ml · Standard","1500ml · Magnum","3000ml · Double Mag","6000ml · Impériale"][i]:opt.dataset.original;
+      });
+      recordStep(draft.status);
+      if(nested) e("detail-sheet").classList.add("is-sheet-receded");
+      e("archive-modal").classList.toggle("is-nested-backdrop",nested);
+      e("archive-modal").classList.remove("hidden");
+      e("app-surface").classList.add("shell-receded");
+      e("archive-sheet").scrollTop=0;
+      e("record-form").scrollTop=0;
+    }
+    function recordStep(k){
+      draft.status=k;
+      const pending=k==="pending", tasting=k==="tasted";
+      for(const button of document.querySelectorAll("#arc-states button")) button.setAttribute("aria-pressed",String(button.dataset.status===k));
+      elBy("record-tip").textContent={
+        pending:ax("先记下酒款，之后再补充入手或品饮信息。","先記下酒款，之後再補充入手或品飲資訊。","Save the wine now. Fill in the details later."),
+        owned:ax("记录手上的这瓶酒，开瓶后可再补记品饮。","記錄手上的這瓶酒，開瓶後可再補記品飲。","Keep purchase details here. Add your tasting later."),
+        tasted:ax("可单独记录品饮，无需先填写入手价。","可單獨記錄品飲，無需先填寫入手價。","Log a tasting with or without a purchase price.")
+      }[k];
+      for(const [id,hide] of [["arc-purchase",pending],["arc-tasting",!tasting]]){
+        const box=elBy(id);
+        box.hidden=hide;
+        box.querySelectorAll("input,select").forEach(node=>node.disabled=hide);
+      }
+      const a=draft.item;
+      const lostTasting=!tasting&&(a?.rating!=null || a?.consumed_at || elBy("arc-rating").value || elBy("arc-date").value);
+      const lostPaid=pending&&(a?.paid_usd || elBy("arc-price").value);
+      const alert=elBy("arc-alert");
+      alert.hidden=!(lostTasting||lostPaid);
+      alert.textContent=[lostTasting?ax("保存后将清除开瓶时间与评分。","儲存後將清除開瓶時間與評分。","Saving removes the opening and rating."):"",
+        lostPaid?ax("保存后将清除入手价。","儲存後將清除入手價。","Saving removes the purchase price."):""].join(" ");
+    }
+    function applyMenuPrice(){
+      if(!draft.item?.source_menu_usd)return;
+      elBy("arc-price").value=String(+(draft.item.source_menu_usd*CURRENCIES[elBy("arc-money").value].rate).toFixed(2));
+    }
+    function fillSampleLabel(){
+      elBy("arc-name").value="Domaine Leflaive Puligny-Montrachet 1er Cru Les Pucelles 2019";
+      elBy("arc-region").value="burgundy";
+      elBy("arc-size").value="750";
+    }
+    function saveNewArchive(){
+      if(!draft||!elBy("record-form").reportValidity())return;
+      const {item:a,status,nested}=draft, tasting=status==="tasted";
+      const val=id=>elBy("arc-"+id).value.trim();
+      const name=a?.official_name_fr||val("name");
+      if(!name){elBy("arc-name").focus();return}
+      const yr=name.match(/\b(19|20)\d{2}\b/);
+      const vintage=a?.vintage || yr?.[0] || "NV";
+      const canonical=a?.official_name_fr || (name.replace(/\s+\b(?:19|20)\d{2}$|\s+NV$/i,"").trim() || name);
+      const match=[...MENU_CATALOG,DAILY_PICK_WINE].find(w=>w.official_name_fr.toLowerCase()===canonical.toLowerCase()&&w.vintage===vintage);
+      const opening=tasting?val("date"):"";
+      const parts=opening ? parseArchiveDateParts(opening):null;
+      const bio=parts ? computeBioForOpening(val("country"),parts.y,parts.m,parts.d,parts.hh,parts.mm):null;
+      const amount=status==="pending"?0:Number(val("price"));
+      const cur=val("money"), region=val("region");
+      const unchanged=a && cur===draft.initialCurrency && val("price")===draft.initialPrice;
+      const record={
+        id:a?.id||"arc-"+Date.now(), status,official_name_fr:canonical,
+        display_name_cn:a?.display_name_cn||match?.display_name_cn||canonical,
+        vintage,region,wine_color:match?.wine_color||(a&&a.region===region?a.wine_color:inferWineColor(region,canonical)),
+        bottle_size_ml:Number(val("size")),consumed_country:tasting?val("country"):null,
+        consumed_at:bio?.localStr||null,bio_type:bio?.type||null,
+        paid_usd:amount?(unchanged?a.paid_usd:amount/CURRENCIES[cur].rate):null,paid_currency:amount?cur:null,
+        market_usd:a?.market_usd??match?.market_usd??null,
+        rating:tasting && val("rating")!==""?Number(val("rating")):null,
+        critic_scores:a?.critic_scores||match?.critic_scores||[],notes:val("notes")
+      };
+      if(a)Object.assign(a,record);else state.archives.unshift(record);
       toggleArchiveModal(false);
       renderArchives();
-      showToast(`已保存进酒簿 · ${sizeMl}ml · ${openCountry} ${bioRes.cn}`);
+      renderWineCards();
+      if(nested)openArchiveDetail(record.id,{preserveScroll:true});
+      if(!a) resetTabScroll("archive");
+      const visible=!!elBy("archive-list").querySelector('[data-record="'+record.id+'"]');
+      showToast((visible ? statusName(status) : ax("当前筛选外","目前篩選外","Outside filter"))+" · "+ax("已保存","已儲存","Saved"));
     }
+
 
     // Dismiss-First Guard (Capture Phase):
     // When Biodynamic calendar is open, tapping ANY uncovered area outside the calendar
@@ -8852,6 +9043,7 @@
           const scale = state.viewport === "mobile" ? getLiveShellScale() : 1;
           const relY = (clientY - rect.top) / scale;
           inTopHandle = !!(target && target.closest(".sheet-drag-zone")) || relY <= 92;
+          if(sheetId==="archive-sheet" && !inTopHandle) return false;
           const atScrollTop = sheet.scrollTop <= 2;
           if (!inTopHandle && !atScrollTop) return false;
           startX = clientX;
@@ -8974,6 +9166,7 @@
     }
 
     // Init
+    restoreArchiveSession();
     renderBiodynamic();
     initBiodynamicGestures();
     initSheetSwipeDismiss();

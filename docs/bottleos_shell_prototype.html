@@ -2847,6 +2847,51 @@
       background: rgba(56, 42, 34, 0.50);
       border-left-color: #D8B476;
     }
+    .article-summary-card {
+      background: rgba(235, 231, 223, 0.52);
+      border: 1px solid var(--bos-border);
+      border-left: 2.5px solid var(--bos-champagne);
+      border-radius: 0 14px 14px 0;
+      padding: 14px 15px;
+    }
+    #app-shell[data-theme="dark"] .article-summary-card {
+      background: rgba(56, 42, 34, 0.50);
+      border-color: var(--bos-border);
+      border-left-color: #D8B476;
+    }
+    .article-summary-divider {
+      border-top: 1px solid var(--bos-border);
+      padding-top: 10px;
+      margin-top: 10px;
+    }
+
+    /* Home Wine Brief: Fixed Tag Column for Pixel-Exact Vertical Title Alignment */
+    .brief-row {
+      display: grid;
+      grid-template-columns: 40px minmax(0, 1fr) auto;
+      align-items: center;
+      gap: 8px;
+      width: 100%;
+      min-height: 28px;
+      padding: 4px 0;
+      text-align: left;
+      cursor: pointer;
+    }
+    .brief-row.is-en {
+      grid-template-columns: 68px minmax(0, 1fr) auto;
+    }
+    .brief-row-tag {
+      font-size: 11px;
+      font-weight: 500;
+      color: var(--bos-champagne);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .bio-guide-pill-en {
+      min-width: 44px;
+      letter-spacing: 0.04em;
+    }
 
     /* Compact International Critic Score Chip (Highest Score on Cards, Full Strip in Detail) */
     .critic-score-chip {
@@ -7336,7 +7381,7 @@
       const elMeta = getBioElementMeta(activeDay.type);
       const isEn = state.lang === "en";
       const pillCls = isEn
-        ? "shrink-0 inline-flex items-center justify-center min-w-[44px] h-5 px-1.5 rounded-full font-semibold text-[10px] uppercase tracking-[0.04em] mt-0.5"
+        ? "bio-guide-pill-en shrink-0 inline-flex items-center justify-center h-5 px-1.5 rounded-full font-semibold text-[10px] uppercase mt-0.5"
         : "shrink-0 inline-flex items-center justify-center w-5 h-5 rounded-full font-semibold text-[11px] mt-0.5";
 
       const guideEl = document.getElementById("bio-tasting-guide");
@@ -8954,16 +8999,15 @@
     function renderBriefWidget(maxItems = 3) {
       const count = Math.max(1, Math.min(EDITORIAL_FEED.length, maxItems));
       state._lastBriefMax = count;
+      const isEn = state.lang === "en";
       document.getElementById("brief-widget-list").innerHTML = EDITORIAL_FEED.slice(0, count)
         .map((raw) => {
           const f = locArticle(raw);
           return `
-        <button onclick="openArticleFromHome('${f.id}')" class="w-full py-1 flex items-center justify-between gap-2.5 text-left group cursor-pointer min-h-[28px]">
-          <div class="flex items-center gap-2 min-w-0">
-            <span class="text-[11px] font-medium text-[#AE8B54] whitespace-nowrap shrink-0">${safeText(f.shortTag)}</span>
-            <span class="text-xs text-[#1C1917] group-hover:text-[#6E2634] line-1 transition-colors">${safeText(f.title)}</span>
-          </div>
-          <span class="text-[11px] tabular-nums text-[#6B635B] whitespace-nowrap shrink-0">${f.date}</span>
+        <button onclick="openArticleFromHome('${f.id}')" class="brief-row ${isEn ? "is-en" : ""} group">
+          <span class="brief-row-tag">${safeText(f.shortTag)}</span>
+          <span class="brief-row-title text-xs text-[#1C1917] group-hover:text-[#6E2634] line-1 transition-colors">${safeText(f.title)}</span>
+          <span class="text-[11px] tabular-nums text-[#6B635B] whitespace-nowrap text-right">${f.date}</span>
         </button>`;
         })
         .join("");
@@ -9192,22 +9236,19 @@
           </div>
         </div>
 
-        <div class="article-lead-quote text-sm leading-relaxed text-[#1C1917] font-medium">
-          ${safeText(f.summary)}
-        </div>
-
-        <div class="space-y-4 text-[14.5px] leading-[1.85] text-[#1C1917]/90">
-          ${paragraphs.map((p) => `<p>${safeText(p)}</p>`).join("")}
-        </div>
-
-        ${keyPoints.length ? `
-          <div class="bos-card p-4 space-y-2">
-            <p class="editorial-label text-[#AE8B54]">${ax("核心要点与侍酒笔记", "核心要點與侍酒筆記", "Key Takeaways & Service Notes")}</p>
-            <ul class="space-y-1.5 text-xs sm:text-sm text-[#1C1917]/90">
+        <section class="article-summary-card space-y-2" data-article-takeaways="1">
+          <p class="editorial-label text-[#AE8B54]">${ax("核心要点与侍酒笔记", "核心要點與侍酒筆記", "Key Takeaways & Service Notes")}</p>
+          ${f.summary ? `<p class="text-sm leading-relaxed text-[#1C1917] font-medium">${safeText(f.summary)}</p>` : ""}
+          ${keyPoints.length ? `
+            <ul class="${f.summary ? "article-summary-divider " : ""}space-y-1.5 text-xs sm:text-sm text-[#1C1917]/90">
               ${keyPoints.map((pt) => `<li class="flex items-start gap-2"><span class="text-[#AE8B54] mt-0.5 shrink-0">•</span><span>${safeText(pt)}</span></li>`).join("")}
             </ul>
-          </div>
-        ` : ""}
+          ` : ""}
+        </section>
+
+        <div class="space-y-4 text-[14.5px] leading-[1.85] text-[#1C1917]/90" data-article-body="1">
+          ${paragraphs.map((p) => `<p>${safeText(p)}</p>`).join("")}
+        </div>
 
         <div class="pt-4 border-t border-[#E6DFD5] flex items-center justify-between gap-3 text-xs">
           <span class="text-[#6B635B]">BottleOS Editorial Desk</span>

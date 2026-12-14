@@ -18,7 +18,7 @@ For every wine entry found in the user's menu, text, spreadsheet, or image, extr
 3. producer: Canonical producer/domaine/maison name.
 4. region: 'burgundy', 'bordeaux', 'champagne', or 'other' (if outside the 3 core French regions).
 5. vintage: 4-digit year string (e.g., '2019') or 'NV'.
-6. bottle_size_ml: Always normalize menu recognition and price lookup to 750 (standard bottle baseline; non-750ml bottle calibration is handled only when the user manually logs a bottle into their Personal Cellar).
+6. bottle_size_ml: Detect and preserve explicit bottle size printed on the menu (375, 750, 1500, 3000, 6000); default to 750 when unspecified. Never infer bottle size from a price number (e.g., '¥1500' is a price, not 1500ml). External market lookup remains unified on the 750ml standard bottle baseline; downstream pricing uses bottle_size_ml for proportional 750ml comparison and clear non-standard bottle labeling.
 7. is_second_wine: STRICTLY distinguish Bordeaux Grand Vin vs Second Wine (e.g., Carruades de Lafite, Pavillon Rouge, Les Forts de Latour, Petit Mouton -> true; Chateau Lafite Rothschild -> false).
 8. Champagne attributes: Identify champagne_edition (e.g., '171eme Edition'), disgorgement_info, dosage_style (Brut Nature / Extra Brut / BdB / Rose).
 9. tier:

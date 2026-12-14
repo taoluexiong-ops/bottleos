@@ -2460,8 +2460,9 @@
       align-items: center;
       justify-content: center;
       width: 100%;
+      min-width: 0;
       margin: 0;
-      padding: 12px 10px;
+      padding: 12px 6px;
       text-align: center;
       -webkit-appearance: none;
       appearance: none;
@@ -2481,11 +2482,14 @@
       display: inline-flex;
       align-items: center;
       justify-content: center;
+      max-width: 100%;
       height: 24px;
       line-height: 24px;
       margin-top: 6px;
       white-space: nowrap;
     }
+    #app-shell.viewport-mobile .kpi-metric-value.kpi-val-md { font-size: 14px !important; }
+    #app-shell.viewport-mobile .kpi-metric-value.kpi-val-sm { font-size: 12px !important; }
     /* Compact Floating Source-Tip Popover for "750ml 均价" (Tap Outside to Dismiss Back to Profile) */
     .market-tip-backdrop {
       position: fixed;
@@ -3812,7 +3816,7 @@
     #record-form input,#record-form textarea{padding:8px 11px}
     #record-form input[type=datetime-local]{padding:6px;font-size:11px}
     #record-form textarea{height:60px;min-height:48px;resize:vertical}
-    #record-form #arc-money{width:99px;flex:none}
+    #record-form #arc-money{width:84px;flex:none}
     #record-form #arc-apply-menu{margin-top:6px;font-size:11px}
     #record-form button{cursor:pointer}
     #arc-states{background:var(--bos-elevated);border:1px solid var(--bos-border);padding:3px;display:grid;grid-template-columns:repeat(3,1fr);border-radius:22px}
@@ -3849,6 +3853,7 @@
     #archive-sheet #record-form input:focus-visible,#archive-sheet #record-form textarea:focus-visible{outline:1.5px solid var(--bos-burgundy);outline-offset:0}
     #arc-alert{margin:0;padding:6px 10px;border-radius:8px;background:var(--bos-elevated)}
     #arc-tasting input[type=datetime-local]{-webkit-appearance:none}
+    .ep-price-row{display:grid;grid-template-columns:88px minmax(0,1fr);gap:8px}
 
 
 </style>
@@ -4395,17 +4400,17 @@
                       <div class="px-5 py-4 flex items-center justify-between gap-4">
                         <div class="min-w-0">
                           <p data-i18n="prof_cur_title" class="text-sm font-medium line-1">显示货币</p>
-                          <p data-i18n="prof_cur_desc" class="text-xs text-[#6B635B] line-1 mt-0.5">酒价核查按实时汇率统一折算</p>
+                          <p data-i18n="prof_cur_desc" class="text-xs text-[#6B635B] line-1 mt-0.5">行情按汇率折算 · 入手价保留原币种</p>
                         </div>
                         <select id="currency-select" onchange="onCurrencyChange(this.value)" class="bos-select h-8 pl-3 rounded-full bg-[#F1ECE4]/80 border border-[#E6DFD5] text-xs font-medium text-[#1C1917] tabular-nums shrink-0 focus:outline-none cursor-pointer">
-                          <option value="CNY">CNY · ¥</option>
-                          <option value="HKD">HKD · HK$</option>
-                          <option value="USD">USD · $</option>
-                          <option value="GBP">GBP · £</option>
-                          <option value="EUR">EUR · €</option>
+                          <option value="CNY">CNY</option>
+                          <option value="HKD">HKD</option>
+                          <option value="USD">USD</option>
+                          <option value="GBP">GBP</option>
+                          <option value="EUR">EUR</option>
                           <option value="CHF">CHF</option>
-                          <option value="JPY">JPY · ¥</option>
-                          <option value="SGD">SGD · S$</option>
+                          <option value="JPY">JPY</option>
+                          <option value="SGD">SGD</option>
                         </select>
                       </div>
 
@@ -4664,16 +4669,16 @@
                     <label for="ep-amount" data-i18n="ep_label" class="editorial-label">实际入手价（自购 / 藏酒 / 餐厅）</label>
                     <span data-i18n="ep_empty_hint" class="text-[11px] text-[#6B635B]">留空则不计入入手价</span>
                   </div>
-                  <div class="grid grid-cols-[118px_1fr] gap-2">
+                  <div class="ep-price-row">
                     <select id="ep-currency" onchange="updateEditPricePreview()" class="bos-select h-10 px-3 rounded-xl bg-white border border-[#E6DFD5] text-xs font-medium text-[#1C1917] tabular-nums focus:outline-none focus:border-[#6E2634] cursor-pointer">
-                      <option value="CNY">CNY · ¥</option>
-                      <option value="HKD">HKD · HK$</option>
-                      <option value="USD">USD · $</option>
-                      <option value="GBP">GBP · £</option>
-                      <option value="EUR">EUR · €</option>
+                      <option value="CNY">CNY</option>
+                      <option value="HKD">HKD</option>
+                      <option value="USD">USD</option>
+                      <option value="GBP">GBP</option>
+                      <option value="EUR">EUR</option>
                       <option value="CHF">CHF</option>
-                      <option value="JPY">JPY · ¥</option>
-                      <option value="SGD">SGD · S$</option>
+                      <option value="JPY">JPY</option>
+                      <option value="SGD">SGD</option>
                     </select>
                     <input
                       id="ep-amount"
@@ -4723,14 +4728,14 @@
     
     const COUNTRIES = {
       CN: { code: "CN", labelCn: "中国", labelTw: "中國", labelEn: "China", currency: "CNY", sym: "¥", rate: 7.25, tz: "Asia/Shanghai", tzOffset: 8, retailName: "The Fine Wine Experience HK", note: "CN 默认锚定 WS 均价 + 香港免税零售价 + 拍卖行（CNY）" },
-      HK: { code: "HK", labelCn: "中国香港", labelTw: "中國香港", labelEn: "Hong Kong", currency: "HKD", sym: "HK$", rate: 7.78, tz: "Asia/Hong_Kong", tzOffset: 8, retailName: "RNG Wine HK", note: "" },
+      HK: { code: "HK", labelCn: "中国香港", labelTw: "中國香港", labelEn: "Hong Kong", currency: "HKD", sym: "HKD", rate: 7.78, tz: "Asia/Hong_Kong", tzOffset: 8, retailName: "RNG Wine HK", note: "" },
       US: { code: "US", labelCn: "美国", labelTw: "美國", labelEn: "United States", currency: "USD", sym: "$", rate: 1.0, tz: "America/New_York", tzOffset: -5, retailName: "K&L Wines US", note: "" },
       UK: { code: "UK", labelCn: "英国", labelTw: "英國", labelEn: "United Kingdom", currency: "GBP", sym: "£", rate: 0.79, tz: "Europe/London", tzOffset: 0, retailName: "Berry Bros. & Rudd UK", note: "" },
       FR: { code: "FR", labelCn: "法国", labelTw: "法國", labelEn: "France", currency: "EUR", sym: "€", rate: 0.92, tz: "Europe/Paris", tzOffset: 1, retailName: "iDealwine FR", note: "" },
       DE: { code: "DE", labelCn: "德国", labelTw: "德國", labelEn: "Germany", currency: "EUR", sym: "€", rate: 0.92, tz: "Europe/Berlin", tzOffset: 1, retailName: "Lobenbergs Gute Weine DE", note: "" },
-      CH: { code: "CH", labelCn: "瑞士", labelTw: "瑞士", labelEn: "Switzerland", currency: "CHF", sym: "CHF ", rate: 0.88, tz: "Europe/Zurich", tzOffset: 1, retailName: "Mövenpick Wein CH", note: "" },
-      JP: { code: "JP", labelCn: "日本", labelTw: "日本", labelEn: "Japan", currency: "JPY", sym: "¥", rate: 152.0, tz: "Asia/Tokyo", tzOffset: 9, retailName: "Enoteca JP", note: "" },
-      SG: { code: "SG", labelCn: "新加坡", labelTw: "新加坡", labelEn: "Singapore", currency: "SGD", sym: "S$", rate: 1.34, tz: "Asia/Singapore", tzOffset: 8, retailName: "Grand Cru Wine Concierge SG", note: "" },
+      CH: { code: "CH", labelCn: "瑞士", labelTw: "瑞士", labelEn: "Switzerland", currency: "CHF", sym: "CHF", rate: 0.88, tz: "Europe/Zurich", tzOffset: 1, retailName: "Mövenpick Wein CH", note: "" },
+      JP: { code: "JP", labelCn: "日本", labelTw: "日本", labelEn: "Japan", currency: "JPY", sym: "JPY", rate: 152.0, tz: "Asia/Tokyo", tzOffset: 9, retailName: "Enoteca JP", note: "" },
+      SG: { code: "SG", labelCn: "新加坡", labelTw: "新加坡", labelEn: "Singapore", currency: "SGD", sym: "SGD", rate: 1.34, tz: "Asia/Singapore", tzOffset: 8, retailName: "Grand Cru Wine Concierge SG", note: "" },
     };
 
     const BIO_7_DAYS = [
@@ -5258,14 +5263,14 @@
     ];
 
     const CURRENCIES = {
-      CNY: { code: "CNY", sym: "¥", rate: 7.25 },
-      HKD: { code: "HKD", sym: "HK$", rate: 7.78 },
-      USD: { code: "USD", sym: "$", rate: 1.0 },
-      GBP: { code: "GBP", sym: "£", rate: 0.79 },
-      EUR: { code: "EUR", sym: "€", rate: 0.92 },
-      CHF: { code: "CHF", sym: "CHF ", rate: 0.88 },
-      JPY: { code: "JPY", sym: "¥", rate: 152.0 },
-      SGD: { code: "SGD", sym: "S$", rate: 1.34 },
+      CNY: { code: "CNY", suffix: "¥", rate: 7.25 },
+      HKD: { code: "HKD", suffix: "HKD", rate: 7.78 },
+      USD: { code: "USD", suffix: "$", rate: 1.0 },
+      GBP: { code: "GBP", suffix: "£", rate: 0.79 },
+      EUR: { code: "EUR", suffix: "€", rate: 0.92 },
+      CHF: { code: "CHF", suffix: "CHF", rate: 0.88 },
+      JPY: { code: "JPY", suffix: "JPY", rate: 152.0 },
+      SGD: { code: "SGD", suffix: "SGD", rate: 1.34 },
     };
 
     const PHONE_DEVICES = {
@@ -5326,7 +5331,7 @@
         prof_loc_auto_desc: "已自动定位 · 显示货币保持独立不变",
         prof_loc_auto: "自动定位",
         prof_cur_title: "显示货币",
-        prof_cur_desc: "酒价核查按实时汇率统一折算",
+        prof_cur_desc: "行情按汇率折算 · 入手价保留原币种",
         prof_theme_title: "外观主题",
         theme_opt_light: "浅色 · 香槟白垩",
         theme_opt_dark: "深色 · 暗夜酒窖",
@@ -5423,7 +5428,7 @@
         prof_loc_auto_desc: "已自動定位 · 顯示貨幣維持獨立不變",
         prof_loc_auto: "自動定位",
         prof_cur_title: "顯示貨幣",
-        prof_cur_desc: "酒價核查依即時匯率統一折算",
+        prof_cur_desc: "行情依匯率折算 · 入手價保留原幣種",
         prof_theme_title: "外觀主題",
         theme_opt_light: "淺色 · 香檳白堊",
         theme_opt_dark: "深色 · 暗夜酒窖",
@@ -5520,7 +5525,7 @@
         prof_loc_auto_desc: "Auto-detected · Display currency stays unchanged",
         prof_loc_auto: "Auto",
         prof_cur_title: "Display Currency",
-        prof_cur_desc: "Prices converted via daily live FX rates",
+        prof_cur_desc: "Market FX live · Paid prices stay fixed",
         prof_theme_title: "Appearance",
         theme_opt_light: "Light · Chalk",
         theme_opt_dark: "Dark · Cellar",
@@ -6177,14 +6182,14 @@
           id:"arc-demo-pending", status:"pending",
           official_name_fr:"Domaine Roulot Meursault Les Meix Chavaux",display_name_cn:"鲁洛酒庄 默尔索",
           region:"burgundy",wine_color:"white",vintage:"2018",bottle_size_ml:750,
-          consumed_country:null,consumed_at:null,bio_type:null,paid_usd:null,paid_currency:null,
+          consumed_country:null,consumed_at:null,bio_type:null,paid_amount:null,paid_currency:null,paid_usd:null,
           source_menu_usd:null,market_usd:410,rating:null,critic_scores:[],notes:""
         },
         {
           id:"arc-demo-owned", status:"owned",
           official_name_fr:"Château Margaux Grand Vin",display_name_cn:"玛歌酒庄 正牌",
           region:"bordeaux",wine_color:"red",vintage:"2015",bottle_size_ml:750,
-          consumed_country:null,consumed_at:null,bio_type:null,paid_usd:680,paid_currency:"USD",
+          consumed_country:null,consumed_at:null,bio_type:null,paid_amount:680,paid_currency:"USD",paid_usd:680,
           source_menu_usd:null,market_usd:760,rating:null,critic_scores:[],notes:""
         },
         {
@@ -6198,6 +6203,8 @@
           consumed_country: "CN",
           consumed_at: "2026-12-01 20:15",
           bio_type: "fruit",
+          paid_amount: 2465,
+          paid_currency: "CNY",
           paid_usd: 340,
           market_usd: 280,
           rating: 96,
@@ -6219,7 +6226,9 @@
           consumed_country: "FR",
           consumed_at: "2026-11-18 19:40",
           bio_type: "flower",
-          paid_usd: 520,
+          paid_amount: 480,
+          paid_currency: "EUR",
+          paid_usd: 521.74,
           market_usd: 580,
           rating: 95,
           critic_scores: [
@@ -6240,7 +6249,9 @@
           consumed_country: "HK",
           consumed_at: "2026-11-04 20:00",
           bio_type: "fruit",
-          paid_usd: 215,
+          paid_amount: 1680,
+          paid_currency: "HKD",
+          paid_usd: 215.94,
           market_usd: 240,
           rating: 94,
           critic_scores: [
@@ -6439,15 +6450,55 @@
       return `<span class="critic-score-chip" title="${tip}">${top.src} ${top.score}</span>`;
     }
 
+    function fmtAmount(amount, curCode, decimals = false) {
+      const cur = CURRENCIES[curCode] || CURRENCIES[state.currency] || CURRENCIES.CNY;
+      const num = Number(amount);
+      if (!Number.isFinite(num)) return "—";
+      const val = decimals ? +num.toFixed(2) : Math.round(num);
+      const numStr = decimals && !Number.isInteger(val)
+        ? val.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })
+        : val.toLocaleString("en-US");
+      return `${numStr} ${cur.suffix}`;
+    }
+
     function fmtMoney(usd) {
       const cur = CURRENCIES[state.currency] || CURRENCIES.CNY;
-      return `${cur.sym}${Math.round(usd * cur.rate).toLocaleString("en-US")}`;
+      return fmtAmount(usd * cur.rate, cur.code, false);
     }
 
     function fmtMoneyIn(usd, curCode) {
       const cur = CURRENCIES[curCode] || CURRENCIES[state.currency] || CURRENCIES.CNY;
-      const val = +(usd * cur.rate).toFixed(2);
-      return `${cur.sym}${Number.isInteger(val) ? val.toLocaleString("en-US") : val.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+      return fmtAmount(usd * cur.rate, cur.code, true);
+    }
+
+    function getPaidInfo(a) {
+      if (!a) return null;
+      const hasAmount = a.paid_amount != null && Number.isFinite(Number(a.paid_amount)) && Number(a.paid_amount) > 0;
+      if (hasAmount) {
+        const code = CURRENCIES[a.paid_currency] ? a.paid_currency : (state.currency || "CNY");
+        const amount = +Number(a.paid_amount).toFixed(2);
+        const usd = (a.paid_usd != null && Number.isFinite(Number(a.paid_usd)) && Number(a.paid_usd) > 0)
+          ? Number(a.paid_usd)
+          : amount / CURRENCIES[code].rate;
+        return { amount, currency: code, usd };
+      }
+      if (a.paid_usd != null && Number.isFinite(Number(a.paid_usd)) && Number(a.paid_usd) > 0) {
+        const code = CURRENCIES[a.paid_currency] ? a.paid_currency : (state.currency || "CNY");
+        const amount = +(Number(a.paid_usd) * CURRENCIES[code].rate).toFixed(2);
+        return { amount, currency: code, usd: Number(a.paid_usd) };
+      }
+      return null;
+    }
+
+    function fmtPaid(a) {
+      const p = getPaidInfo(a);
+      if (!p) return "";
+      return fmtAmount(p.amount, p.currency, !Number.isInteger(p.amount));
+    }
+
+    function kpiPriceClass(str) {
+      const len = String(str || "").length;
+      return len >= 11 ? "kpi-val-sm" : len >= 9 ? "kpi-val-md" : "";
     }
 
     function bioLabel(type) {
@@ -7103,9 +7154,9 @@
       renderWineCards();
       renderArchives();
       showToast(ax(
-        `已切换显示货币为 ${cur}，酒价按实时汇率折算`,
-        `已切換顯示貨幣為 ${cur}，酒價依即時匯率折算`,
-        `Display currency set to ${cur} · Live FX applied`
+        `显示货币已切至 ${cur} · 入手价保留原币种`,
+        `顯示貨幣已切至 ${cur} · 入手價保留原幣種`,
+        `Display currency: ${cur} · Paid prices fixed`
       ));
     }
 
@@ -8470,15 +8521,17 @@
         const isNonStd = sizeMl !== 750;
         const menuPer750 = hasMenuPrice ? (isNonStd ? w.menu_usd * (750 / sizeMl) : w.menu_usd) : null;
         const prem = hasMenuPrice ? calcPremium(menuPer750, w.market_usd) : null;
+        const menuDisp = hasMenuPrice ? fmtMoney(w.menu_usd) : ax("未识别", "未識別", "Unmatched");
+        const mktDisp = fmtMoney(w.market_usd);
         contextHtml = `
           <div class="grid grid-cols-3 gap-2.5">
             <div class="bos-card kpi-metric-cell">
               <p class="editorial-label kpi-metric-label">${isNonStd ? ax(`酒单价 (${sizeMl}ml)`, `酒單價 (${sizeMl}ml)`, `Menu (${sizeMl}ml)`) : ax("餐厅酒单价", "餐廳酒單價", "Menu Price")}</p>
-              <p class="kpi-metric-value tabular-nums ${hasMenuPrice ? "text-base sm:text-lg font-medium" : "text-sm font-medium text-[#6B635B]"}">${hasMenuPrice ? fmtMoney(w.menu_usd) : ax("未识别", "未識別", "Unmatched")}</p>
+              <p class="kpi-metric-value tabular-nums ${hasMenuPrice ? `text-base sm:text-lg font-medium ${kpiPriceClass(menuDisp)}` : "text-sm font-medium text-[#6B635B]"}">${menuDisp}</p>
             </div>
             <button type="button" onclick="openMarketSourceTip()" class="bos-card bos-card-clickable kpi-metric-cell cursor-pointer" title="${tip750Title}">
               <p class="editorial-label kpi-metric-label"><span>${lbl750Avg}</span>${infoTipSvg}</p>
-              <p class="kpi-metric-value tabular-nums text-base sm:text-lg font-medium">${fmtMoney(w.market_usd)}</p>
+              <p class="kpi-metric-value tabular-nums text-base sm:text-lg font-medium ${kpiPriceClass(mktDisp)}">${mktDisp}</p>
             </button>
             <div class="bos-card kpi-metric-cell">
               <p class="editorial-label kpi-metric-label">${isNonStd ? ax("折750ml 溢价", "折750ml 溢價", "750ml Eq") : ax("溢价程度", "溢價程度", "Markup")}</p>
@@ -8542,7 +8595,10 @@
         const sStats = getSightingStats(sGroup);
         const curSize = Number(archiveRec.bottle_size_ml) || 750;
         const sizeFactor = curSize / 750;
-        const paidPer750 = archiveRec.paid_usd ? archiveRec.paid_usd / sizeFactor : 0;
+        const paidInfo = getPaidInfo(archiveRec);
+        const paidDisp = paidInfo ? fmtPaid(archiveRec) : ax("待填写", "待填寫", "Not set");
+        const mktDisp = archiveRec.market_usd ? fmtMoney(archiveRec.market_usd) : "—";
+        const paidPer750 = paidInfo ? paidInfo.usd / sizeFactor : 0;
         const normDiff = paidPer750 && archiveRec.market_usd ? calcPremium(paidPer750, archiveRec.market_usd) : null;
         const sizeOpts = [375, 750, 1500, 3000, 6000].map((ml) => ({ ml, label: bottleSizeLabel(ml) }));
         const arcNotes = locWineField(archiveRec, "notes");
@@ -8557,11 +8613,11 @@
                 <span>${ax("入手价", "入手價", "Paid")}</span>
                 <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" opacity="0.72" class="shrink-0"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/></svg>
               </p>
-              <p class="kpi-metric-value tabular-nums text-base sm:text-lg font-medium">${archiveRec.paid_usd ? fmtMoney(archiveRec.paid_usd) : ax("待填写", "待填寫", "Not set")}</p>
+              <p class="kpi-metric-value tabular-nums text-base sm:text-lg font-medium ${paidInfo ? kpiPriceClass(paidDisp) : ""}">${paidDisp}</p>
             </button>
             <button type="button" ${archiveRec.market_usd?"":"disabled"} onclick="openMarketSourceTip()" class="bos-card bos-card-clickable kpi-metric-cell cursor-pointer" title="${tip750Title}">
               <p class="editorial-label kpi-metric-label"><span>${lbl750Avg}</span>${infoTipSvg}</p>
-              <p class="kpi-metric-value tabular-nums text-base sm:text-lg font-medium">${archiveRec.market_usd?fmtMoney(archiveRec.market_usd):"—"}</p>
+              <p class="kpi-metric-value tabular-nums text-base sm:text-lg font-medium ${archiveRec.market_usd ? kpiPriceClass(mktDisp) : ""}">${mktDisp}</p>
             </button>
           </div>
 
@@ -8608,7 +8664,15 @@
                       `已校準為 ${curSize}ml（${sizeFactor}×750ml），錄入入手價後將自動按 750ml 等價單價核對均價。`,
                       `Calibrated to ${curSize}ml (${sizeFactor}×750ml). Enter a purchase price to auto-compare per 750ml.`
                     )}</p>`
-                : ""
+                : paidInfo && paidInfo.currency !== state.currency
+                  ? `<div class="flex items-center justify-between gap-2 pt-2.5 border-t border-[#E6DFD5]/70">
+                       <span class="text-[#6B635B] whitespace-nowrap">${ax(`折合 ${state.currency} 参考`, `折合 ${state.currency} 參考`, `Ref in ${state.currency}`)}</span>
+                       <span class="tabular-nums whitespace-nowrap flex items-center gap-1.5">
+                         <span class="font-medium text-[#1C1917]">${fmtMoney(paidInfo.usd)}</span>
+                         ${normDiff ? `<span class="text-[11px] font-semibold ${normDiff.color}">${ax("较均价", "較均價", "vs Avg")} ${normDiff.text}</span>` : ""}
+                       </span>
+                     </div>`
+                  : ""
             }
             ${arcNotes ? `<p class="text-[#1C1917]/90 leading-relaxed pt-2.5 border-t border-[#E6DFD5]/70">${safeText(arcNotes)}</p>` : ""}
           </div>
@@ -8642,15 +8706,17 @@
         const sStats = getSightingStats(sGroup);
         if (sStats) {
           const avgPrem = calcPremium(sStats.avgUsd, sGroup.market_usd);
+          const avgDisp = fmtMoney(sStats.avgUsd);
+          const mktDisp = fmtMoney(sGroup.market_usd);
           contextHtml = `
             <div class="grid grid-cols-3 gap-2.5">
               <div class="bos-card kpi-metric-cell">
                 <p class="editorial-label kpi-metric-label">${ax("历次酒单均价", "歷次酒單均價", "List Avg")}</p>
-                <p class="kpi-metric-value tabular-nums text-base sm:text-lg font-medium">${fmtMoney(sStats.avgUsd)}</p>
+                <p class="kpi-metric-value tabular-nums text-base sm:text-lg font-medium ${kpiPriceClass(avgDisp)}">${avgDisp}</p>
               </div>
               <button type="button" onclick="openMarketSourceTip()" class="bos-card bos-card-clickable kpi-metric-cell cursor-pointer" title="${tip750Title}">
                 <p class="editorial-label kpi-metric-label"><span>${lbl750Avg}</span>${infoTipSvg}</p>
-                <p class="kpi-metric-value tabular-nums text-base sm:text-lg font-medium">${fmtMoney(sGroup.market_usd)}</p>
+                <p class="kpi-metric-value tabular-nums text-base sm:text-lg font-medium ${kpiPriceClass(mktDisp)}">${mktDisp}</p>
               </button>
               <div class="bos-card kpi-metric-cell">
                 <p class="editorial-label kpi-metric-label">${ax("历次均溢价", "歷次均溢價", "Avg Markup")}</p>
@@ -8661,7 +8727,7 @@
             <div class="bos-card p-4 space-y-2.5">
               <div class="flex items-center justify-between gap-2">
                 <span class="editorial-label text-[#AE8B54]">${ax("历次识别酒单标价（750ml 参考）", "歷次識別酒單標價（750ml 參考）", "Recorded List Prices (750ml)")}</span>
-                <span class="text-[11px] tabular-nums text-[#6B635B] whitespace-nowrap">${ax(`共 ${sStats.count} 次`, `共 ${sStats.count} 次`, `${sStats.count}×`)} · ${fmtMoney(sStats.minUsd)}–${fmtMoney(sStats.maxUsd)}</span>
+                <span class="text-[11px] tabular-nums text-[#6B635B] whitespace-nowrap">${ax(`共 ${sStats.count} 次`, `共 ${sStats.count} 次`, `${sStats.count}×`)} · ${fmtMoney(sStats.minUsd)} – ${fmtMoney(sStats.maxUsd)}</span>
               </div>
               <div class="divide-y divide-[#E6DFD5] text-xs">
                 ${sStats.entries.map((en) => {
@@ -8987,7 +9053,7 @@
         official_name_fr:w.official_name_fr,display_name_cn:w.display_name_cn,region:w.region,
         wine_color:w.wine_color || inferWineColor(w.region,w.official_name_fr),vintage:w.vintage||"NV",
         bottle_size_ml:Number(w.bottle_size_ml)||750,
-        consumed_country:null,consumed_at:null,bio_type:null,paid_usd:null,paid_currency:null,
+        consumed_country:null,consumed_at:null,bio_type:null,paid_amount:null,paid_currency:null,paid_usd:null,
         source_menu_usd:w.id===DAILY_PICK_WINE.id?null:(w.menu_usd||null),
         market_usd:w.market_usd,rating:null,critic_scores:w.critic_scores||[],notes:""
       });
@@ -9267,7 +9333,7 @@
     const statusName = key => ({
       pending:ax("待补充","待補充","Pending"),owned:ax("已入手","已入手","Owned"),tasted:ax("已品饮","已品飲","Tasted")
     })[key];
-    const recState = a => a.status || (a.consumed_at ? "tasted" : a.paid_usd ? "owned" : "pending");
+    const recState = a => a.status || (a.consumed_at ? "tasted" : getPaidInfo(a) ? "owned" : "pending");
     function statusPill(a){return `<span class="record-state rs-${recState(a)}">${statusName(recState(a))}</span>`}
     const filterBlank = () => ({region:"all",vintage:"all",status:"all",query:"",expanded:false});
     const archiveFilters={cellar:filterBlank(),sightings:filterBlank()};
@@ -9324,13 +9390,14 @@
       const action= pending ? ax("补充记录","補充記錄","Complete") : tasted ? ax("编辑记录","編輯記錄","Edit") : ax("记录品饮","記錄品飲","Log tasting");
       const targetStep = pending ? "'owned'" : status === "owned" ? "'tasted'" : "null";
       const size=Number(a.bottle_size_ml)||750;
+      const paidInfo=getPaidInfo(a);
       const footer = pending
         ? (a.source_menu_usd ? ax("来源酒单价 ","來源酒單價 ","Menu ")+fmtMoney(a.source_menu_usd) : ax("尚未填写入手信息","尚未填寫入手資訊","No purchase details"))
-        : [a.paid_usd?ax("入手 ","入手 ","Paid ")+fmtMoney(a.paid_usd):ax("入手价待填写","入手價待填寫","Price not set"),
+        : [paidInfo?ax("入手 ","入手 ","Paid ")+fmtPaid(a):ax("入手价待填写","入手價待填寫","Price not set"),
             tasted ? (a.rating!=null?a.rating+" pts":ax("未评分","未評分","Unrated")) : size+"ml"].join(" · ");
       const hist=getSightingStats(getSightingGroup(a));
       const amounts= a.market_usd ? ["750ml "+ax("均价 ","均價 ","avg ")+fmtMoney(a.market_usd),
-        size!==750 && a.paid_usd ? ax("折750ml ","折750ml ","per 750ml ")+fmtMoney(a.paid_usd*750/size) :
+        size!==750 && paidInfo ? ax("折750ml ","折750ml ","per 750ml ")+fmtMoney(paidInfo.usd*750/size) :
         hist ? ax("酒单均 ","酒單均 ","menu avg ")+fmtMoney(hist.avgUsd) : ""].filter(Boolean).join(" · ") : "";
       const subName = locWineField(a, "display_name");
       const locNotes = locWineField(a, "notes");
@@ -9362,7 +9429,13 @@
       try{
         const data=JSON.parse(sessionStorage.getItem("bottleos_shell_1213")||"null");
         if(Array.isArray(data?.archives)&&Array.isArray(data?.history)){
-          state.archives=data.archives;
+          state.archives=data.archives.map(a=>{
+            if(a && a.paid_amount==null && a.paid_usd!=null && Number(a.paid_usd)>0){
+              const code=CURRENCIES[a.paid_currency]?a.paid_currency:"CNY";
+              return {...a,paid_currency:code,paid_amount:+(Number(a.paid_usd)*CURRENCIES[code].rate).toFixed(2)};
+            }
+            return a;
+          });
           state.wineSightings=data.history;
         }
       }catch(_){}
@@ -9709,10 +9782,11 @@
       const sizeMl = Number(item.bottle_size_ml) || 750;
       document.getElementById("ep-wine-subtitle").textContent =
         `${item.official_name_fr} · ${item.vintage}${sizeMl !== 750 ? ` · ${sizeMl}ml` : ""}`;
-      const curCode = item.paid_currency || state.currency || "CNY";
+      const paid = getPaidInfo(item);
+      const curCode = paid?.currency || state.currency || "CNY";
       const curCfg = CURRENCIES[curCode] || CURRENCIES.CNY;
       document.getElementById("ep-currency").value = curCfg.code;
-      document.getElementById("ep-amount").value = item.paid_usd ? String(+(item.paid_usd * curCfg.rate).toFixed(2)) : "";
+      document.getElementById("ep-amount").value = paid ? String(paid.amount) : "";
       updateEditPricePreview();
 
       const modal = document.getElementById("edit-price-modal");
@@ -9759,6 +9833,7 @@
       const sStats = getSightingStats(getSightingGroup(item));
       const mktDiff = hasPaid && item.market_usd ? calcPremium(paidPer750Usd, item.market_usd) : null;
       const menuDiff = hasPaid && sStats?.avgUsd ? calcPremium(paidPer750Usd, sStats.avgUsd) : null;
+      const enteredDisp = hasPaid ? fmtAmount(rawVal, curCfg.code, !Number.isInteger(+rawVal.toFixed(2))) : "";
 
       box.innerHTML = `
         <div class="flex items-center justify-between gap-2">
@@ -9768,7 +9843,9 @@
               hasPaid
                 ? isNonStd
                   ? ax(`折 750ml 约 ${fmtMoney(paidPer750Usd)}`, `折 750ml 約 ${fmtMoney(paidPer750Usd)}`, `~${fmtMoney(paidPer750Usd)} / 750ml`)
-                  : ax(`折合 ${fmtMoney(paidUsd)}`, `折合 ${fmtMoney(paidUsd)}`, `Eq. ${fmtMoney(paidUsd)}`)
+                  : curCfg.code !== state.currency
+                    ? ax(`折合 ${fmtMoney(paidUsd)}`, `折合 ${fmtMoney(paidUsd)}`, `Eq. ${fmtMoney(paidUsd)}`)
+                    : ax(`已录入 ${enteredDisp}`, `已錄入 ${enteredDisp}`, `Entered ${enteredDisp}`)
                 : ax("未录入入手价", "未錄入入手價", "No price entered")
             }
           </span>
@@ -9854,17 +9931,23 @@
       const curCfg = CURRENCIES[curCode] || CURRENCIES.CNY;
       const rawVal = parseFloat(document.getElementById("ep-amount")?.value || "");
       if (Number.isFinite(rawVal) && rawVal > 0) {
-        item.paid_usd = rawVal / curCfg.rate;
+        item.paid_amount = +rawVal.toFixed(2);
         item.paid_currency = curCfg.code;
+        item.paid_usd = item.paid_amount / curCfg.rate;
         if (recState(item) === "pending") item.status = "owned";
       } else {
+        item.paid_amount = null;
         item.paid_usd = null;
         item.paid_currency = null;
       }
       renderArchives();
       closeEditPriceModal(true);
-      showToast(item.paid_usd
-        ? ax(`入手价已更新为 ${fmtMoney(item.paid_usd)}`, `入手價已更新為 ${fmtMoney(item.paid_usd)}`, `Purchase price updated to ${fmtMoney(item.paid_usd)}`)
+      const savedDisp = item.paid_amount ? fmtPaid(item) : "";
+      const fxSuffix = item.paid_amount && item.paid_currency !== state.currency
+        ? ax(`（约 ${fmtMoney(item.paid_usd)}）`, `（約 ${fmtMoney(item.paid_usd)}）`, ` (~${fmtMoney(item.paid_usd)})`)
+        : "";
+      showToast(item.paid_amount
+        ? ax(`入手价已保存为 ${savedDisp}${fxSuffix}`, `入手價已儲存為 ${savedDisp}${fxSuffix}`, `Paid price saved: ${savedDisp}${fxSuffix}`)
         : ax("已清空该瓶入手价", "已清空該瓶入手價", "Purchase price cleared"));
     }
 
@@ -9934,11 +10017,12 @@
       e("arc-region").value=a?.region||"burgundy";
       e("arc-rating").value=a?.rating??"";
       e("arc-notes").value=a ? locWineField(a, "notes") : "";
-      const cur=a?.paid_currency||state.currency;
-      e("arc-money").innerHTML=Object.values(CURRENCIES).map(c=>`<option value="${c.code}">${c.code} ${c.sym}</option>`).join("");
+      const paid=getPaidInfo(a);
+      const cur=paid?.currency||state.currency;
+      e("arc-money").innerHTML=Object.values(CURRENCIES).map(c=>`<option value="${c.code}">${c.code}</option>`).join("");
       e("arc-money").value=cur;
       e("arc-money").setAttribute("aria-label",ax("入手币种","入手幣別","Paid currency"));
-      e("arc-price").value=a?.paid_usd ? String(+(a.paid_usd*CURRENCIES[cur].rate).toFixed(2)) : "";
+      e("arc-price").value=paid ? String(paid.amount) : "";
       draft.initialPrice=e("arc-price").value;
       draft.initialCurrency=cur;
       draft.initialNotes=e("arc-notes").value;
@@ -9980,7 +10064,7 @@
       }
       const a=draft.item;
       const lostTasting=!tasting&&(a?.rating!=null || a?.consumed_at || elBy("arc-rating").value || elBy("arc-date").value);
-      const lostPaid=pending&&(a?.paid_usd || elBy("arc-price").value);
+      const lostPaid=pending&&(!!getPaidInfo(a) || elBy("arc-price").value);
       const alert=elBy("arc-alert");
       alert.hidden=!(lostTasting||lostPaid);
       alert.textContent=[lostTasting?ax("保存后将清除开瓶时间与评分。","儲存後將清除開瓶時間與評分。","Saving removes the opening and rating."):"",
@@ -10008,9 +10092,11 @@
       const opening=tasting?val("date"):"";
       const parts=opening ? parseArchiveDateParts(opening):null;
       const bio=parts ? computeBioForOpening(val("country"),parts.y,parts.m,parts.d,parts.hh,parts.mm):null;
-      const amount=status==="pending"?0:Number(val("price"));
+      const rawAmount=status==="pending"?0:Number(val("price"));
+      const amount=Number.isFinite(rawAmount)&&rawAmount>0?+rawAmount.toFixed(2):0;
       const cur=val("money"), region=val("region");
       const unchanged=a && cur===draft.initialCurrency && val("price")===draft.initialPrice;
+      const existingPaid=getPaidInfo(a);
       const notesOut = a && val("notes") === draft.initialNotes ? a.notes : val("notes");
       const record={
         id:a?.id||"arc-"+Date.now(), status,official_name_fr:canonical,
@@ -10018,7 +10104,8 @@
         vintage,region,wine_color:match?.wine_color||(a&&a.region===region?a.wine_color:inferWineColor(region,canonical)),
         bottle_size_ml:Number(val("size")),consumed_country:tasting && bio ? val("country") : null,
         consumed_at:bio?.localStr||null,bio_type:bio?.type||null,
-        paid_usd:amount?(unchanged?a.paid_usd:amount/CURRENCIES[cur].rate):null,paid_currency:amount?cur:null,
+        paid_amount:amount||null,paid_currency:amount?cur:null,
+        paid_usd:amount?(unchanged&&existingPaid?existingPaid.usd:amount/CURRENCIES[cur].rate):null,
         market_usd:a?.market_usd??match?.market_usd??null,
         rating:tasting && val("rating")!==""?Number(val("rating")):null,
         critic_scores:a?.critic_scores||match?.critic_scores||[],notes:notesOut

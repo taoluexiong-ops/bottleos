@@ -11,7 +11,7 @@ from app.core.entitlements import (
 )
 from app.db.models import ScanSession
 from app.db.session import get_db
-from app.schemas.wine import IngestParseResponse, InputType
+from app.schemas.wine import IngestParseResponse, InputType, PageExtractionReport, ParsedWineItem
 from app.services.ingest.extractors import extract_from_excel_or_csv, extract_from_pdf
 from app.services.ingest.parser import compute_tier_breakdown, parse_wine_input
 
@@ -50,10 +50,11 @@ async def parse_omni_input(
         raise HTTPException(status_code=400, detail="请提供酒款文本或上传酒单文件")
 
     raw_text = (text or "").strip()
-    image_bytes: bytes | None = None
+    page_images: list[tuple[int, bytes]] = []
     image_mime = "image/jpeg"
     input_type: InputType = "text"
     payload_ref: str | None = None
+    page_report: PageExtractionReport | None = None
 
     if file is not None:
         if not can_access_batch_ingest(user.tier):
@@ -73,11 +74,16 @@ async def parse_omni_input(
             extracted = extract_from_pdf(file_bytes)
             if extracted.text:
                 raw_text = f"{raw_text}\n{extracted.text}".strip()
-            if extracted.page_images:
-                image_bytes = extracted.page_images[0]
-                image_mime = "image/jpeg"
+            page_images = extracted.page_images
+            image_mime = "image/jpeg"
+            page_report = PageExtractionReport(
+                total_pages=extracted.total_pages,
+                processed_pages=[],
+                failed_pages=[],
+                skipped_pages=list(extracted.skipped_pages),
+            )
         else:
-            image_bytes = file_bytes
+            page_images = [(1, file_bytes)]
             image_mime = file.content_type or "image/jpeg"
     else:
         # Text input: enforce Free-tier length & single-line rules
@@ -86,14 +92,56 @@ async def parse_omni_input(
             if not check.valid:
                 raise HTTPException(status_code=403, detail=check.reason)
 
-    items, model_used, latency_ms = await parse_wine_input(
-        db,
-        raw_text=raw_text,
-        image_bytes=image_bytes,
-        image_mime_type=image_mime,
-        country_code=cc,
-        llm_provider_override=x_llm_provider,
-    )
+    items: list[ParsedWineItem] = []
+    model_used = "unknown"
+    total_latency_ms = 0
+
+    # Parse extracted text (if any, or when no images present)
+    if raw_text or not page_images:
+        text_items, model_used, lat = await parse_wine_input(
+            db,
+            raw_text=raw_text,
+            image_bytes=None,
+            image_mime_type=image_mime,
+            country_code=cc,
+            llm_provider_override=x_llm_provider,
+        )
+        items.extend(text_items)
+        total_latency_ms += lat
+        if page_report is not None and raw_text:
+            # Record text pages as processed
+            ocr_page_set = {pno for pno, _ in page_images}
+            skip_set = set(page_report.skipped_pages)
+            for pno in range(1, page_report.total_pages + 1):
+                if pno not in ocr_page_set and pno not in skip_set:
+                    page_report.processed_pages.append(pno)
+
+    # #07: Process EVERY scanned/image page sequentially, recording success/failure per page
+    for page_no, img_bytes in page_images:
+        try:
+            page_items, page_model, lat = await parse_wine_input(
+                db,
+                raw_text="" if input_type == "pdf" else raw_text,
+                image_bytes=img_bytes,
+                image_mime_type=image_mime,
+                country_code=cc,
+                llm_provider_override=x_llm_provider,
+            )
+            items.extend(page_items)
+            model_used = page_model
+            total_latency_ms += lat
+            if page_report is not None:
+                page_report.processed_pages.append(page_no)
+        except Exception:
+            if page_report is not None:
+                page_report.failed_pages.append(page_no)
+            else:
+                raise
+
+    if page_report is not None:
+        page_report.processed_pages.sort()
+        page_report.failed_pages.sort()
+        page_report.skipped_pages.sort()
 
     session_id = uuid.uuid4()
     scan_session = ScanSession(
@@ -117,5 +165,6 @@ async def parse_omni_input(
         tier_breakdown=compute_tier_breakdown(items),
         items=items,
         provider_used=model_used,
-        latency_ms=latency_ms,
+        latency_ms=total_latency_ms,
+        page_report=page_report,
     )

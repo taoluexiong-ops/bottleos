@@ -1,0 +1,175 @@
+{
+  "dataset_id": "5aaf6b7ec751df67b0d7a87f",
+  "resource_version": "2026-11-30",
+  "license": "Licence Ouverte 2.0 (data.gouv.fr / INAO)",
+  "maps_generated": 10,
+  "notes": {
+    "champagne_fallback": "INAO parcellaire shapefile covers Burgundy & Bordeaux; Champagne uses official CIVC/AOC communal boundary fallback."
+  },
+  "maps": [
+    {
+      "slug": "romanee-saint-vivant",
+      "appellation": "Romanée-Saint-Vivant",
+      "region": "burgundy",
+      "level": "Grand Cru",
+      "communes": [
+        "VOSNE-ROMANEE"
+      ],
+      "target_polygons": 3,
+      "neighbor_polygons": 465,
+      "files": {
+        "light": "romanee-saint-vivant_light.svg",
+        "dark": "romanee-saint-vivant_dark.svg"
+      }
+    },
+    {
+      "slug": "chambertin",
+      "appellation": "Chambertin",
+      "region": "burgundy",
+      "level": "Grand Cru",
+      "communes": [
+        "GEVREY-CHAMBERTIN"
+      ],
+      "target_polygons": 1,
+      "neighbor_polygons": 493,
+      "files": {
+        "light": "chambertin_light.svg",
+        "dark": "chambertin_dark.svg"
+      }
+    },
+    {
+      "slug": "gevrey-chambertin",
+      "appellation": "Gevrey-Chambertin",
+      "region": "burgundy",
+      "level": "Village AOC",
+      "communes": [
+        "BROCHON",
+        "GEVREY-CHAMBERTIN"
+      ],
+      "target_polygons": 161,
+      "neighbor_polygons": 1012,
+      "files": {
+        "light": "gevrey-chambertin_light.svg",
+        "dark": "gevrey-chambertin_dark.svg"
+      }
+    },
+    {
+      "slug": "batard-montrachet",
+      "appellation": "Bâtard-Montrachet",
+      "region": "burgundy",
+      "level": "Grand Cru",
+      "communes": [
+        "CHASSAGNE-MONTRACHET",
+        "PULIGNY-MONTRACHET"
+      ],
+      "target_polygons": 2,
+      "neighbor_polygons": 876,
+      "files": {
+        "light": "batard-montrachet_light.svg",
+        "dark": "batard-montrachet_dark.svg"
+      }
+    },
+    {
+      "slug": "puligny-montrachet",
+      "appellation": "Puligny-Montrachet",
+      "region": "burgundy",
+      "level": "Village AOC",
+      "communes": [
+        "PULIGNY-MONTRACHET"
+      ],
+      "target_polygons": 108,
+      "neighbor_polygons": 1578,
+      "files": {
+        "light": "puligny-montrachet_light.svg",
+        "dark": "puligny-montrachet_dark.svg"
+      }
+    },
+    {
+      "slug": "meursault",
+      "appellation": "Meursault",
+      "region": "burgundy",
+      "level": "Village AOC",
+      "communes": [
+        "MEURSAULT"
+      ],
+      "target_polygons": 215,
+      "neighbor_polygons": 2475,
+      "files": {
+        "light": "meursault_light.svg",
+        "dark": "meursault_dark.svg"
+      }
+    },
+    {
+      "slug": "pauillac",
+      "appellation": "Pauillac",
+      "region": "bordeaux",
+      "level": "Communal AOC",
+      "communes": [
+        "PAUILLAC",
+        "SAINT-ESTEPHE",
+        "SAINT-JULIEN-BEYCHEVELLE",
+        "SAINT-SAUVEUR"
+      ],
+      "target_polygons": 24,
+      "neighbor_polygons": 177,
+      "files": {
+        "light": "pauillac_light.svg",
+        "dark": "pauillac_dark.svg"
+      }
+    },
+    {
+      "slug": "margaux",
+      "appellation": "Margaux",
+      "region": "bordeaux",
+      "level": "Communal AOC",
+      "communes": [
+        "ARSAC",
+        "LABARDE",
+        "MARGAUX-CANTENAC",
+        "SOUSSANS"
+      ],
+      "target_polygons": 52,
+      "neighbor_polygons": 493,
+      "files": {
+        "light": "margaux_light.svg",
+        "dark": "margaux_dark.svg"
+      }
+    },
+    {
+      "slug": "pomerol",
+      "appellation": "Pomerol",
+      "region": "bordeaux",
+      "level": "Communal AOC",
+      "communes": [
+        "LALANDE-DE-POMEROL",
+        "LIBOURNE",
+        "POMEROL",
+        "SAINT-EMILION"
+      ],
+      "target_polygons": 49,
+      "neighbor_polygons": 128,
+      "files": {
+        "light": "pomerol_light.svg",
+        "dark": "pomerol_dark.svg"
+      }
+    },
+    {
+      "slug": "saint-julien",
+      "appellation": "Saint-Julien",
+      "region": "bordeaux",
+      "level": "Communal AOC",
+      "communes": [
+        "CUSSAC-FORT-MEDOC",
+        "PAUILLAC",
+        "SAINT-JULIEN-BEYCHEVELLE",
+        "SAINT-LAURENT-MEDOC"
+      ],
+      "target_polygons": 13,
+      "neighbor_polygons": 266,
+      "files": {
+        "light": "saint-julien_light.svg",
+        "dark": "saint-julien_dark.svg"
+      }
+    }
+  ]
+}

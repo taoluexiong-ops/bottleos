@@ -1,3 +1,4 @@
+import uuid
 from typing import Literal
 from uuid import UUID
 
@@ -5,16 +6,26 @@ from pydantic import BaseModel, Field
 
 RegionType = Literal["burgundy", "bordeaux", "champagne", "other"]
 InputType = Literal["text", "image", "excel", "pdf"]
-PriceStatus = Literal["ok", "stale", "no_public_price"]
+PriceStatus = Literal[
+    "ok",
+    "stale",
+    "insufficient_sources",
+    "no_public_price",
+    "provider_unconfigured",
+    "provider_error",
+]
+PricingBasis = Literal["global_benchmark", "local_market", "single_quote", "none"]
 
 
 class ParsedWineItem(BaseModel):
+    item_id: str = Field(default_factory=lambda: str(uuid.uuid4()))
     raw_text: str
     official_name_fr: str
     display_name_cn: str = ""
     producer: str = ""
     region: RegionType = "burgundy"
     sub_region: str | None = None
+    color_type: str | None = None
     vintage: str = "NV"
     bottle_size_ml: int = 750
     is_second_wine: bool = False
@@ -41,6 +52,13 @@ class TierBreakdown(BaseModel):
     out_of_scope_count: int = 0
 
 
+class PageExtractionReport(BaseModel):
+    total_pages: int = 0
+    processed_pages: list[int] = Field(default_factory=list)
+    failed_pages: list[int] = Field(default_factory=list)
+    skipped_pages: list[int] = Field(default_factory=list)
+
+
 class IngestParseResponse(BaseModel):
     scan_session_id: UUID
     input_type: InputType
@@ -51,6 +69,7 @@ class IngestParseResponse(BaseModel):
     items: list[ParsedWineItem]
     provider_used: str
     latency_ms: int
+    page_report: PageExtractionReport | None = None
 
 
 class PriceQuoteOut(BaseModel):
@@ -58,6 +77,8 @@ class PriceQuoteOut(BaseModel):
     source_name: str
     source_url: str
     price_amount: float
+    price_min_amount: float | None = None
+    price_max_amount: float | None = None
     currency: str
     converted_price: float
     display_currency: str
@@ -65,7 +86,21 @@ class PriceQuoteOut(BaseModel):
     checked_at: str
 
 
+class SommelierEvaluation(BaseModel):
+    item_id: str | None = None
+    wine_vintage_id: UUID | None = None
+    official_name_fr: str
+    vintage: str
+    vintage_score: int | None = None
+    drink_status: str | None = None
+    concise_insights: str
+    pairing_and_decant: str
+    biodynamic_note: str
+    composite_score: float
+
+
 class WinePricingResult(BaseModel):
+    item_id: str | None = None
     wine_vintage_id: UUID | None = None
     official_name_fr: str
     display_name_cn: str
@@ -82,22 +117,14 @@ class WinePricingResult(BaseModel):
     markup_multiple: float | None = None
     value_verdict: Literal["bargain", "fair", "high_markup", "unknown"] = "unknown"
     price_status: PriceStatus = "no_public_price"
+    pricing_basis: PricingBasis = "none"
+    source_count: int = 0
     cache_hit: bool = False
     cache_age_days: int | None = None
     anomaly_triggered: bool = False
+    error_detail: str | None = None
     quotes: list[PriceQuoteOut] = Field(default_factory=list)
-
-
-class SommelierEvaluation(BaseModel):
-    wine_vintage_id: UUID | None = None
-    official_name_fr: str
-    vintage: str
-    vintage_score: int | None = None
-    drink_status: str | None = None
-    concise_insights: str
-    pairing_and_decant: str
-    biodynamic_note: str
-    composite_score: float
+    sommelier: SommelierEvaluation | None = None
 
 
 class AnalyzeStreamRequest(BaseModel):

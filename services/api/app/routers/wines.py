@@ -24,9 +24,17 @@ from app.schemas.wine import (
 )
 from app.services.ingest.parser import parse_wine_input
 from app.services.pricing.engine import price_single_wine
+from app.services.pricing.fx import get_fx_snapshot, load_fx_rates_from_db
 from app.services.sommelier.evaluator import evaluate_sommelier
 
 router = APIRouter(prefix="/api/v1/wines", tags=["wines"])
+
+
+@router.get("/fx-rates")
+async def get_live_fx_rates(db: AsyncSession = Depends(get_db)) -> dict[str, object]:
+    """Return current 8-currency FX rates (USD base) with provenance source and as_of_date."""
+    await load_fx_rates_from_db(db)
+    return get_fx_snapshot()
 
 
 def _validate_currency(display_currency: str | None) -> str | None:
@@ -49,9 +57,11 @@ async def analyze_wines_stream(
     user: AuthenticatedUser = Depends(get_current_user),
 ) -> StreamingResponse:
     """
-    Layer 2 & Layer 3 SSE pipeline:
-    Schedules Tier 1 -> Tier 2 -> Tier 3 with concurrency control,
-    streaming item_priced, item_sommelier, and automatic item_double_checked events.
+    Layer 2 & Layer 3 SSE pipeline (#01, #06, #12 fixed):
+    - Preserves each input's unique item_id and original input index (zero swap across accents/duplicates).
+    - Schedules Tier 1 -> Tier 2 -> Tier 3 waves with concurrency control.
+    - Recomputes BOTH pricing AND sommelier on automatic double-check in preserved display_currency.
+    - Isolates per-item exceptions into item_error events and guarantees sentinel termination in finally.
     """
     cc = req.country_code.upper()
     if cc not in COUNTRY_TIMEZONES:
@@ -63,8 +73,7 @@ async def analyze_wines_stream(
             detail="批量酒单联网核查仅限内测（Beta）与 Pro 会员",
         )
 
-    # Sort items by Tier priority (Tier 1 first, then Tier 2, then Tier 3)
-    ordered_items = sorted(req.items, key=lambda x: (x.tier, x.official_name_fr))
+    indexed_items: list[tuple[int, ParsedWineItem]] = list(enumerate(req.items))
 
     async def event_generator() -> AsyncGenerator[str, None]:
         yield _sse_frame(
@@ -73,70 +82,99 @@ async def analyze_wines_stream(
                 "scan_session_id": str(req.scan_session_id) if req.scan_session_id else None,
                 "country_code": cc,
                 "display_currency": target_currency,
-                "total_items": len(ordered_items),
+                "total_items": len(indexed_items),
             },
         )
 
         sem = asyncio.Semaphore(4)
         queue: asyncio.Queue[str | None] = asyncio.Queue()
 
-        async def process_one(idx: int, item: ParsedWineItem) -> None:
-            async with sem, AsyncSessionLocal() as db:
-                pricing = await price_single_wine(
-                    db,
-                    item,
-                    country_code=cc,
-                    display_currency=target_currency,
-                    force_refresh=False,
-                    search_provider_override=x_search_provider,
-                )
-                await queue.put(
-                    _sse_frame(
-                        "item_priced",
-                        {"index": idx, "pricing": pricing.model_dump(mode="json")},
-                    )
-                )
-
-                sommelier = await evaluate_sommelier(db, item, pricing)
-                await queue.put(
-                    _sse_frame(
-                        "item_sommelier",
-                        {"index": idx, "sommelier": sommelier.model_dump(mode="json")},
-                    )
-                )
-
-                # Automatic Double Check on stale cache or < 0.8x anomaly
-                if pricing.price_status == "stale" or pricing.anomaly_triggered:
-                    refreshed = await price_single_wine(
+        async def process_one(orig_idx: int, item: ParsedWineItem) -> None:
+            try:
+                async with sem, AsyncSessionLocal() as db:
+                    pricing = await price_single_wine(
                         db,
                         item,
                         country_code=cc,
                         display_currency=target_currency,
-                        force_refresh=True,
+                        force_refresh=False,
                         search_provider_override=x_search_provider,
                     )
                     await queue.put(
                         _sse_frame(
-                            "item_double_checked",
+                            "item_priced",
                             {
-                                "index": idx,
-                                "reason": "anomaly_below_0_8x"
-                                if pricing.anomaly_triggered
-                                else "stale_cache_refresh",
-                                "pricing": refreshed.model_dump(mode="json"),
+                                "index": orig_idx,
+                                "item_id": item.item_id,
+                                "pricing": pricing.model_dump(mode="json"),
                             },
                         )
                     )
 
+                    sommelier = await evaluate_sommelier(db, item, pricing)
+                    await queue.put(
+                        _sse_frame(
+                            "item_sommelier",
+                            {
+                                "index": orig_idx,
+                                "item_id": item.item_id,
+                                "sommelier": sommelier.model_dump(mode="json"),
+                            },
+                        )
+                    )
+
+                    # Automatic Double Check on stale cache or < 0.8x anomaly (#06: refresh both pricing & sommelier)
+                    if pricing.price_status == "stale" or pricing.anomaly_triggered:
+                        refreshed = await price_single_wine(
+                            db,
+                            item,
+                            country_code=cc,
+                            display_currency=target_currency,
+                            force_refresh=True,
+                            search_provider_override=x_search_provider,
+                        )
+                        refreshed_sommelier = await evaluate_sommelier(db, item, refreshed)
+                        refreshed.sommelier = refreshed_sommelier
+                        await queue.put(
+                            _sse_frame(
+                                "item_double_checked",
+                                {
+                                    "index": orig_idx,
+                                    "item_id": item.item_id,
+                                    "reason": "anomaly_below_0_8x"
+                                    if pricing.anomaly_triggered
+                                    else "stale_cache_refresh",
+                                    "pricing": refreshed.model_dump(mode="json"),
+                                    "sommelier": refreshed_sommelier.model_dump(mode="json"),
+                                },
+                            )
+                        )
+            except Exception as exc:
+                await queue.put(
+                    _sse_frame(
+                        "item_error",
+                        {
+                            "index": orig_idx,
+                            "item_id": item.item_id,
+                            "official_name_fr": item.official_name_fr,
+                            "error": str(exc)[:300],
+                        },
+                    )
+                )
+
         async def runner() -> None:
-            # Wave-based execution: Tier 1 first so top estates appear immediately
-            for tier_wave in (1, 2, 3):
-                wave_pairs = [
-                    (i, it) for i, it in enumerate(ordered_items) if it.tier == tier_wave
-                ]
-                if wave_pairs:
-                    await asyncio.gather(*(process_one(i, it) for i, it in wave_pairs))
-            await queue.put(None)
+            try:
+                # Wave-based execution: Tier 1 first so top estates appear immediately, preserving orig_idx & item_id
+                for tier_wave in (1, 2, 3):
+                    wave_pairs = [(i, it) for i, it in indexed_items if it.tier == tier_wave]
+                    if wave_pairs:
+                        await asyncio.gather(
+                            *(process_one(i, it) for i, it in wave_pairs),
+                            return_exceptions=True,
+                        )
+            finally:
+                # #12: ALWAYS enqueue end-of-stream sentinel even if an unexpected exception occurs
+                await queue.put(None)
 
         producer_task = asyncio.create_task(runner())
         try:
@@ -145,7 +183,7 @@ async def analyze_wines_stream(
                 if frame is None:
                     break
                 yield frame
-            yield _sse_frame("completed", {"total_processed": len(ordered_items)})
+            yield _sse_frame("completed", {"total_processed": len(indexed_items)})
         finally:
             if not producer_task.done():
                 producer_task.cancel()
@@ -168,11 +206,15 @@ async def double_check_wine(
     display_currency: str | None = Query(default=None),
     menu_price: float | None = Query(default=None),
     menu_currency: str | None = Query(default=None),
+    item_id: str | None = Query(default=None),
     x_search_provider: str | None = Header(default=None),
     user: AuthenticatedUser = Depends(get_current_user),
     db: AsyncSession = Depends(get_db),
 ) -> WinePricingResult:
-    """Manual live Double Check that bypasses cache and refreshes wine_price_snapshots."""
+    """
+    Manual live Double Check that bypasses cache, refreshes wine_price_snapshots,
+    preserves display_currency, and recomputes sommelier evaluation together (#06).
+    """
     cc = country_code.upper()
     if cc not in COUNTRY_TIMEZONES:
         raise HTTPException(status_code=400, detail=f"Unsupported country_code: {cc}")
@@ -191,11 +233,14 @@ async def double_check_wine(
         raise HTTPException(status_code=404, detail="Wine entity not found")
 
     item = ParsedWineItem(
+        item_id=item_id or str(vintage_row.id),
         raw_text=f"{wine_row.official_name_fr} {vintage_row.vintage}",
         official_name_fr=wine_row.official_name_fr,
         display_name_cn=wine_row.display_name_cn or wine_row.official_name_fr,
         producer=wine_row.producer,
         region=wine_row.region if wine_row.region in ("burgundy", "bordeaux", "champagne") else "other",  # type: ignore[arg-type]
+        sub_region=wine_row.sub_region,
+        color_type=wine_row.color_type,
         vintage=vintage_row.vintage,
         bottle_size_ml=vintage_row.bottle_size_ml,
         champagne_edition=vintage_row.champagne_edition or None,
@@ -204,7 +249,7 @@ async def double_check_wine(
         menu_currency=menu_currency,
         wine_vintage_id=vintage_row.id,
     )
-    return await price_single_wine(
+    pricing = await price_single_wine(
         db,
         item,
         country_code=cc,
@@ -212,6 +257,8 @@ async def double_check_wine(
         force_refresh=True,
         search_provider_override=x_search_provider,
     )
+    pricing.sommelier = await evaluate_sommelier(db, item, pricing)
+    return pricing
 
 
 @router.get("/search", response_model=SingleWineSearchResponse)
@@ -224,7 +271,7 @@ async def search_single_wine(
     user: AuthenticatedUser = Depends(get_current_user),
     db: AsyncSession = Depends(get_db),
 ) -> SingleWineSearchResponse:
-    """Single-wine search (cache-first, live fallback). Free tier capped at <=30 ASCII or <=20 CJK."""
+    """Single-wine search (cache-first, live fallback + unified auto double-check). Free tier capped."""
     cc = country_code.upper()
     if cc not in COUNTRY_TIMEZONES:
         raise HTTPException(status_code=400, detail=f"Unsupported country_code: {cc}")
@@ -253,7 +300,19 @@ async def search_single_wine(
         force_refresh=False,
         search_provider_override=x_search_provider,
     )
+    # Unified auto double-check standard with batch analyze-stream (#06)
+    if pricing.price_status == "stale" or pricing.anomaly_triggered:
+        pricing = await price_single_wine(
+            db,
+            target,
+            country_code=cc,
+            display_currency=target_currency,
+            force_refresh=True,
+            search_provider_override=x_search_provider,
+        )
+
     sommelier = await evaluate_sommelier(db, target, pricing)
+    pricing.sommelier = sommelier
 
     return SingleWineSearchResponse(
         query=q.strip(),

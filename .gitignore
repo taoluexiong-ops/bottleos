@@ -23,3 +23,7 @@ dist/
 *.bsp
 *.sqlite3
 .DS_Store
+
+# Raw GIS/LWIN downloads & eval run outputs
+services/api/data/
+eval/outputs/

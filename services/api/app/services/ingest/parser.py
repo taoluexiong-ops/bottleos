@@ -29,7 +29,6 @@ For every wine entry found in the user's menu, text, spreadsheet, or image, extr
 11. confidence: 0.0-1.0. If < 0.75, set needs_review=true and supply 2-3 candidate_matches.
 """
 
-# Built-in abbreviation/mock normalizer for deterministic offline testing & fast alias resolution
 KNOWN_SHORTHANDS: list[tuple[str, dict[str, object]]] = [
     (
         "krug 171",
@@ -38,6 +37,7 @@ KNOWN_SHORTHANDS: list[tuple[str, dict[str, object]]] = [
             "display_name_cn": "库克陈年香槟 第171版",
             "producer": "Krug",
             "region": "champagne",
+            "color_type": "sparkling",
             "vintage": "NV",
             "champagne_edition": "171eme Edition",
             "tier": 1,
@@ -50,6 +50,7 @@ KNOWN_SHORTHANDS: list[tuple[str, dict[str, object]]] = [
             "display_name_cn": "罗曼尼康帝 圣维旺特级园",
             "producer": "Domaine de la Romanee-Conti",
             "region": "burgundy",
+            "color_type": "red",
             "tier": 1,
         },
     ),
@@ -60,6 +61,7 @@ KNOWN_SHORTHANDS: list[tuple[str, dict[str, object]]] = [
             "display_name_cn": "勒弗莱 普里尼蒙哈榭 少女一级园",
             "producer": "Domaine Leflaive",
             "region": "burgundy",
+            "color_type": "white",
             "tier": 1,
         },
     ),
@@ -70,6 +72,8 @@ KNOWN_SHORTHANDS: list[tuple[str, dict[str, object]]] = [
             "display_name_cn": "小拉菲（拉菲珍宝）",
             "producer": "Chateau Lafite Rothschild",
             "region": "bordeaux",
+            "sub_region": "left_bank",
+            "color_type": "red",
             "is_second_wine": True,
             "tier": 2,
         },
@@ -81,6 +85,8 @@ KNOWN_SHORTHANDS: list[tuple[str, dict[str, object]]] = [
             "display_name_cn": "拉菲古堡（正牌）",
             "producer": "Chateau Lafite Rothschild",
             "region": "bordeaux",
+            "sub_region": "left_bank",
+            "color_type": "red",
             "is_second_wine": False,
             "tier": 1,
         },
@@ -92,6 +98,7 @@ KNOWN_SHORTHANDS: list[tuple[str, dict[str, object]]] = [
             "display_name_cn": "沙龙白中白香槟",
             "producer": "Salon",
             "region": "champagne",
+            "color_type": "sparkling",
             "dosage_style": "Blanc de Blancs",
             "tier": 1,
         },
@@ -99,18 +106,86 @@ KNOWN_SHORTHANDS: list[tuple[str, dict[str, object]]] = [
 ]
 
 YEAR_RE = re.compile(r"\b(19[5-9]\d|20[0-2]\d)\b")
-PRICE_RE = re.compile(r"(?:¥|￥|HK\$|US\$|\$|€|£|CHF|SGD|S\$)?\s*([0-9]{2,6}(?:,[0-9]{3})*(?:\.[0-9]{1,2})?)")
+# #08: Require explicit currency marker OR pipe-separated trailing column so edition numbers (Krug 171) are never mistaken for prices
+EXPLICIT_PRICE_RE = re.compile(
+    r"(HK\$|US\$|S\$|CN¥|JP¥|RMB|CHF|EUR|USD|GBP|HKD|JPY|SGD|CNY|¥|￥|\$|€|£)\s*([0-9]{2,6}(?:,[0-9]{3})*(?:\.[0-9]{1,2})?)"
+    r"|([0-9]{2,6}(?:,[0-9]{3})*(?:\.[0-9]{1,2})?)\s*(EUR|USD|GBP|HKD|CHF|JPY|SGD|CNY)\b",
+    re.IGNORECASE,
+)
+PIPE_TRAILING_PRICE_RE = re.compile(r"\|\s*([0-9]{2,6}(?:,[0-9]{3})*(?:\.[0-9]{1,2})?)\s*$")
+
+# #11: PII scrubbing patterns for anonymized eval/training logs
+EMAIL_RE = re.compile(r"[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}")
+PHONE_RE = re.compile(r"(?:\+?\d[\d\s\-().]{7,}\d)")
+
+
+def _sanitize_text(text: str) -> str:
+    """Redact emails and phone numbers before persisting AI eval/training logs (#11)."""
+    cleaned = EMAIL_RE.sub("[REDACTED_EMAIL]", text)
+    cleaned = PHONE_RE.sub("[REDACTED_PHONE]", cleaned)
+    return cleaned
 
 
 def _detect_bottle_size(line: str) -> int:
+    """
+    #08: Detect explicit bottle size ONLY when accompanied by a unit or format word.
+    Never confuse '¥1500' or '$375' with 1500ml / 375ml!
+    """
     lower = line.lower()
-    if "375" in lower or "half" in lower or "demi" in lower or "半瓶" in lower:
+    if re.search(r"\b375\s*ml\b|\bhalf\s*bottle\b|\bdemi\b|半瓶", lower):
         return 375
-    if "1500" in lower or "1.5l" in lower or "magnum" in lower or "大瓶" in lower:
+    if re.search(r"\b1500\s*ml\b|\b1\.5\s*l\b|\bmagnum\b|大瓶", lower):
         return 1500
-    if "3000" in lower or "3l" in lower or "jeroboam" in lower:
+    if re.search(r"\b3000\s*ml\b|\b3(?:\.0)?\s*l\b|\bjeroboam\b|\bdouble\s*magnum\b", lower):
         return 3000
+    if re.search(r"\b6000\s*ml\b|\b6(?:\.0)?\s*l\b|\bimperial\b|\bmethuselah\b", lower):
+        return 6000
     return 750
+
+
+def _extract_menu_price_and_currency(line: str, default_currency: str) -> tuple[float | None, str | None]:
+    """#08: Extract menu price ONLY when explicitly marked with currency or tabular column separator."""
+    line_clean = re.sub(r"\b(375|750|1500|3000|6000)\s*ml\b", "", line, flags=re.IGNORECASE)
+    matches = list(EXPLICIT_PRICE_RE.finditer(line_clean))
+    if matches:
+        m = matches[-1]
+        if m.group(1) and m.group(2):
+            sym = m.group(1).upper()
+            raw_num = m.group(2).replace(",", "")
+            cur_map = {
+                "HK$": "HKD",
+                "US$": "USD",
+                "S$": "SGD",
+                "$": "USD",
+                "€": "EUR",
+                "£": "GBP",
+                "CN¥": "CNY",
+                "RMB": "CNY",
+                "JP¥": "JPY",
+                "¥": "JPY" if default_currency.upper() == "JPY" else "CNY",
+                "￥": "JPY" if default_currency.upper() == "JPY" else "CNY",
+            }
+            cur = cur_map.get(sym, sym)
+        else:
+            raw_num = m.group(3).replace(",", "")
+            cur = m.group(4).upper()
+        try:
+            val = float(raw_num)
+            if val >= 20:
+                return val, cur
+        except ValueError:
+            pass
+
+    pipe_m = PIPE_TRAILING_PRICE_RE.search(line_clean)
+    if pipe_m:
+        try:
+            val = float(pipe_m.group(1).replace(",", ""))
+            if val >= 20:
+                return val, default_currency.upper()
+        except ValueError:
+            pass
+
+    return None, None
 
 
 def _heuristic_parse_lines(raw_text: str, default_currency: str) -> list[ParsedWineItem]:
@@ -120,25 +195,15 @@ def _heuristic_parse_lines(raw_text: str, default_currency: str) -> list[ParsedW
         line = raw_line.strip()
         if not line or line.startswith("---"):
             continue
+        # Skip obvious CSV header rows
+        if line.lower().startswith("wine | vintage") or line.lower().startswith("wine,vintage"):
+            continue
 
         lower = line.lower()
         year_match = YEAR_RE.search(line)
         vintage = year_match.group(1) if year_match else "NV"
         bottle_size = _detect_bottle_size(line)
-
-        # Extract trailing menu price (exclude year match)
-        line_without_year = YEAR_RE.sub("", line, count=1) if year_match else line
-        line_without_size = re.sub(r"\b(375|750|1500|3000)\s*ml\b", "", line_without_year, flags=re.IGNORECASE)
-        price_matches = list(PRICE_RE.finditer(line_without_size))
-        menu_price: float | None = None
-        if price_matches:
-            raw_num = price_matches[-1].group(1).replace(",", "")
-            try:
-                val = float(raw_num)
-                if val >= 20:
-                    menu_price = val
-            except ValueError:
-                pass
+        menu_price, menu_currency = _extract_menu_price_and_currency(line, default_currency)
 
         matched_meta: dict[str, object] | None = None
         for key, meta in KNOWN_SHORTHANDS:
@@ -154,6 +219,8 @@ def _heuristic_parse_lines(raw_text: str, default_currency: str) -> list[ParsedW
                     display_name_cn=str(matched_meta.get("display_name_cn", "")),
                     producer=str(matched_meta.get("producer", "")),
                     region=matched_meta.get("region", "burgundy"),  # type: ignore[arg-type]
+                    sub_region=str(matched_meta["sub_region"]) if matched_meta.get("sub_region") else None,
+                    color_type=str(matched_meta["color_type"]) if matched_meta.get("color_type") else None,
                     vintage=str(matched_meta.get("vintage", vintage)),
                     bottle_size_ml=bottle_size,
                     is_second_wine=bool(matched_meta.get("is_second_wine", False)),
@@ -167,17 +234,29 @@ def _heuristic_parse_lines(raw_text: str, default_currency: str) -> list[ParsedW
                     ),
                     tier=int(matched_meta.get("tier", 2)),
                     menu_price=menu_price,
-                    menu_currency=default_currency if menu_price is not None else None,
+                    menu_currency=menu_currency,
                     confidence=0.95,
                     needs_review=False,
                 )
             )
         else:
             region = "champagne" if ("champagne" in lower or "香槟" in lower or "brut" in lower) else (
-                "bordeaux" if ("chateau" in lower or "château" in lower or "波尔多" in lower or "pauillac" in lower or "margaux" in lower) else "burgundy"
+                "bordeaux"
+                if (
+                    "chateau" in lower
+                    or "château" in lower
+                    or "波尔多" in lower
+                    or "pauillac" in lower
+                    or "margaux" in lower
+                    or "angelus" in lower
+                    or "angélus" in lower
+                    or "pomerol" in lower
+                )
+                else "burgundy"
             )
             cleaned_name = re.sub(r"\s*\|.*$", "", line).strip()
-            cleaned_name = YEAR_RE.sub("", cleaned_name).strip(" -|¥$€£0123456789,.")
+            cleaned_name = EXPLICIT_PRICE_RE.sub("", cleaned_name)
+            cleaned_name = YEAR_RE.sub("", cleaned_name).strip(" -|¥￥$€£,.")
             if not cleaned_name:
                 cleaned_name = line
             items.append(
@@ -191,7 +270,7 @@ def _heuristic_parse_lines(raw_text: str, default_currency: str) -> list[ParsedW
                     bottle_size_ml=bottle_size,
                     tier=2,
                     menu_price=menu_price,
-                    menu_currency=default_currency if menu_price is not None else None,
+                    menu_currency=menu_currency,
                     confidence=0.82,
                     needs_review=False,
                 )
@@ -209,7 +288,6 @@ async def upsert_parsed_wines(
         if item.confidence < 0.75:
             item.needs_review = True
 
-        # 1. Check alias table or canonical wines table
         wine = (
             await db.execute(select(Wine).where(Wine.official_name_fr == item.official_name_fr))
         ).scalar_one_or_none()
@@ -233,6 +311,7 @@ async def upsert_parsed_wines(
                 producer=(item.producer or "Unknown")[:200],
                 region=item.region if item.region in ("burgundy", "bordeaux", "champagne") else "other",
                 sub_region=item.sub_region,
+                color_type=item.color_type,
                 tier=item.tier,
             )
             db.add(wine)
@@ -321,14 +400,28 @@ async def parse_wine_input(
 
     enriched = await upsert_parsed_wines(db, items)
 
-    # Record anonymized evaluation & Stage 3 fine-tuning log
+    # #11: Record strictly PII-redacted evaluation & Stage 3 fine-tuning log (scrub ALL string fields)
+    def _sanitize_obj(obj: object) -> object:
+        if isinstance(obj, str):
+            return _sanitize_text(obj)
+        if isinstance(obj, list):
+            return [_sanitize_obj(v) for v in obj]
+        if isinstance(obj, dict):
+            return {k: _sanitize_obj(v) for k, v in obj.items()}
+        return obj
+
+    sanitized_items = [_sanitize_obj(i.model_dump(mode="json")) for i in enriched]
+
     db.add(
         AIEvalAndTrainingLog(
             task_type="parse",
             provider=provider.provider_name,
             model_name=model_used,
-            input_payload_json={"text_preview": raw_text[:1000], "has_image": image_bytes is not None},
-            output_payload_json={"items": [i.model_dump(mode="json") for i in enriched]},
+            input_payload_json={
+                "text_preview": _sanitize_text(raw_text[:1000]),
+                "has_image": image_bytes is not None,
+            },
+            output_payload_json={"items": sanitized_items},
             latency_ms=latency_ms,
         )
     )

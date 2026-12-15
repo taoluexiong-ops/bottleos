@@ -91,11 +91,12 @@ class WineVintage(Base):
 
 
 class WinePriceSnapshot(Base):
-    """4. Multi-source price cache with mandatory source_url traceability."""
+    """4. Multi-source price cache with mandatory source_url traceability & mock/history isolation."""
 
     __tablename__ = "wine_price_snapshots"
     __table_args__ = (
         Index("ix_price_lookup", "wine_vintage_id", "country_code", "source_type"),
+        Index("ix_price_current_lookup", "wine_vintage_id", "country_code", "is_mock", "is_current"),
     )
 
     id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
@@ -105,10 +106,15 @@ class WinePriceSnapshot(Base):
     country_code: Mapped[str] = mapped_column(String(8), nullable=False)
     source_type: Mapped[str] = mapped_column(String(24), nullable=False)  # ws_ref | local_retail | auction
     price_amount: Mapped[Decimal] = mapped_column(Numeric(12, 2), nullable=False)
+    price_min_amount: Mapped[Decimal | None] = mapped_column(Numeric(12, 2))
+    price_max_amount: Mapped[Decimal | None] = mapped_column(Numeric(12, 2))
     currency: Mapped[str] = mapped_column(String(8), nullable=False)
     usd_equivalent: Mapped[Decimal | None] = mapped_column(Numeric(12, 2))
     source_name: Mapped[str] = mapped_column(String(160), nullable=False)
     source_url: Mapped[str] = mapped_column(Text, nullable=False)
+    lot_note: Mapped[str | None] = mapped_column(String(160))
+    is_mock: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False)
+    is_current: Mapped[bool] = mapped_column(Boolean, nullable=False, default=True)
     checked_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now(), index=True)
     ttl_days: Mapped[int] = mapped_column(Integer, nullable=False, default=30)
 
@@ -148,7 +154,7 @@ class BiodynamicSchedule(Base):
 
 
 class UserTastingArchive(Base):
-    """7. Personal wine tasting archive (Tab 2)."""
+    """7. Personal Cellar Archive (Tab 3: 3-state pending/owned/tasted, bound original currency)."""
 
     __tablename__ = "user_tasting_archives"
 
@@ -157,11 +163,16 @@ class UserTastingArchive(Base):
     wine_vintage_id: Mapped[uuid.UUID] = mapped_column(
         ForeignKey("wine_vintages.id", ondelete="RESTRICT"), nullable=False, index=True
     )
+    status: Mapped[str] = mapped_column(String(16), nullable=False, default="pending", index=True)  # pending | owned | tasted
+    bottle_size_ml: Mapped[int] = mapped_column(Integer, nullable=False, default=750)
     photo_url: Mapped[str | None] = mapped_column(Text)
-    consumed_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False, index=True)
-    biodynamic_day_type: Mapped[str] = mapped_column(String(24), nullable=False)
+    consumed_country: Mapped[str | None] = mapped_column(String(8))
+    consumed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True, index=True)
+    biodynamic_day_type: Mapped[str | None] = mapped_column(String(24), nullable=True)
     paid_price: Mapped[Decimal | None] = mapped_column(Numeric(12, 2))
     paid_currency: Mapped[str | None] = mapped_column(String(8))
+    paid_usd: Mapped[Decimal | None] = mapped_column(Numeric(12, 2))
+    source_menu_usd: Mapped[Decimal | None] = mapped_column(Numeric(12, 2))
     market_ref_price_snapshot: Mapped[Decimal | None] = mapped_column(Numeric(12, 2))
     user_rating: Mapped[float | None] = mapped_column(Float)
     user_notes: Mapped[str | None] = mapped_column(Text)
@@ -170,7 +181,7 @@ class UserTastingArchive(Base):
 
 
 class EditorialFeedItem(Base):
-    """8. Curated Burgundy / Bordeaux / Champagne news & critic summary feed."""
+    """8. Curated Burgundy / Bordeaux / Champagne news & critic summary feed (3-language)."""
 
     __tablename__ = "editorial_feed_items"
 
@@ -178,7 +189,13 @@ class EditorialFeedItem(Base):
     region_tags: Mapped[list[str]] = mapped_column(JSONB, nullable=False, default=list)
     category: Mapped[str] = mapped_column(String(32), nullable=False)  # news | critic | vintage_report
     title_cn: Mapped[str] = mapped_column(String(320), nullable=False)
+    title_tw: Mapped[str | None] = mapped_column(String(320))
+    title_en: Mapped[str | None] = mapped_column(String(320))
     summary_cn: Mapped[str] = mapped_column(Text, nullable=False)
+    summary_tw: Mapped[str | None] = mapped_column(Text)
+    summary_en: Mapped[str | None] = mapped_column(Text)
+    key_points_json: Mapped[list[str] | None] = mapped_column(JSONB)
+    body_paragraphs_json: Mapped[list[str] | None] = mapped_column(JSONB)
     source_name: Mapped[str] = mapped_column(String(120), nullable=False)
     source_url: Mapped[str] = mapped_column(Text, nullable=False, unique=True)
     published_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False, index=True)
@@ -209,6 +226,7 @@ class UserEntitlement(Base):
     tier: Mapped[str] = mapped_column(String(16), nullable=False, default="beta")  # free | beta | pro
     default_country_code: Mapped[str] = mapped_column(String(8), nullable=False, default="CN")
     preferred_currency: Mapped[str] = mapped_column(String(8), nullable=False, default="CNY")
+    preferred_lang: Mapped[str] = mapped_column(String(16), nullable=False, default="zh-CN")
     monthly_scan_quota: Mapped[int] = mapped_column(Integer, nullable=False, default=50)
     monthly_scans_used: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
     monthly_double_check_quota: Mapped[int] = mapped_column(Integer, nullable=False, default=100)
@@ -232,3 +250,37 @@ class AIEvalAndTrainingLog(Base):
     latency_ms: Mapped[int | None] = mapped_column(Integer)
     verified: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now(), index=True)
+
+
+class UserWineSighting(Base):
+    """12. Scanned wine sightings normalized to 750ml baseline and grouped by (wine_id, vintage)."""
+
+    __tablename__ = "user_wine_sightings"
+    __table_args__ = (
+        Index("ix_sightings_user_wine_vintage", "user_id", "wine_id", "vintage"),
+    )
+
+    id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
+    user_id: Mapped[str] = mapped_column(String(128), nullable=False, index=True)
+    wine_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("wines.id", ondelete="CASCADE"), nullable=False)
+    vintage: Mapped[str] = mapped_column(String(16), nullable=False)
+    bottle_size_ml: Mapped[int] = mapped_column(Integer, nullable=False, default=750)
+    source_label: Mapped[str] = mapped_column(String(200), nullable=False, default="Wine List")
+    country_code: Mapped[str] = mapped_column(String(8), nullable=False, default="CN")
+    menu_price_750_usd: Mapped[Decimal] = mapped_column(Numeric(12, 2), nullable=False)
+    raw_menu_price: Mapped[Decimal | None] = mapped_column(Numeric(12, 2))
+    raw_menu_currency: Mapped[str | None] = mapped_column(String(8))
+    market_ref_750_usd: Mapped[Decimal | None] = mapped_column(Numeric(12, 2))
+    seen_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now(), index=True)
+
+
+class FxRateCache(Base):
+    """13. Daily live FX rates (USD base) synced from Frankfurter API with audit metadata."""
+
+    __tablename__ = "fx_rate_cache"
+
+    currency: Mapped[str] = mapped_column(String(8), primary_key=True)
+    rate_per_usd: Mapped[Decimal] = mapped_column(Numeric(16, 6), nullable=False)
+    source: Mapped[str] = mapped_column(String(64), nullable=False, default="frankfurter")
+    as_of_date: Mapped[str] = mapped_column(String(16), nullable=False)
+    updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now(), onupdate=func.now())

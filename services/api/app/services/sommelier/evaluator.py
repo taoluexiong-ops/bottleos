@@ -21,6 +21,63 @@ BIODYNAMIC_SOMMELIER_HINTS: dict[str, str] = {
     "unfavorable": "今日逢天象节点日，如非必开，顶级老年份可优先考虑果日或花日。",
 }
 
+BURGUNDY_WHITE_HINTS = (
+    "blanc", "chablis", "meursault", "puligny", "chassagne", "montrachet",
+    "corton-charlemagne", "charlemagne", "leflaive", "roulot", "coche-dury",
+    "raveneau", "dauvissat", "ramonet", "comtes lafon", "pouilly-fuisse",
+    "saint-aubin", "白",
+)
+BURGUNDY_RED_HINTS = (
+    "rouge", "gevrey", "chambertin", "chambolle", "musigny", "vosne", "romanee",
+    "romanée", "vougeot", "morey", "nuits-saint-georges", "pommard", "volnay",
+    "richebourg", "echezeaux", "échézeaux", "rousseau", "roumier", "mugnier",
+    "leroy", "dujac", "vogue", "vogüé", "红",
+)
+BORDEAUX_RIGHT_BANK_HINTS = (
+    "pomerol", "saint-emilion", "saint-émilion", "st-emilion", "fronsac",
+    "petrus", "pétrus", "le pin", "lafleur", "cheval blanc", "ausone",
+    "angelus", "angélus", "pavie", "figeac", "trotanoy", "vieux chateau certan",
+    "右岸",
+)
+BORDEAUX_LEFT_BANK_HINTS = (
+    "pauillac", "margaux", "saint-julien", "st-julien", "saint-estephe",
+    "saint-estèphe", "pessac", "graves", "haut-brion", "lafite", "latour",
+    "mouton", "pichon", "leoville", "léoville", "cos d'estournel", "montrose",
+    "palmer", "ducru", "lynch-bages", "carruades", "左岸",
+)
+
+
+def _infer_vintage_sub_category(item: ParsedWineItem) -> str | None:
+    """#10: Deterministically infer VintageChart sub_category (color / bank) to avoid wrong-category lookups."""
+    if item.region == "champagne":
+        return "vintage"
+
+    blob = f"{item.official_name_fr} {item.display_name_cn} {item.producer} {item.sub_region or ''} {item.color_type or ''}".lower()
+
+    if item.region == "burgundy":
+        if item.color_type and item.color_type.lower() in ("white", "red"):
+            return item.color_type.lower()
+        is_white = any(k in blob for k in BURGUNDY_WHITE_HINTS)
+        is_red = any(k in blob for k in BURGUNDY_RED_HINTS)
+        if is_white and not is_red:
+            return "white"
+        if is_red and not is_white:
+            return "red"
+        return None  # Ambiguous Burgundy color -> do not guess wrong row
+
+    if item.region == "bordeaux":
+        if item.sub_region and item.sub_region.lower() in ("left_bank", "right_bank"):
+            return item.sub_region.lower()
+        is_right = any(k in blob for k in BORDEAUX_RIGHT_BANK_HINTS)
+        is_left = any(k in blob for k in BORDEAUX_LEFT_BANK_HINTS)
+        if is_right and not is_left:
+            return "right_bank"
+        if is_left and not is_right:
+            return "left_bank"
+        return None  # Ambiguous Bordeaux bank -> do not guess wrong row
+
+    return None
+
 
 async def evaluate_sommelier(
     db: AsyncSession,
@@ -35,13 +92,15 @@ async def evaluate_sommelier(
     drink_status: str | None = None
     weather_notes: str | None = None
 
-    if item.vintage.isdigit() and item.region in ("burgundy", "bordeaux", "champagne"):
+    sub_cat = _infer_vintage_sub_category(item)
+    if item.vintage.isdigit() and item.region in ("burgundy", "bordeaux", "champagne") and sub_cat is not None:
         row = (
             await db.execute(
                 select(VintageChart)
                 .where(
                     and_(
                         VintageChart.region == item.region,
+                        VintageChart.sub_category == sub_cat,
                         VintageChart.vintage == int(item.vintage),
                     )
                 )
@@ -53,7 +112,6 @@ async def evaluate_sommelier(
             drink_status = DRINK_STATUS_CN.get(row.drink_status, row.drink_status)
             weather_notes = row.weather_notes
 
-    # Lookup current Biodynamic day type (auxiliary reference only)
     now_utc = datetime.now(UTC)
     bio_row = (
         await db.execute(
@@ -72,7 +130,7 @@ async def evaluate_sommelier(
 
     # Compute composite ranking score (0-100): Value (45%) + Vintage (35%) + Tier (15%) + Bio (5%)
     value_component = 60.0
-    if pricing.markup_multiple is not None:
+    if pricing.markup_multiple is not None and pricing.value_verdict != "unknown":
         if pricing.markup_multiple <= 1.3:
             value_component = 96.0
         elif pricing.markup_multiple <= 1.8:
@@ -93,16 +151,23 @@ async def evaluate_sommelier(
         1,
     )
 
-    # Concise editorial insights (2-3 crisp sentences)
     parts: list[str] = []
     if weather_notes:
         parts.append(f"{item.vintage} 年份特点：{weather_notes}。")
-    if pricing.markup_multiple is not None:
+    if pricing.markup_multiple is not None and pricing.value_verdict != "unknown":
         parts.append(
             f"当前酒单倍率约 {pricing.markup_multiple}x（市场参考均价 {pricing.display_currency} {pricing.market_avg_price}），"
-            + ("属于酒单高性价比优选。" if pricing.value_verdict == "bargain" else "处于常见餐厅加价区间。" if pricing.value_verdict == "fair" else "溢价偏高，建议对比同产区其他年份。")
+            + (
+                "属于酒单高性价比优选。"
+                if pricing.value_verdict == "bargain"
+                else "处于常见餐厅加价区间。"
+                if pricing.value_verdict == "fair"
+                else "溢价偏高，建议对比同产区其他年份。"
+            )
         )
-    elif pricing.price_status == "no_public_price":
+    elif pricing.price_status == "insufficient_sources":
+        parts.append("当前仅检索到单一商户报价，建议结合更多渠道核对后再做判断。")
+    elif pricing.price_status in ("no_public_price", "provider_unconfigured", "provider_error"):
         parts.append("公网暂无足够公开报价，建议结合酒庄与年份稀缺度综合判断。")
 
     if not parts:
@@ -116,6 +181,7 @@ async def evaluate_sommelier(
         pairing = "建议 14–16°C 大肚杯侍酒，提前透气 30–45 分钟，适配禽类、菌菇与精致法餐。"
 
     return SommelierEvaluation(
+        item_id=item.item_id,
         wine_vintage_id=item.wine_vintage_id,
         official_name_fr=item.official_name_fr,
         vintage=item.vintage,

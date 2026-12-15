@@ -159,7 +159,7 @@ def test_anti_hallucination_lot_split_and_outlier_filter() -> None:
     )
     res = _extract_price_from_result(lot_item, "USD")
     assert res is not None
-    price, cur, note = res
+    price, cur, note, _pmin, _pmax = res
     assert price == 1000.0
     assert cur == "USD"
     assert note is not None and "6" in note

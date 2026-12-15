@@ -7296,13 +7296,23 @@
       };
     }
 
+    function resetBiodynamicToToday() {
+      const today = parseIsoDate(BIO_TODAY_ISO);
+      bioSelectedIso = BIO_TODAY_ISO;
+      bioMonthYear = today.y;
+      bioMonthNum = today.m;
+      setBioCalView("week", { instant: true });
+    }
+
     function toggleBiodynamic(forceState) {
       if (_bioJustSwiped && forceState === undefined) return;
       const next = typeof forceState === "boolean" ? forceState : !state.bioOpen;
+      const wasOpen = state.bioOpen;
       state.bioOpen = next;
       const panel = document.getElementById("biodynamic-panel");
       const chevron = document.getElementById("bio-chevron");
       if (state.bioOpen) {
+        if (!wasOpen) resetBiodynamicToToday();
         bioOpenScrollY = getActiveScrollTop();
         renderBiodynamic();
       }
@@ -7343,7 +7353,7 @@
       renderBiodynamic();
     }
 
-    function setBioCalView(view) {
+    function setBioCalView(view, opts = {}) {
       bioCalView = view === "month" ? "month" : "week";
       const track = document.getElementById("bio-cal-track");
       const headWeek = document.getElementById("bio-head-week");
@@ -7352,9 +7362,14 @@
       const segM = document.getElementById("bio-seg-month");
 
       if (track) {
-        track.classList.remove("is-dragging");
+        if (opts.instant) track.classList.add("is-dragging");
+        else track.classList.remove("is-dragging");
         track.style.transform = "";
         track.classList.toggle("is-month", bioCalView === "month");
+        if (opts.instant) {
+          void track.offsetWidth;
+          track.classList.remove("is-dragging");
+        }
       }
       if (headWeek) headWeek.classList.toggle("hidden", bioCalView === "month");
       if (headMonth) headMonth.classList.toggle("hidden", bioCalView !== "month");
